@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/savez/devbar/compare/v0.7.0...v0.8.0) (2026-11-28)
+
+
+### Features
+
+* **advisories:** alert CSIRT fuori dal conteggio, riga e scheda a parte ([#31](https://github.com/savez/devbar/issues/31)) ([b4c5601](https://github.com/savez/devbar/commit/b4c56016e097f1cb8f5112659e276064d94e408c))
+
 ## [0.7.0](https://github.com/savez/devbar/compare/v0.6.0...v0.7.0) (2026-11-28)
 
 
