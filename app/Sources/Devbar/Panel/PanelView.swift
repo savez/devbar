@@ -51,6 +51,10 @@ struct PanelView: View {
             if model.advisoryState == .shown {
                 if model.showsVulns { Divider() }
                 AdvisoriesRow(model: model, open: open)
+                if model.certReadout != nil {
+                    Divider()
+                    CertAlertsRow(model: model, open: open)
+                }
             }
         }
         if shown[2] {
@@ -114,7 +118,20 @@ struct AdvisoriesRow: View {
     var body: some View {
         let r = model.advisoryReadout
         ReadoutRow(title: "Advisory", subtitle: r.subtitle, readout: r.value, tone: r.tone,
-                   onDetails: { open(.advisories) }, content: { EmptyView() }, accessory: { EmptyView() })
+                   onDetails: { open.advisories(.packages) }, content: { EmptyView() }, accessory: { EmptyView() })
+    }
+}
+
+/// Alert CSIRT Italia: riga a parte, mai dentro il numero delle advisory.
+struct CertAlertsRow: View {
+    let model: PanelModel
+    let open: DetailsOpener
+
+    var body: some View {
+        if let r = model.certReadout {
+            ReadoutRow(title: "Alert CSIRT", subtitle: r.subtitle, readout: r.value, tone: r.tone,
+                       onDetails: { open.advisories(.alerts) }, content: { EmptyView() }, accessory: { EmptyView() })
+        }
     }
 }
 

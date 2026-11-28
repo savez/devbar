@@ -65,15 +65,28 @@ struct PanelModelTests {
         """
         let m = PanelModel(all: try withAdvisories(items: items))
         let rows = m.advisoryDetailRows(search: "")
-        #expect(rows.map(\.package) == ["vendor/pkg", "other/lib", ""])
+        #expect(rows.map(\.package) == ["vendor/pkg", "other/lib"])
+        let alertRows = m.advisoryDetailRows(search: "", alerts: true)
+        #expect(alertRows.map(\.package) == [""])
         #expect(m.advisoryDetailRows(search: "VENDOR").map(\.id) == ["CVE-2026-1111 vendor/pkg"])
         #expect(m.advisoryDetailRows(search: "cve-2026-2").count == 1)
         #expect(m.advisoryDetailRows(search: "leak").count == 1)
         #expect(m.advisoryDetailRows(search: "zzz").isEmpty)
-        let alert = try #require(rows.last)
-        #expect(alert.severity == "Alert CERT" && alert.severityRank == 5 && alert.score == "")
+        let alert = try #require(alertRows.last)
+        #expect(alert.severity == "Alert CSIRT" && alert.severityRank == 5 && alert.score == "")
         #expect(rows[0].severity == "Critica" && rows[0].score == "9.1" && rows[0].url?.absoluteString == "https://example.org/a")
         #expect(rows[1].url == nil)
+    }
+
+    @Test func alertsNeverCountInAdvisoryNumber() throws {
+        let items = """
+        [{"id":"smzstudio-alert:x","severity":"ALERT","score":null,"package":"","ecosystem":"alert","title":"Vulnerabilità in prodotti X","published":"2026-11-25T10:00:00Z","url":"https://example.org/x","source":""}]
+        """
+        let m = PanelModel(all: try withAdvisories(status: "ok", rc: 1, summary: "Nessuna advisory grave negli ultimi 7 giorni", items: items))
+        #expect(m.advisoryReadout.value == "0")
+        #expect(m.tone(of: .advisories) == .ok)
+        #expect(m.certReadout == Readout(value: "1", tone: .action, subtitle: "Ultimo: Vulnerabilità in prodotti X"))
+        #expect(PanelModel(all: try withAdvisories()).certReadout == nil)
     }
 
     @Test func advisoriesToneFollowsSeverity() throws {

@@ -85,7 +85,7 @@ XSL
   printf '%s\n' "$parsed"
 }
 
-# check_advisories: advisory degli ultimi advisoriesDays giorni. Cache 6 ore, --force la salta.
+# check_advisories: advisory degli ultimi advisoriesDays giorni (count = CRITICAL e HIGH, senza alert CSIRT). Cache 6 ore, --force la salta.
 check_advisories() {
   local force="${1:-}" days all items count cutoff stale=0
   require_tool curl
@@ -109,7 +109,8 @@ check_advisories() {
   if [ "$stale" -eq 1 ] && [ "$(jq 'length' <<<"$items")" -eq 0 ]; then
     emit error 0 "feed delle advisory non raggiungibile e cache troppo vecchia"
   fi
-  count="$(jq '[.[] | select(.severity | IN("CRITICAL","HIGH","ALERT"))] | length' <<<"$items")"
+  # gli alert CSIRT restano in items ma non entrano nel conteggio: sono avvisi, non CVE
+  count="$(jq '[.[] | select(.severity | IN("CRITICAL","HIGH"))] | length' <<<"$items")"
   local per="negli ultimi $days giorni"
   [ "$days" -eq 1 ] && per="nell'ultimo giorno"
   if [ "$count" -eq 0 ]; then

@@ -28,7 +28,7 @@ make_feed() {
   run --separate-stderr "$DEVBAR" check advisories
   [ "$status" -eq 0 ]
   [ "$(jq -r .status <<<"$output")" = action ]
-  [ "$(jq -r .count <<<"$output")" = 2 ]
+  [ "$(jq -r .count <<<"$output")" = 1 ]
   [ "$(jq -r '.items|length' <<<"$output")" = 4 ]
   [ "$(jq -r '.items[]|select(.package=="vendor/pkg").severity' <<<"$output")" = CRITICAL ]
   [ "$(jq -r '.items[]|select(.package=="vendor/pkg").score' <<<"$output")" = 9.1 ]
@@ -69,7 +69,7 @@ make_feed() {
     write_config "{\"advisoriesDays\":$v}"
     rm -rf "$DEVBAR_CACHE_DIR"
     run --separate-stderr "$DEVBAR" check advisories
-    [ "$(jq -r .count <<<"$output")" = 2 ]
+    [ "$(jq -r .count <<<"$output")" = 1 ]
     [[ "$(jq -r .summary <<<"$output")" == *"7 giorni"* ]]
   done
 }
@@ -82,7 +82,7 @@ make_feed() {
   touch -t 202001010000 "$DEVBAR_CACHE_DIR/advisories.json"
   run --separate-stderr "$DEVBAR" check advisories
   [ "$status" -eq 0 ]
-  [ "$(jq -r .count <<<"$output")" = 2 ]
+  [ "$(jq -r .count <<<"$output")" = 1 ]
   [[ "$stderr" == *cache* ]]
 }
 
@@ -105,7 +105,7 @@ make_feed() {
   make_feed
   export LC_ALL=it_IT.UTF-8 LANG=it_IT.UTF-8
   run --separate-stderr "$DEVBAR" check advisories
-  [ "$(jq -r .count <<<"$output")" = 2 ]
+  [ "$(jq -r .count <<<"$output")" = 1 ]
 }
 
 @test "advisories: feed con entità XML esterne -> rc 2, nessun file letto (XXE)" {

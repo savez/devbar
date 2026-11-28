@@ -159,20 +159,27 @@ struct VulnDetails: View {
 struct AdvisoriesDetails: View {
     let model: PanelModel
     let actions: PanelActions
+    private static let site = URL(string: "https://smzstudio.it/advisories/")!
 
     var body: some View {
         if model.advisoryState != .shown || (model.advisoryItems.isEmpty && actions.advisorySearch.isEmpty) {
             EmptyArea(title: "Advisory", message: model.advisoryError ?? "Nessuna advisory recente.")
         } else {
+            let alerts = actions.advisoryTab == .alerts
             VStack(spacing: 0) {
                 HStack {
-                    TextField("Cerca per pacchetto, CVE o titolo", text: Bindable(actions).advisorySearch)
-                        .textFieldStyle(.roundedBorder).frame(maxWidth: 320)
+                    Picker("", selection: Bindable(actions).advisoryTab) {
+                        Text("Pacchetti (CVE)").tag(AdvisoryTab.packages)
+                        Text("Alert CSIRT").tag(AdvisoryTab.alerts)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+                    TextField(alerts ? "Cerca per titolo" : "Cerca per pacchetto, CVE o titolo", text: Bindable(actions).advisorySearch)
+                        .textFieldStyle(.roundedBorder).frame(maxWidth: 280)
                     Spacer()
                     if let e = model.advisoryError { Text(e).font(Typo.note).foregroundStyle(.secondary) }
                 }
                 .padding(.horizontal, 12).padding(.vertical, 8)
-                let rows = model.advisoryDetailRows(search: actions.advisorySearch)
+                let rows = model.advisoryDetailRows(search: actions.advisorySearch, alerts: alerts)
                 Table(actions.advisorySort.isEmpty ? rows : rows.sorted(using: actions.advisorySort),
                       sortOrder: Bindable(actions).advisorySort) {
                     TableColumn("Gravità", value: \.severityRank) { r in
@@ -196,7 +203,15 @@ struct AdvisoriesDetails: View {
                     TableColumn("Data", value: \.published) { Text($0.published).foregroundStyle(.secondary) }.width(60)
                 }
                 Divider()
-                Footnote(text: "Fonte: smzstudio.it/advisories, aggiornato ogni 6 ore. Un clic sul titolo apre la fonte.")
+                VStack(alignment: .leading, spacing: 2) {
+                    Footnote(text: alerts
+                        ? "Alert di CSIRT Italia (Agenzia per la Cybersicurezza Nazionale): avvisi su prodotti e servizi, spesso senza CVE né punteggio. Non entrano nel numero delle advisory."
+                        : "Advisory di pacchetti (GitHub Advisory DB e simili), con CVE e punteggio. Il numero nel pannello conta solo le critiche e le alte della finestra scelta.")
+                    Footnote(text: "Dati da smzstudio.it, aggiornati ogni 6 ore. Un clic sul titolo apre la fonte.")
+                    Button("Elenco completo su smzstudio.it/advisories") { NSWorkspace.shared.open(Self.site) }
+                        .buttonStyle(.link).font(Typo.note)
+                        .padding(.horizontal, 12).padding(.bottom, 6)
+                }
             }
         }
     }
