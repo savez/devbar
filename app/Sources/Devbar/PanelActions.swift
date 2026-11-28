@@ -21,6 +21,7 @@ final class PanelActions {
     var brewSort: [KeyPathComparator<BrewDetailRow>] = [KeyPathComparator(\.name)]
     var vulnSort: [KeyPathComparator<VulnDetailRow>] = []
     var advisorySearch = ""
+    var advisoryTab: AdvisoryTab = .packages
     var advisorySort: [KeyPathComparator<AdvisoryDetailRow>] = []
     var auditSort: [KeyPathComparator<AuditDetailRow>] = []
     private(set) var lastError: String?

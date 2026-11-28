@@ -211,4 +211,10 @@ struct DetailsOpener {
         NSApp.activate(ignoringOtherApps: true)
         openWindow(id: WindowID.details)
     }
+
+    /// Apre Dettagli sulla scheda Advisory scelta.
+    @MainActor func advisories(_ tab: AdvisoryTab) {
+        actions.advisoryTab = tab
+        callAsFunction(.advisories)
+    }
 }
