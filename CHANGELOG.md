@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.10.0](https://github.com/savez/devbar/compare/v0.9.0...v0.10.0) (2026-12-02)
+
+
+### Features
+
+* **ai-setup:** area progetto nella finestra AI setup ([ccadda3](https://github.com/savez/devbar/commit/ccadda36e432075c6153d77fa0e5da06ffed4d83))
+* **ai-setup:** area progetto, AGENTS.md e symlink CLAUDE.md ([a30ed22](https://github.com/savez/devbar/commit/a30ed22246d42a510755d34311e7d79b1ff7f050))
+* **project:** check agents (AGENTS.md e symlink CLAUDE.md) ([6f0c0f3](https://github.com/savez/devbar/commit/6f0c0f336acd33e735d2f4e6f17e7298c724b795))
+* **project:** project-apply scrive AGENTS.md e il symlink CLAUDE.md ([eb65fbe](https://github.com/savez/devbar/commit/eb65fbe54e14e8568339926c5ab0cb35db1e5f10))
+
 ## [0.9.0](https://github.com/savez/devbar/compare/v0.8.0...v0.9.0) (2026-12-02)
 
 
