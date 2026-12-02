@@ -98,6 +98,22 @@ ai_tokeneconomizer_install() {
   done
 }
 
+ai_tokeneconomizer_uninstall_cmds() {
+  local h
+  for h in "$@"; do
+    echo "$h plugin uninstall $DEVBAR_TE_PLUGIN"
+    echo "$h: questa modifica non si può annullare da devbar (la fa la CLI di $h); il marketplace aggiunto resta"
+  done
+}
+
+ai_tokeneconomizer_uninstall() {
+  local h
+  for h in "$@"; do
+    command -v "$h" >/dev/null 2>&1 || { echo "devbar: $h non trovato nel PATH" >&2; return 1; }
+    "$h" plugin uninstall "$DEVBAR_TE_PLUGIN" </dev/null || return 1
+  done
+}
+
 ai_tokeneconomizer_tool_install_cmd() {
   local d
   if d="$(te_clone_dir)"; then
