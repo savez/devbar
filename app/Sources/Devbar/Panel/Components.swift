@@ -25,7 +25,6 @@ enum Typo {
 
 enum WindowID {
     static let aiSetup = "ai-setup"
-    static let initProject = "init-project"
     static let details = "details"
 }
 

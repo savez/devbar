@@ -36,7 +36,7 @@ per ognuna ti dà il pulsante per sistemarla.
 | **Advisory recenti** | Le advisory critiche e alte degli ultimi giorni dal feed di [smzstudio.it/advisories](https://smzstudio.it/advisories/), con ricerca per pacchetto o CVE nei Dettagli. Gli alert CSIRT Italia stanno in una riga a parte e non entrano nel numero. |
 | **colima** | Stato, CPU, RAM e container; avvia e ferma. |
 | **Token risparmiati** | RTK, tokensave e l'uso di Claude Code in un colpo d'occhio. |
-| **Strumenti AI** | In Impostazioni → AI setup: interruttori globali che installano o disinstallano (con piano di conferma) RTK, caveman, tokensave, [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) e la statusline sugli harness che scegli (Claude Code, OpenCode, Copilot…). "Init progetto" configura un repo in un clic. |
+| **Strumenti AI** | In Impostazioni → AI setup: interruttori globali che installano o disinstallano (con piano di conferma) RTK, caveman, tokensave, [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) e la statusline sugli harness che scegli (Claude Code, OpenCode, Copilot…). Nella stessa finestra scegli un progetto, vedi cosa non è a posto (RTK, caveman, tokensave, TokenEconomizer, `AGENTS.md`) e lo correggi: scrive le regole tokensave in `AGENTS.md` e, per Claude Code, il symlink `CLAUDE.md -> AGENTS.md`, senza perdere il contenuto esistente. |
 | **Statusline per Claude Code** | Con i minuti che restano alla prompt cache. |
 | **Dettagli** | Tabelle ordinabili in una finestra, non liste che si espandono nel menu. |
 
