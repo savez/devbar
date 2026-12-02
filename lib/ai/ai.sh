@@ -133,7 +133,7 @@ action_ai_uninstall() {
     jq -nc --arg t "$tool" --argjson c "$plan" '{tool:$t,plan:true,commands:$c}'
     return 0
   fi
-  "$(_ai_fn "$tool" installed)" || { _ai_error "$tool non installato"; return 2; }
+  # niente controllo `installed`: per TokenEconomizer vuol dire "clone presente", che per togliere il plugin non serve
   "$(_ai_fn "$tool" uninstall)" "${harnesses[@]}" >&2 || rc=$?
   [ "$rc" -eq 0 ] || { _ai_error "disinstallazione $tool fallita (rc $rc)"; return 2; }
   action_ai_status "$tool"

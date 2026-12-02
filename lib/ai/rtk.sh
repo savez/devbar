@@ -63,10 +63,14 @@ ai_rtk_uninstall_cmds() {
   local h
   for h in "$@"; do
     case "$h" in
-      claude) echo "rtk init -g --uninstall" ;;
+      claude)
+        echo "rtk init -g --uninstall"
+        echo "attenzione: rtk toglie RTK anche da OpenCode e Cursor, non solo da claude"
+        ;;
       opencode)
         echo "rtk init -g --opencode --uninstall"
         echo "toglie ~/.config/opencode/plugins/rtk.ts"
+        echo "attenzione: rtk toglie RTK anche da OpenCode e Cursor, non solo da opencode"
         ;;
       copilot)
         echo "toglie il blocco RTK da ~/.copilot/copilot-instructions.md"
@@ -108,12 +112,21 @@ ai_rtk_install() {
   done
 }
 
+# File che `rtk init --uninstall` può toccare: per claude e opencode rtk toglie RTK da tutti gli
+# harness, quindi si registrano i percorsi di tutti (uno per riga).
+_rtk_uninstall_paths() {
+  case "$1" in
+    claude | opencode) { _rtk_init_paths claude; _rtk_init_paths opencode; _rtk_init_paths cursor; } | sort -u ;;
+    *) _rtk_init_paths "$1" ;;
+  esac
+}
+
 # Verso inverso di ai_rtk_install, un harness alla volta; prima si registra lo stato dei file noti.
 ai_rtk_uninstall() {
   local h
   for h in "$@"; do
     # shellcheck disable=SC2046 # un percorso per riga
-    journal_before $(_rtk_init_paths "$h") </dev/null || return 1
+    journal_before $(_rtk_uninstall_paths "$h") </dev/null || return 1
     case "$h" in
       claude) rtk init -g --uninstall </dev/null || return 1 ;;
       opencode)

@@ -102,3 +102,19 @@ setup() {
   [ "$status" -eq 2 ]
   grep -q 'devbar:tokensave' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
 }
+
+@test "ai-uninstall rtk claude/opencode: il piano dice che rtk toglie RTK da tutti gli harness" {
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk claude
+  [[ "$output" == *"anche da OpenCode e Cursor"* ]]
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk opencode
+  [[ "$output" == *"anche da OpenCode e Cursor"* ]]
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk cursor
+  [[ "$output" != *"anche da OpenCode e Cursor"* ]]
+}
+
+@test "rtk: l'uninstall di claude registra nel journal i file di tutti gli harness che rtk tocca" {
+  run in_common "source '$DEVBAR_REPO/lib/ai/rtk.sh'; _rtk_uninstall_paths claude"
+  [[ "$output" == *"/.cursor/hooks.json"* && "$output" == *"/plugins/rtk.ts"* && "$output" == *"/RTK.md"* ]]
+  run in_common "source '$DEVBAR_REPO/lib/ai/rtk.sh'; _rtk_uninstall_paths cursor"
+  [[ "$output" != *"RTK.md"* ]]
+}

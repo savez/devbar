@@ -29,14 +29,14 @@ public enum AISetup {
         status.harnesses.filter { managed.contains($0.id) && $0.state != "unsupported" }
     }
 
-    /// Tutti installati: acceso; nessuno: spento; altrimenti parziale (`outdated` non è installato).
+    /// Tutti installati: acceso; nessuno presente (né installato né `outdated`): spento; altrimenti
+    /// parziale. `outdated` è presente ma da aggiornare: si deve poter disinstallare.
     /// Nessun harness gestito che lo strumento supporti: non disponibile.
     public static func switchState(status: AIStatus, managed: [String]) -> SwitchState {
         let hs = managedStates(status, managed)
         guard !hs.isEmpty else { return .unavailable }
-        let installed = hs.filter { $0.state == "installed" }.count
-        if installed == hs.count { return .on }
-        return installed == 0 ? .off : .partial
+        if hs.allSatisfy({ $0.state == "installed" }) { return .on }
+        return hs.contains { $0.state == "installed" || $0.state == "outdated" } ? .partial : .off
     }
 
     /// Acceso: `ai-install` sui gestiti `missing`/`outdated`. Spento: `ai-uninstall` sui gestiti

@@ -105,11 +105,15 @@ private struct ToolSwitchRow: View {
 
     var body: some View {
         HStack {
-            Toggle(row.display, isOn: Binding(get: { row.state == .on },
+            Toggle(row.display, isOn: Binding(get: { row.state == .on || row.state == .partial },
                                               set: { on in Task { await tools.requestToggle(row.id, on: on) } }))
                 .disabled(row.state == .unavailable || tools.confirmation.busy)
             Spacer()
             if row.binaryMissing { Text("non installato").font(.caption).foregroundStyle(.orange) }
+            if row.state == .partial {
+                Button("Completa") { Task { await tools.requestToggle(row.id, on: true) } }
+                    .controlSize(.small).disabled(tools.confirmation.busy)
+            }
             Text(label(row.state)).font(.caption).foregroundStyle(.secondary)
         }
     }

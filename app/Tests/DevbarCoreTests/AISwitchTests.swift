@@ -17,6 +17,9 @@ struct AISwitchTests {
         // outdated conta come non installato
         let old = status([("claude", "installed"), ("opencode", "outdated")])
         #expect(AISetup.switchState(status: old, managed: ["claude", "opencode"]) == .partial)
+        // tutto outdated: installato ma da aggiornare, non "spento" (si deve poter disinstallare)
+        let allOld = status([("claude", "outdated"), ("opencode", "outdated")])
+        #expect(AISetup.switchState(status: allOld, managed: ["claude", "opencode"]) == .partial)
     }
 
     @Test func switchActionsOnlyTouchManagedHarnesses() {
