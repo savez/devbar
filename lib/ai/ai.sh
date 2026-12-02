@@ -11,6 +11,8 @@
 #                                        il messaggio su stdout va all'utente, nessuna modifica fatta
 #   ai_<t>_install <harness>...          esegue l'install; rc != 0 = errore
 #                                        (stdout del tool va su stderr: lo gestisce il dispatch)
+#   ai_<t>_uninstall_cmds <harness>...   (opzionale) piano di ai-uninstall; senza, ai-uninstall rc 2
+#   ai_<t>_uninstall <harness>...        (opzionale) disinstalla; rc != 0 = errore
 #   ai_<t>_tool_install_cmd              (opzionale) comando che installa il binario
 #   ai_<t>_tool_install                  (opzionale) esegue l'install del binario
 #   ai_<t>_absent_rc                     (opzionale) rc di ai-status quando il tool
@@ -106,6 +108,34 @@ action_ai_install() {
   "$(_ai_fn "$tool" install)" "${harnesses[@]}" >&2 || rc=$?
   [ "$rc" -eq 0 ] || { _ai_error "installazione $tool fallita (rc $rc)"; return 2; }
   _ai_config_add_harnesses "${harnesses[@]}" || { _ai_error "scrittura config fallita"; return 2; }
+  action_ai_status "$tool"
+}
+
+# action_ai_uninstall <tool> <harness>... [--yes]
+# Come ai-install, al contrario: senza --yes il piano, con --yes disinstalla dagli harness dati
+# (uno alla volta, solo quelli) e stampa ai-status. Non tocca .harnesses della config.
+action_ai_uninstall() {
+  local tool="${1:-}" yes=false h harnesses=() cmds plan rc=0
+  [ $# -gt 0 ] && shift
+  for h in "$@"; do
+    if [ "$h" = "--yes" ]; then yes=true; else harnesses+=("$h"); fi
+  done
+  _ai_tool_valid "$tool" || { _ai_error "tool sconosciuto: $tool"; return 2; }
+  _ai_fn "$tool" uninstall_cmds >/dev/null || { _ai_error "disinstallazione non disponibile per: $tool"; return 2; }
+  [ ${#harnesses[@]} -gt 0 ] || { _ai_error "uso: devbar run ai-uninstall <tool> <harness>... [--yes]"; return 2; }
+  for h in "${harnesses[@]}"; do
+    _ai_harness_valid "$h" || { _ai_error "harness non valido: $h"; return 2; }
+    "$(_ai_fn "$tool" supports)" "$h" || { _ai_error "harness non supportato da $tool: $h"; return 2; }
+  done
+  cmds="$("$(_ai_fn "$tool" uninstall_cmds)" "${harnesses[@]}")"
+  plan="$(jq -Rn '[inputs | select(length > 0)]' <<<"$cmds")"
+  if [ "$yes" = false ]; then
+    jq -nc --arg t "$tool" --argjson c "$plan" '{tool:$t,plan:true,commands:$c}'
+    return 0
+  fi
+  "$(_ai_fn "$tool" installed)" || { _ai_error "$tool non installato"; return 2; }
+  "$(_ai_fn "$tool" uninstall)" "${harnesses[@]}" >&2 || rc=$?
+  [ "$rc" -eq 0 ] || { _ai_error "disinstallazione $tool fallita (rc $rc)"; return 2; }
   action_ai_status "$tool"
 }
 
