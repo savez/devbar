@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.9.0](https://github.com/savez/devbar/compare/v0.8.0...v0.9.0) (2026-12-02)
+
+
+### Features
+
+* **ai-setup:** AIToolsModel con piano di installazione e disinstallazione ([c40c96f](https://github.com/savez/devbar/commit/c40c96f8909925e686e38b680050563a0a0647c8))
+* **ai-setup:** azione ai-uninstall generica ([e65f233](https://github.com/savez/devbar/commit/e65f23358b8a4d84406736c461563ede93bd5942))
+* **ai-setup:** barra in sola lettura, setup solo in AI setup ([bbc1235](https://github.com/savez/devbar/commit/bbc1235370c1a19d1e30ecbfb29ebe239aa26584))
+* **ai-setup:** disinstallazione RTK per harness ([f512dfc](https://github.com/savez/devbar/commit/f512dfc0c546fb6c22e93630a1f141523d6ff778))
+* **ai-setup:** disinstallazione TokenEconomizer per harness ([a9efb40](https://github.com/savez/devbar/commit/a9efb400fbe5e74f56a5e94e0589ec50162b7491))
+* **ai-setup:** disinstallazione tokensave per harness ([6d54619](https://github.com/savez/devbar/commit/6d546192401ff9e7cf79d0ff882fb890ac9cfef5))
+* **ai-setup:** finestra AI setup con strumenti globali e harness ([32a46e3](https://github.com/savez/devbar/commit/32a46e3dfe8089b02323d71cfd03bc10207c7d3c))
+* **ai-setup:** finestra AI setup, ai-uninstall, barra in sola lettura ([dcf1af8](https://github.com/savez/devbar/commit/dcf1af8ec94cc5189f11c846e3db4297922d6858))
+* **ai-setup:** le impostazioni aprono la finestra AI setup ([3fd5ef0](https://github.com/savez/devbar/commit/3fd5ef0c7488762f262778a04331d181968b0639))
+* **ai-setup:** stato aggregato degli interruttori ([99eb0bb](https://github.com/savez/devbar/commit/99eb0bb08599616bd1fc2d2ad16abc231a07a0ed))
+* **ai:** tokensave install scrive le istruzioni globali in ~/.claude/CLAUDE.md ([473add3](https://github.com/savez/devbar/commit/473add3d426d6fe62e590a990a98042458dbf94c))
+* **tokens:** pulsante Monitor live (tokensave monitor) nei dettagli ([3ea62de](https://github.com/savez/devbar/commit/3ea62debcadb2b6b342febde077b8874b8e93350))
+
+
+### Bug Fixes
+
+* **ai-setup:** correzioni dalla revisione finale (RTK globale, parziale, TokenEconomizer su codex) ([948ee2b](https://github.com/savez/devbar/commit/948ee2b2fedd5d30732e80759c5a784a61fb50cc))
+* **ai-setup:** implementazione della disinstallazione TokenEconomizer, mancante dal commit precedente ([a51f21a](https://github.com/savez/devbar/commit/a51f21a3315164a6c4f25ab834ab51a2cd030a11))
+
 ## [0.8.0](https://github.com/savez/devbar/compare/v0.7.0...v0.8.0) (2026-11-28)
 
 
