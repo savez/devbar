@@ -37,6 +37,14 @@
       "ok": false,
       "detail": "stato di TokenEconomizer non leggibile",
       "willWrite": []
+    },
+    {
+      "tool": "agents",
+      "ok": false,
+      "detail": "regole tokensave e collegamento CLAUDE.md da scrivere",
+      "willWrite": [
+        "AGENTS.md"
+      ]
     }
   ]
 }

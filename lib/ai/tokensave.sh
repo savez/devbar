@@ -58,14 +58,7 @@ _tokensave_unjournaled_paths() {
 # Istruzioni globali per Claude Code (blocco con marcatori in ~/.claude/CLAUDE.md, idempotente).
 _TOKENSAVE_CLAUDE_BEGIN='<!-- devbar:tokensave:begin -->'
 _TOKENSAVE_CLAUDE_END='<!-- devbar:tokensave:end -->'
-_tokensave_claude_rules() {
-  cat <<'R'
-## Gestione Contesto e TokenSave
-- Per esplorare file e codice usa sempre gli strumenti MCP `tokensave` al posto del tool `Read` nativo, tranne quando devi modificare righe specifiche con `Edit`.
-- Prima di leggere un file intero con `tokensave_read`, usa sempre `tokensave_outline` o `tokensave_search` per individuare i simboli rilevanti, poi leggi solo le parti necessarie con `tokensave_body`.
-- Usa `tokensave_read` esclusivamente su file piccoli (< 150 righe) o passando sempre un intervallo di righe (`start_line` / `end_line`) mirato.
-R
-}
+_tokensave_claude_rules() { cat "$DEVBAR_ROOT/lib/project/tokensave-rule.md"; }
 
 ai_tokensave_install_cmds() {
   local h args="" p

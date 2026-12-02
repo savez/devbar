@@ -31,8 +31,8 @@ STUB
 @test "project-status repo vuoto: 4 check, caveman e tokensave non ok con willWrite" {
   run --separate-stderr "$DEVBAR" run project-status "$REPO"
   [ "$status" -eq 0 ]
-  [ "$(jq '.checks | length' <<<"$output")" -eq 4 ]
-  [ "$(jq -r '[.checks[].tool] | join(",")' <<<"$output")" = "rtk,caveman,tokensave,tokeneconomizer" ]
+  [ "$(jq '.checks | length' <<<"$output")" -eq 5 ]
+  [ "$(jq -r '[.checks[].tool] | join(",")' <<<"$output")" = "rtk,caveman,tokensave,tokeneconomizer,agents" ]
   [ "$(jq -r '.checks[] | select(.tool=="caveman") | .ok' <<<"$output")" = false ]
   [ "$(jq -r '.checks[] | select(.tool=="caveman") | .willWrite | length' <<<"$output")" -gt 0 ]
   [ "$(jq -r '.checks[] | select(.tool=="tokensave") | .ok' <<<"$output")" = false ]
@@ -49,7 +49,7 @@ STUB
 @test "project-apply senza --yes: nessun file creato" {
   run --separate-stderr "$DEVBAR" run project-apply "$REPO"
   [ "$status" -eq 0 ]
-  [ "$(jq '.checks | length' <<<"$output")" -eq 4 ]
+  [ "$(jq '.checks | length' <<<"$output")" -eq 5 ]
   [ -z "$(git -C "$REPO" status --porcelain)" ]
   [ ! -e "$BATS_TEST_TMPDIR/tokensave.calls" ]
 }
@@ -265,4 +265,65 @@ te_check() { jq -c '.checks[] | select(.tool=="tokeneconomizer")' <<<"$output"; 
   run --separate-stderr "$DEVBAR" run project-apply "$REPO" --yes
   [ "$status" -eq 0 ]
   ! grep -q "config set" "$BATS_TEST_TMPDIR/te.calls"
+}
+
+# --- check agents: AGENTS.md con le regole tokensave e symlink CLAUDE.md ---
+
+agents_check() { "$DEVBAR" run project-status "$REPO" | jq -c '.checks[] | select(.tool=="agents")'; }
+agents_writes() { jq -r '.willWrite | join(" ")' <<<"$1"; }
+block() { printf '<!-- devbar:tokensave:begin -->\n%s\n<!-- devbar:tokensave:end -->\n' "$(cat "$DEVBAR_REPO/lib/project/tokensave-rule.md")"; }
+
+@test "agents: repo vuoto, senza claude in config: scrive solo AGENTS.md" {
+  c="$(agents_check)"
+  [ "$(jq -r .ok <<<"$c")" = false ]
+  [ "$(agents_writes "$c")" = "AGENTS.md" ]
+}
+
+@test "agents: con claude in config e CLAUDE.md reale: AGENTS.md e CLAUDE.md" {
+  write_config '{"harnesses":["claude"]}'
+  printf '# mio\n' >"$REPO/CLAUDE.md"
+  [ "$(agents_writes "$(agents_check)")" = "AGENTS.md CLAUDE.md" ]
+}
+
+@test "agents: tutto a posto (blocco aggiornato, CLAUDE.md symlink ad AGENTS.md)" {
+  write_config '{"harnesses":["claude"]}'
+  { printf '# mio\n\n'; block; } >"$REPO/AGENTS.md"
+  ln -s AGENTS.md "$REPO/CLAUDE.md"
+  c="$(agents_check)"
+  [ "$(jq -r .ok <<<"$c")" = true ]
+  [ "$(agents_writes "$c")" = "" ]
+}
+
+@test "agents: CLAUDE.md symlink altrove e file diversi: segnalati, nessuna scrittura per CLAUDE.md" {
+  write_config '{"harnesses":["claude"]}'
+  { printf '# mio\n\n'; block; } >"$REPO/AGENTS.md"
+  ln -s altro.md "$REPO/CLAUDE.md"
+  c="$(agents_check)"
+  [ "$(agents_writes "$c")" = "" ]
+  [[ "$(jq -r .detail <<<"$c")" == *"CLAUDE.md"* ]]
+  rm "$REPO/CLAUDE.md"; printf 'diverso\n' >"$REPO/CLAUDE.md"
+  c="$(agents_check)"
+  [ "$(agents_writes "$c")" = "" ]
+  [[ "$(jq -r .detail <<<"$c")" == *"diversi"* ]]
+}
+
+# PATH senza tokensave: le cartelle che lo contengono si sostituiscono con link a tutto il resto.
+path_without_tokensave() {
+  local d f out="" shim="$BATS_TEST_TMPDIR/shim" IFS=:
+  mkdir -p "$shim"
+  for d in $PATH; do
+    if [ -x "$d/tokensave" ]; then
+      for f in "$d"/*; do [ "$(basename "$f")" = tokensave ] || ln -sf "$f" "$shim/$(basename "$f")" 2>/dev/null || true; done
+      case ":$out:" in *":$shim:"*) ;; *) out="$out:$shim" ;; esac
+    else out="$out:$d"; fi
+  done
+  printf '%s' "${out#:}"
+}
+
+@test "agents: tokensave non attivo (né binario né indice): ok, niente da scrivere" {
+  rm -f "$BATS_TEST_TMPDIR/stubs/tokensave"
+  P="$(path_without_tokensave)"
+  c="$(PATH="$P" "$DEVBAR" run project-status "$REPO" | jq -c '.checks[] | select(.tool=="agents")')"
+  [ "$(jq -r .ok <<<"$c")" = true ]
+  [ "$(agents_writes "$c")" = "" ]
 }
