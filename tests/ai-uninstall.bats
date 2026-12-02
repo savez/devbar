@@ -30,3 +30,44 @@ setup() {
   [ "$status" -eq 2 ]
   [[ "$(jq -r .error <<<"$output")" == *"disinstallazione non disponibile"* ]]
 }
+
+@test "ai-uninstall rtk senza --yes: piano per harness, non esegue" {
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk claude opencode cursor copilot
+  [ "$status" -eq 0 ]
+  [ "$(jq -r .plan <<<"$output")" = true ]
+  [[ "$output" == *"rtk init -g --uninstall"* ]]
+  [[ "$output" == *"rtk init -g --opencode --uninstall"* ]]
+  [[ "$output" == *"rtk init -g --agent cursor --uninstall"* ]]
+  [[ "$output" == *"copilot-instructions.md"* && "$output" == *"rtk-run"* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/rtk.calls" ]
+}
+
+@test "ai-uninstall rtk claude --yes: esegue init --uninstall, config invariata" {
+  write_config '{"harnesses":["claude","codex"]}'
+  export STUB_RTK_FIXTURE=show-all.txt
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk claude --yes
+  [ "$status" -eq 0 ]
+  grep -q "init -g --uninstall" "$BATS_TEST_TMPDIR/rtk.calls"
+  [ "$(jq -c .harnesses "$DEVBAR_CONFIG")" = '["claude","codex"]' ]
+  [ "$(jq -r .tool <<<"$output")" = rtk ]
+}
+
+@test "ai-uninstall rtk fallito: rc 2" {
+  export STUB_RTK_INIT_RC=1
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk claude --yes
+  [ "$status" -eq 2 ]
+  [ "$(jq -r .status <<<"$output")" = error ]
+}
+
+@test "ai-uninstall rtk copilot --yes: toglie blocco e rtk-run, il resto resta" {
+  mkdir -p "$HOME/.copilot" "$HOME/.local/bin"
+  printf 'mie regole\n\n<!-- BEGIN RTK MANAGED BLOCK -->\nUse rtk-run\n<!-- END RTK MANAGED BLOCK -->\n' >"$HOME/.copilot/copilot-instructions.md"
+  : >"$HOME/.local/bin/rtk-run"
+  export STUB_RTK_FIXTURE=show-all.txt
+  run --separate-stderr "$DEVBAR" run ai-uninstall rtk copilot --yes
+  [ "$status" -eq 0 ]
+  ! grep -q 'RTK MANAGED' "$HOME/.copilot/copilot-instructions.md"
+  grep -q 'mie regole' "$HOME/.copilot/copilot-instructions.md"
+  [ ! -e "$HOME/.local/bin/rtk-run" ]
+  [ ! -e "$BATS_TEST_TMPDIR/rtk.calls" ] || ! grep -q uninstall "$BATS_TEST_TMPDIR/rtk.calls"
+}

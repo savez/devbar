@@ -194,3 +194,18 @@ setup() { setup_env; }
   run curl https://smzstudio.it/advisories/index.xml
   [ "$status" -ne 0 ]
 }
+
+@test "remove_block: toglie solo il blocco, file senza marcatori invariato" {
+  f="$BATS_TEST_TMPDIR/f.md"
+  printf 'prima\n\n<!-- a -->\nX\n<!-- b -->\ndopo\n' >"$f"
+  run in_common "remove_block '$f' '<!-- a -->' '<!-- b -->'"
+  [ "$status" -eq 0 ]
+  ! grep -q 'X' "$f"
+  grep -q prima "$f" && grep -q dopo "$f"
+  sum="$(cksum <"$f")"
+  run in_common "remove_block '$f' '<!-- a -->' '<!-- b -->'"
+  [ "$(cksum <"$f")" = "$sum" ]
+  run in_common "remove_block '$BATS_TEST_TMPDIR/manca.md' '<!-- a -->' '<!-- b -->'"
+  [ "$status" -eq 0 ]
+  [ ! -e "$BATS_TEST_TMPDIR/manca.md" ]
+}

@@ -59,6 +59,24 @@ ai_rtk_install_cmds() {
   done
 }
 
+ai_rtk_uninstall_cmds() {
+  local h
+  for h in "$@"; do
+    case "$h" in
+      claude) echo "rtk init -g --uninstall" ;;
+      opencode)
+        echo "rtk init -g --opencode --uninstall"
+        echo "toglie ~/.config/opencode/plugins/rtk.ts"
+        ;;
+      copilot)
+        echo "toglie il blocco RTK da ~/.copilot/copilot-instructions.md"
+        echo "toglie ~/.local/bin/rtk-run"
+        ;;
+      cursor) echo "rtk init -g --agent cursor --uninstall" ;;
+    esac
+  done
+}
+
 # _rtk_init_paths <harness>: file noti scritti da `rtk init` (uno per riga), da `rtk init --show`.
 # Limite: rtk può toccare altro (es. script di hook): non registrato.
 _rtk_init_paths() {
@@ -88,6 +106,44 @@ ai_rtk_install() {
       cursor) rtk init -g --agent cursor </dev/null || return 1 ;;
     esac
   done
+}
+
+# Verso inverso di ai_rtk_install, un harness alla volta; prima si registra lo stato dei file noti.
+ai_rtk_uninstall() {
+  local h
+  for h in "$@"; do
+    # shellcheck disable=SC2046 # un percorso per riga
+    journal_before $(_rtk_init_paths "$h") </dev/null || return 1
+    case "$h" in
+      claude) rtk init -g --uninstall </dev/null || return 1 ;;
+      opencode)
+        rtk init -g --opencode --uninstall </dev/null || return 1
+        _rtk_remove_file "$HOME/.config/opencode/plugins/rtk.ts" || return 1
+        ;;
+      copilot) _rtk_remove_copilot || return 1 ;;
+      cursor) rtk init -g --agent cursor --uninstall </dev/null || return 1 ;;
+    esac
+  done
+}
+
+# _rtk_remove_file <file>: toglie il file (registrato nel journal); assente = niente da fare.
+_rtk_remove_file() {
+  [ -e "$1" ] || [ -L "$1" ] || return 0
+  journal_before "$1" </dev/null || return 1
+  rm -f "$1"
+}
+
+# Inverso di _rtk_setup_copilot: blocco gestito (anche nel vecchio ~/.github) e helper rtk-run.
+_rtk_remove_copilot() {
+  local f
+  f="$(_rtk_copilot_file)"
+  if [ -L "$f" ]; then
+    echo "devbar: $f è un symlink ($(readlink "$f")): salto (gestito altrove)" >&2
+  else
+    remove_block "$f" "$_RTK_MARKER_BEGIN" "$_RTK_MARKER_END" || return 1
+  fi
+  remove_block "$HOME/.github/copilot-instructions.md" "$_RTK_MARKER_BEGIN" "$_RTK_MARKER_END" || return 1
+  _rtk_remove_file "$HOME/.local/bin/rtk-run"
 }
 
 ai_rtk_tool_install_cmd() { echo "brew install rtk-ai/tap/rtk"; }
