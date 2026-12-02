@@ -71,3 +71,34 @@ setup() {
   [ ! -e "$HOME/.local/bin/rtk-run" ]
   [ ! -e "$BATS_TEST_TMPDIR/rtk.calls" ] || ! grep -q uninstall "$BATS_TEST_TMPDIR/rtk.calls"
 }
+
+@test "ai-uninstall tokensave: piano con --agent e --keep-git-hooks, mai senza --agent" {
+  run --separate-stderr "$DEVBAR" run ai-uninstall tokensave claude opencode
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"tokensave uninstall --agent claude --keep-git-hooks"* ]]
+  [[ "$output" == *"tokensave uninstall --agent opencode --keep-git-hooks"* ]]
+  [[ "$output" == *"~/.claude.json"* ]]
+  [[ "$output" != *"tokensave uninstall --keep"* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/tokensave.calls" ]
+}
+
+@test "ai-uninstall tokensave claude --yes: chiama uninstall e toglie il blocco di devbar" {
+  export CLAUDE_CONFIG_DIR="$HOME/.claude"
+  mkdir -p "$CLAUDE_CONFIG_DIR"
+  printf '@RTK.md\n\n<!-- devbar:tokensave:begin -->\nregole\n<!-- devbar:tokensave:end -->\n' >"$CLAUDE_CONFIG_DIR/CLAUDE.md"
+  run --separate-stderr "$DEVBAR" run ai-uninstall tokensave claude --yes
+  [ "$status" -eq 0 ]
+  grep -qx "uninstall --agent claude --keep-git-hooks" "$BATS_TEST_TMPDIR/tokensave.calls"
+  ! grep -q 'devbar:tokensave' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+  grep -q '@RTK.md' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+}
+
+@test "ai-uninstall tokensave fallito: rc 2, il blocco resta" {
+  export CLAUDE_CONFIG_DIR="$HOME/.claude"
+  mkdir -p "$CLAUDE_CONFIG_DIR"
+  printf '<!-- devbar:tokensave:begin -->\nregole\n<!-- devbar:tokensave:end -->\n' >"$CLAUDE_CONFIG_DIR/CLAUDE.md"
+  export STUB_TOKENSAVE_UNINSTALL_RC=1
+  run --separate-stderr "$DEVBAR" run ai-uninstall tokensave claude --yes
+  [ "$status" -eq 2 ]
+  grep -q 'devbar:tokensave' "$CLAUDE_CONFIG_DIR/CLAUDE.md"
+}

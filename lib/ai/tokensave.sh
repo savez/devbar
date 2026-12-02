@@ -102,5 +102,33 @@ ai_tokensave_install() {
   done
 }
 
+ai_tokensave_uninstall_cmds() {
+  local h p
+  for h in "$@"; do
+    echo "tokensave uninstall --agent $h --keep-git-hooks"
+    [ "$h" != claude ] || echo "claude: toglie le istruzioni \"Gestione Contesto e TokenSave\" da ~/.claude/CLAUDE.md"
+  done
+  echo "gli hook git globali di tokensave restano (--keep-git-hooks)"
+  for h in "$@"; do
+    if p="$(_tokensave_unjournaled_paths "$h")"; then
+      echo "$h: questa modifica non si può annullare da devbar per $(tr '\n' ',' <<<"$p" | sed "s#$HOME#~#g; s/,$//; s/,/, /g") (riscritto da Claude Code a ogni sessione)"
+    fi
+  done
+}
+
+# Un harness alla volta, sempre con --agent (senza, tokensave toglie tutti gli agenti).
+ai_tokensave_uninstall() {
+  local h paths=() p
+  for h in "$@"; do
+    while IFS= read -r p; do paths+=("$p"); done < <(_tokensave_install_paths "$h" || true)
+  done
+  journal_before ${paths[@]+"${paths[@]}"} </dev/null || return 1
+  for h in "$@"; do
+    tokensave uninstall --agent "$h" --keep-git-hooks </dev/null || return 1
+    [ "$h" = claude ] || continue
+    remove_block "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/CLAUDE.md" "$_TOKENSAVE_CLAUDE_BEGIN" "$_TOKENSAVE_CLAUDE_END" || return 1
+  done
+}
+
 ai_tokensave_tool_install_cmd() { echo "brew install aovestdipaperino/tap/tokensave"; }
 ai_tokensave_tool_install() { brew install aovestdipaperino/tap/tokensave </dev/null; }
