@@ -295,6 +295,34 @@ _proj_check_agents() {
     '{tool:"agents",ok:$ok,detail:$d,willWrite:($ARGS.positional | unique)}' --args ${writes[@]+"${writes[@]}"}
 }
 
+# _proj_claude_link <root>: CLAUDE.md -> AGENTS.md; un CLAUDE.md reale si salva prima nel registro.
+_proj_claude_link() {
+  journal_before "$1/CLAUDE.md" </dev/null || return 1
+  rm -f "$1/CLAUDE.md"
+  ln -s AGENTS.md "$1/CLAUDE.md"
+}
+
+# _proj_agents_apply <root>: esegue le azioni di _proj_agents_plan. Va PRIMA delle scritture
+# caveman: queste creerebbero AGENTS.md da sole e la migrazione di CLAUDE.md non servirebbe più.
+_proj_agents_apply() {
+  local root="$1" act
+  while IFS= read -r act; do
+    case "$act" in
+      create) _proj_tsrule_block | devbar_write_file "$root/AGENTS.md" || return 1 ;;
+      migrate)
+        {
+          _proj_tsrule_block
+          printf '\n'
+          awk -v b="$_PROJ_TSRULE_BEGIN" -v e="$_PROJ_TSRULE_END" '$0==b{skip=1;next} $0==e{skip=0;next} !skip' "$root/CLAUDE.md"
+        } | devbar_write_file "$root/AGENTS.md" || return 1
+        _proj_claude_link "$root" || return 1
+        ;;
+      refresh) inject_block "$root/AGENTS.md" "$_PROJ_TSRULE_BEGIN" "$_PROJ_TSRULE_END" "$(_proj_tsrule_body)" || return 1 ;;
+      claude-link | claude-link-replace) _proj_claude_link "$root" || return 1 ;;
+    esac
+  done < <(_proj_agents_plan "$root")
+}
+
 _proj_status_json() {
   local root="$1"
   jq -nc --arg p "$root" --argjson r "$(_proj_check_rtk)" \
@@ -325,6 +353,7 @@ action_project_apply() {
     jq -nc '{status:"error",error:"tokensave non installato: nessun file scritto (usa AI setup, Init tokensave)"}'
     return 3
   fi
+  _proj_agents_apply "$root" || { _ai_error "scrittura AGENTS.md o CLAUDE.md fallita"; return 2; }
   while IFS='|' read -r rel mode fm; do
     st="$(_proj_caveman_file_state "$root/$rel" "$mode")"
     case "$st" in

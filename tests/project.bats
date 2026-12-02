@@ -107,7 +107,9 @@ STUB
   mkdir -p "$REPO/.github"
   ln -s ../real.md "$REPO/.github/copilot-instructions.md"
   "$DEVBAR" run project-apply "$REPO" --yes >/dev/null 2>&1
-  [ "$(cat "$REPO/AGENTS.md")" = "$(printf 'x\n<!-- caveman-begin -->\nrotto')" ]
+  # la parte caveman (marcatori danneggiati) non si tocca; il blocco tokensave è un'aggiunta a parte
+  [ "$(head -3 "$REPO/AGENTS.md")" = "$(printf 'x\n<!-- caveman-begin -->\nrotto')" ]
+  [ "$(grep -c 'caveman-end' "$REPO/AGENTS.md" || true)" -eq 0 ]
   [ "$(cat "$REPO/real.md")" = mio ]
   [ -L "$REPO/.github/copilot-instructions.md" ]
 }
@@ -326,4 +328,80 @@ path_without_tokensave() {
   c="$(PATH="$P" "$DEVBAR" run project-status "$REPO" | jq -c '.checks[] | select(.tool=="agents")')"
   [ "$(jq -r .ok <<<"$c")" = true ]
   [ "$(agents_writes "$c")" = "" ]
+}
+
+# --- apply agents ---
+
+apply() { "$DEVBAR" run project-apply "$REPO" --yes >/dev/null 2>&1; }
+ts_blocks() { grep -cxF '<!-- devbar:tokensave:begin -->' "$1" || true; }
+
+@test "apply agents: repo vuoto, claude in config: AGENTS.md col blocco e CLAUDE.md symlink" {
+  write_config '{"harnesses":["claude"]}'
+  apply
+  [ "$(ts_blocks "$REPO/AGENTS.md")" -eq 1 ]
+  [ "$(readlink "$REPO/CLAUDE.md")" = AGENTS.md ]
+}
+
+@test "apply agents: CLAUDE.md reale senza AGENTS.md: contenuto sotto il blocco, backup nel journal, poi symlink" {
+  write_config '{"harnesses":["claude"]}'
+  printf '# regole mie\nnon perdere\n' >"$REPO/CLAUDE.md"
+  apply
+  [ -L "$REPO/CLAUDE.md" ]
+  [ "$(ts_blocks "$REPO/AGENTS.md")" -eq 1 ]
+  grep -q 'non perdere' "$REPO/AGENTS.md"
+  # il blocco viene prima del contenuto spostato
+  [ "$(grep -n 'devbar:tokensave:begin' "$REPO/AGENTS.md" | cut -d: -f1)" -lt "$(grep -n 'non perdere' "$REPO/AGENTS.md" | cut -d: -f1)" ]
+  "$DEVBAR" journal | jq -e '[.entries[].files[] | select(.path | endswith("/CLAUDE.md")) | select(.existed == true)] | length > 0' >/dev/null
+}
+
+@test "apply agents: CLAUDE.md col blocco già dentro: spostandolo non si duplica" {
+  write_config '{"harnesses":["claude"]}'
+  { printf 'mio\n\n'; cat <<'B'
+<!-- devbar:tokensave:begin -->
+vecchio
+<!-- devbar:tokensave:end -->
+B
+  } >"$REPO/CLAUDE.md"
+  apply
+  [ "$(ts_blocks "$REPO/AGENTS.md")" -eq 1 ]
+  ! grep -q vecchio "$REPO/AGENTS.md"
+  grep -q '^mio' "$REPO/AGENTS.md"
+}
+
+@test "apply agents: AGENTS.md senza blocco: blocco aggiunto, testo utente intatto" {
+  printf '# mio\n\ntesto\n' >"$REPO/AGENTS.md"
+  apply
+  [ "$(ts_blocks "$REPO/AGENTS.md")" -eq 1 ]
+  [ "$(head -3 "$REPO/AGENTS.md")" = "$(printf '# mio\n\ntesto')" ]
+  [ ! -e "$REPO/CLAUDE.md" ]   # claude non in config
+}
+
+@test "apply agents: due file identici: CLAUDE.md diventa symlink" {
+  write_config '{"harnesses":["claude"]}'
+  printf '# uguale\n' >"$REPO/AGENTS.md"; cp "$REPO/AGENTS.md" "$REPO/CLAUDE.md"
+  apply
+  [ "$(readlink "$REPO/CLAUDE.md")" = AGENTS.md ]
+  grep -q '# uguale' "$REPO/AGENTS.md"
+}
+
+@test "apply agents: file diversi e symlink altrove: CLAUDE.md non toccato" {
+  write_config '{"harnesses":["claude"]}'
+  printf '# a\n' >"$REPO/AGENTS.md"; printf '# b\n' >"$REPO/CLAUDE.md"
+  apply
+  [ ! -L "$REPO/CLAUDE.md" ] && [ "$(cat "$REPO/CLAUDE.md")" = '# b' ]
+  rm "$REPO/CLAUDE.md"; ln -s altro.md "$REPO/CLAUDE.md"
+  apply
+  [ "$(readlink "$REPO/CLAUDE.md")" = altro.md ]
+}
+
+@test "apply agents: due --yes di fila, la seconda non cambia nulla" {
+  write_config '{"harnesses":["claude"]}'
+  printf '# regole mie\n' >"$REPO/CLAUDE.md"
+  apply
+  a="$(cksum <"$REPO/AGENTS.md")"; l="$(readlink "$REPO/CLAUDE.md")"
+  apply
+  [ "$(cksum <"$REPO/AGENTS.md")" = "$a" ]
+  [ "$(readlink "$REPO/CLAUDE.md")" = "$l" ]
+  [ "$(ts_blocks "$REPO/AGENTS.md")" -eq 1 ]
+  [ "$("$DEVBAR" run project-status "$REPO" | jq -r '.checks[] | select(.tool=="agents") | .ok')" = true ]
 }
