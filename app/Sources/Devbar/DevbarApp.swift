@@ -65,8 +65,6 @@ struct DevbarApp: App {
 
         Window("AI setup", id: WindowID.aiSetup) { AISetupView(store: store, actions: actions) }
             .windowResizability(.contentSize)
-        Window("Init progetto", id: WindowID.initProject) { ProjectInitView(model: actions.projectInit) }
-            .windowResizability(.contentSize)
         Window("devbar — Dettagli", id: WindowID.details) { DetailsView(store: store, actions: actions) }
             .defaultSize(width: 760, height: 480)
     }

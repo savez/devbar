@@ -6,7 +6,6 @@ import DevbarCore
 struct AISetupView: View {
     let store: StatusStore
     let actions: PanelActions
-    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         let tools = actions.aiTools
@@ -53,17 +52,11 @@ struct AISetupView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section("Progetto") {
-                Button("Init progetto…") {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: WindowID.initProject)
-                    Task { await actions.projectInit.loadRepos() }
-                }
-            }
+            ProjectSection(model: actions.projectInit)
         }
         .formStyle(.grouped)
         .frame(minWidth: 520, minHeight: 560)
-        .task { await settings.load(); await tools.load() }
+        .task { await settings.load(); await tools.load(); await actions.projectInit.loadRepos() }
         .confirmationDialog(tools.confirmation.title, isPresented: Bindable(tools.confirmation).dialogShown,
                             titleVisibility: .visible) {
             Button("Conferma") { Task { await tools.confirm() } }
@@ -78,6 +71,14 @@ struct AISetupView: View {
             Button("Annulla", role: .cancel) { settings.confirmation.cancel() }
         } message: {
             Text(settings.confirmation.text)
+        }
+        .confirmationDialog(actions.projectInit.confirmation.title,
+                            isPresented: Bindable(actions.projectInit.confirmation).dialogShown, titleVisibility: .visible) {
+            Button("Conferma") { Task { await actions.projectInit.confirmApply() } }
+            Button("Annulla", role: .cancel) { actions.projectInit.confirmation.cancel() }
+        } message: {
+            // Solo testo: i file elencati sono quelli che verrebbero scritti.
+            Text("Verranno creati o modificati:\n" + actions.projectInit.confirmation.text)
         }
         .confirmationDialog("Sovrascrivere la config non valida?", isPresented: Bindable(settings).overwritePromptShown,
                             titleVisibility: .visible) {
