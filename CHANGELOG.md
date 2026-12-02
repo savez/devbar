@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.0](https://github.com/savez/devbar/compare/v0.10.0...v0.11.0) (2026-12-02)
+
+
+### Features
+
+* **ai-setup:** azione code-mode (CLAUDE_CODE_EXPERIMENTAL_CODE_MODE in settings.json) ([a3ead17](https://github.com/savez/devbar/commit/a3ead17ae89cf99f8b780bb7b105611dfc97d564))
+* **ai-setup:** statusline e Code Mode nella sezione Ottimizzazioni ([f0de62f](https://github.com/savez/devbar/commit/f0de62fce47c24856d69bdd77437518ebae8a09f))
+* **ai-setup:** statusline e Code Mode nelle ottimizzazioni ([82df939](https://github.com/savez/devbar/commit/82df9398f416c01f0802b2d9e4c4265a98e5aa09))
+
 ## [0.10.0](https://github.com/savez/devbar/compare/v0.9.0...v0.10.0) (2026-12-02)
 
 
