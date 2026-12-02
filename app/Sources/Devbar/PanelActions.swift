@@ -29,6 +29,8 @@ final class PanelActions {
     /// (stesso schema request/confirm del pannello, in `PlanConfirmation`).
     /// Finestra AI setup: interruttori globali degli strumenti.
     let aiTools: AIToolsModel
+    /// Code Mode di Claude Code (ottimizzazione globale in AI setup).
+    let codeMode: CodeModeModel
     let projectInit: ProjectInitModel
     let settings: SettingsModel
     /// "Ultime modifiche" nelle impostazioni: registro e annullamento (`devbar journal`/`undo`).
@@ -44,6 +46,7 @@ final class PanelActions {
         self.store = store
         // un solo SectionLocks: AI setup, Init progetto, impostazioni e undo si escludono
         aiTools = AIToolsModel(runner: store, configStore: configStore, locks: locks)
+        codeMode = CodeModeModel(runner: store, locks: locks)
         caveman = CavemanControl(runner: store)
         projectInit = ProjectInitModel(runner: store, locks: locks)
         settings = SettingsModel(configStore: configStore, runner: store, login: LaunchAgentManager(), locks: locks)
@@ -51,6 +54,7 @@ final class PanelActions {
         updateFeatures(AllChecks(rows: store.results, raw: store.raw))
         store.onResults = { [weak self] all in self?.updateFeatures(all) }
         aiTools.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
+        codeMode.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         caveman.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         journal.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         settings.onSaved = { [store] in store.reloadConfig() }

@@ -18,9 +18,11 @@ public struct ToolRow: Equatable, Identifiable, Sendable {
 public final class AIToolsModel {
     public enum Phase: Equatable, Sendable { case idle, loading, ready, failed(String) }
 
-    public static let tools = ["rtk", "caveman", "tokensave", "tokeneconomizer"]
+    public static let tools = ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"]
+    /// Strumenti che devbar non disinstalla: caveman cambia modalità, la statusline resta installata.
+    static let neverUninstalled: Set = ["caveman", "statusline"]
     static let displayNames = ["rtk": "RTK", "caveman": "caveman", "tokensave": "tokensave",
-                               "tokeneconomizer": "TokenEconomizer"]
+                               "tokeneconomizer": "TokenEconomizer", "statusline": "statusline"]
 
     public private(set) var rows: [ToolRow] = []
     public private(set) var phase: Phase = .idle
@@ -64,7 +66,7 @@ public final class AIToolsModel {
     }
 
     /// Piano di ciò che l'interruttore farebbe; nessun piano se non c'è nulla da fare. Caveman
-    /// si spegne dal cambio di modalità (`caveman-mode`), non da qui.
+    /// si spegne dal cambio di modalità (`caveman-mode`) e la statusline non si disinstalla.
     public func requestToggle(_ tool: String, on: Bool) async {
         guard hasManagedHarness, let s = statuses[tool], !confirmation.busy else { return }
         if on && !s.installed {
@@ -73,7 +75,7 @@ public final class AIToolsModel {
                                        actions: [ConfirmableAction(title: "Installa \(tool)", args: ["run", "tool-install", tool])])
             return
         }
-        if !on && tool == "caveman" { return }
+        if !on && Self.neverUninstalled.contains(tool) { return }
         let actions = AISetup.switchActions(status: s, managed: managed, turningOn: on)
         guard !actions.isEmpty else { return }
         await confirmation.request(title: on ? "Conferma installazione" : "Conferma disinstallazione", actions: actions)

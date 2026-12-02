@@ -20,6 +20,7 @@ struct AIToolsModelTests {
         "caveman": statusJSON("caveman", [("claude", "installed"), ("opencode", "missing")]),
         "tokensave": statusJSON("tokensave", [("claude", "installed"), ("opencode", "missing")]),
         "tokeneconomizer": statusJSON("tokeneconomizer", installed: false, [("claude", "missing"), ("opencode", "unsupported")]),
+        "statusline": statusJSON("statusline", [("claude", "missing"), ("opencode", "unsupported")]),
     ]
 
     @Test func uninstallActionIsInAISection() {
@@ -30,10 +31,10 @@ struct AIToolsModelTests {
         let m = AIToolsModel(runner: fake(all), configStore: store(harnesses: ["claude", "opencode"]))
         await m.load()
         #expect(m.phase == .ready && m.hasManagedHarness)
-        #expect(m.rows.map(\.id) == ["rtk", "caveman", "tokensave", "tokeneconomizer"])
-        #expect(m.rows.map(\.display) == ["RTK", "caveman", "tokensave", "TokenEconomizer"])
-        #expect(m.rows.map(\.state) == [.on, .partial, .partial, .off])
-        #expect(m.rows.map(\.binaryMissing) == [false, false, false, true])
+        #expect(m.rows.map(\.id) == ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"])
+        #expect(m.rows.map(\.display) == ["RTK", "caveman", "tokensave", "TokenEconomizer", "statusline"])
+        #expect(m.rows.map(\.state) == [.on, .partial, .partial, .off, .off])
+        #expect(m.rows.map(\.binaryMissing) == [false, false, false, true, false])
     }
 
     @Test func toggleOffPlansUninstallForInstalledManagedHarnesses() async {
@@ -79,6 +80,23 @@ struct AIToolsModelTests {
         let before = f.calls.count
         await m.requestToggle("caveman", on: false)   // spegnere caveman è il cambio di modalità, non qui
         #expect(f.calls.count == before && !m.confirmation.dialogShown)
+    }
+
+    @Test func statuslineOnlyWithClaudeManagedAndNeverUninstalls() async {
+        let f = fake(all)
+        f.responses["run ai-install statusline claude"] = (0, "{\"plan\":true,\"commands\":[\"imposta statusLine\"]}")
+        let m = AIToolsModel(runner: f, configStore: store(harnesses: ["opencode"]))
+        await m.load()
+        #expect(m.rows.first { $0.id == "statusline" }?.state == .unavailable)   // claude non gestito: la riga non compare in UI
+        let c = AIToolsModel(runner: f, configStore: store(harnesses: ["claude"]))
+        await c.load()
+        #expect(c.rows.first { $0.id == "statusline" }?.state == .off)
+        await c.requestToggle("statusline", on: true)
+        #expect(f.calls.last == ["run", "ai-install", "statusline", "claude"])
+        c.confirmation.cancel()
+        let before = f.calls.count
+        await c.requestToggle("statusline", on: false)   // nessuna disinstallazione della statusline
+        #expect(f.calls.count == before && !c.confirmation.dialogShown)
     }
 
     @Test func noManagedHarnessDisablesSwitches() async {
