@@ -40,7 +40,7 @@ struct PanelView: View {
     /// mai sopra la prima.
     @ViewBuilder private func rows(_ model: PanelModel, open: DetailsOpener) -> some View {
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
-                     model.showsTokenSection, model.showsLimits, model.caveman != nil, model.showsAISetup]
+                     model.showsTokenSection, model.showsLimits, model.caveman != nil]
         let line = { (i: Int) in shown[..<i].contains(true) }
         if shown[0] {
             BrewRow(model: model, actions: actions, open: open)
@@ -71,11 +71,7 @@ struct PanelView: View {
         }
         if shown[5], let cv = model.caveman {
             if line(5) { Divider() }
-            CavemanRow(panel: cv, control: actions.caveman)
-        }
-        if shown[6] {
-            if line(6) { Divider() }
-            AISetupRow(model: model, actions: actions)
+            CavemanRow(panel: cv)
         }
     }
 }
@@ -234,45 +230,19 @@ struct LimitsRow: View {
     }
 }
 
-/// caveman: attivo globalmente, interruttore e modalità di default. Nessuna statistica.
+/// caveman: stato e modalità di default, sola lettura. Si cambia da AI setup (Impostazioni).
 struct CavemanRow: View {
     let panel: CavemanPanel
-    let control: CavemanControl
 
     var body: some View {
-        let busy = control.busy
-        ReadoutRow(title: "caveman", subtitle: subtitle, busy: busy, content: {
+        ReadoutRow(title: "caveman", subtitle: CavemanPanel.note, content: {
             HStack(spacing: 8) {
                 Circle().fill(panel.tone.color).frame(width: 8, height: 8)
                 Text(panel.statusText).font(Typo.note).foregroundStyle(.secondary).fixedSize()
                 Spacer(minLength: 8)
-                Menu {
-                    ForEach(CavemanMode.allCases, id: \.self) { m in
-                        Button { Task { await control.set(m) } } label: {
-                            if m == panel.mode { Label(m.menuTitle, systemImage: "checkmark") } else { Text(m.menuTitle) }
-                        }
-                    }
-                } label: {
-                    Text(panel.mode.label)
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                .disabled(busy)
+                Text(panel.mode.label).font(Typo.note).foregroundStyle(.secondary)
             }
-        }, accessory: {
-            Toggle("caveman", isOn: Binding(
-                get: { panel.active },
-                set: { on in Task { await control.set(panel.toggleTarget(turningOn: on)) } }))
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .disabled(busy || !panel.canToggle)
         })
-    }
-
-    /// Esito dell'ultima modifica (o errore); altrimenti la nota fissa.
-    private var subtitle: String {
-        control.error ?? control.note ?? CavemanPanel.note
     }
 }
 
@@ -288,33 +258,5 @@ struct MiniBars: View {
         }
         .chartXAxis(.hidden).chartYAxis(.hidden)
         .help("RTK, ultimi \(daily.count) giorni")
-    }
-}
-
-struct AISetupRow: View {
-    let model: PanelModel
-    let actions: PanelActions
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        ReadoutRow(title: "AI setup") {
-            // Gli harness non gestiti si gestiscono nelle impostazioni, non qui.
-            FlowLayout {
-                ForEach(model.aiTools, id: \.self) { t in
-                    Button(t) {
-                        NSApp.activate(ignoringOtherApps: true)
-                        openWindow(id: WindowID.aiSetup)
-                        Task { await actions.aiSetup.begin(displayTool: t) }
-                    }
-                }
-                Button("Init progetto") {
-                    NSApp.activate(ignoringOtherApps: true)
-                    openWindow(id: WindowID.initProject)
-                    Task { await actions.projectInit.loadRepos() }
-                }
-            }
-            .controlSize(.small)
-            .buttonStyle(.bordered)
-        }
     }
 }
