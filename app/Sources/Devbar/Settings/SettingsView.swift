@@ -4,6 +4,7 @@ import DevbarCore
 struct SettingsView: View {
     let model: SettingsModel
     let journal: JournalModel
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         Form {
@@ -46,14 +47,13 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Harness gestiti") {
-                ForEach(model.harnessRows, id: \.id) { h in
-                    Toggle(isOn: Binding(get: { h.checked },
-                                         set: { on in Task { await model.setHarness(h.id, on: on) } })) {
-                        Text(h.installed ? h.id : "\(h.id) (non trovato)")
-                    }
+            Section("AI setup") {
+                Button("Apri AI setup…") {
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: WindowID.aiSetup)
                 }
-                if model.harnessRows.isEmpty { Text("Nessun harness trovato.").foregroundStyle(.secondary) }
+                Text("Strumenti per risparmiare token, harness gestiti e init dei progetti.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section("Pacchetti brew esclusi") {
@@ -96,14 +96,6 @@ struct SettingsView: View {
             Button("Annulla", role: .cancel) { model.cancelOverwrite() }
         } message: {
             Text("Il file config.json non è leggibile: salvando, il suo contenuto viene sostituito dalle impostazioni mostrate.")
-        }
-        .confirmationDialog(model.confirmation.title, isPresented: Bindable(model.confirmation).dialogShown,
-                            titleVisibility: .visible) {
-            Button("Conferma") { Task { await model.confirmInstalls() } }
-            Button("Annulla", role: .cancel) { model.confirmation.cancel() }
-        } message: {
-            // Solo testo: i comandi non vengono eseguiti da qui.
-            Text(model.confirmation.text)
         }
         .confirmationDialog(journal.confirmation.title, isPresented: Bindable(journal.confirmation).dialogShown,
                             titleVisibility: .visible) {
