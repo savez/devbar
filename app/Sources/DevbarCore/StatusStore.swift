@@ -274,7 +274,7 @@ public enum ActionSection {
         if args.first == "undo" { return ai }
         guard args.first == "run", args.count > 1 else { return nil }
         let verb = args[1]
-        if verb == "ai-install" || verb == "ai-uninstall" || verb == "project-apply" { return ai }
+        if verb == "ai-install" || verb == "ai-uninstall" || verb == "code-mode" || verb == "project-apply" { return ai }
         if let spec = FeatureRegistry.spec(forVerb: verb) { return spec.section }
         if verb.hasPrefix("brew-") || verb.hasPrefix("cork-") { return "brew" }
         if verb == "tool-install" { return "tokens" }

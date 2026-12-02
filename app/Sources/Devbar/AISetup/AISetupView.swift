@@ -27,7 +27,7 @@ struct AISetupView: View {
                     Text("Scegli almeno un harness qui sotto: gli interruttori agiscono solo su quelli.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                ForEach(tools.rows) { row in
+                ForEach(tools.rows.filter { $0.id != "statusline" }) { row in
                     if row.id == "caveman" {
                         CavemanToolRow(row: row, tools: tools, control: actions.caveman, panel: panel)
                     } else {
@@ -38,6 +38,10 @@ struct AISetupView: View {
                 if let e = tools.confirmation.error { Text(e).font(.caption).foregroundStyle(.red) }
                 Text("Spegnere disinstalla lo strumento dagli harness gestiti: prima di eseguire vedi il piano.")
                     .font(.caption).foregroundStyle(.secondary)
+            }
+
+            if tools.managed.contains("claude") {
+                OptimizationsSection(tools: tools, codeMode: actions.codeMode)
             }
 
             Section("Harness gestiti") {
@@ -56,7 +60,7 @@ struct AISetupView: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 520, minHeight: 560)
-        .task { await settings.load(); await tools.load(); await actions.projectInit.loadRepos() }
+        .task { await settings.load(); await tools.load(); await actions.codeMode.load(); await actions.projectInit.loadRepos() }
         .confirmationDialog(tools.confirmation.title, isPresented: Bindable(tools.confirmation).dialogShown,
                             titleVisibility: .visible) {
             Button("Conferma") { Task { await tools.confirm() } }
@@ -71,6 +75,13 @@ struct AISetupView: View {
             Button("Annulla", role: .cancel) { settings.confirmation.cancel() }
         } message: {
             Text(settings.confirmation.text)
+        }
+        .confirmationDialog(actions.codeMode.confirmation.title,
+                            isPresented: Bindable(actions.codeMode.confirmation).dialogShown, titleVisibility: .visible) {
+            Button("Conferma") { Task { await actions.codeMode.confirm() } }
+            Button("Annulla", role: .cancel) { actions.codeMode.confirmation.cancel() }
+        } message: {
+            Text(actions.codeMode.confirmation.text)
         }
         .confirmationDialog(actions.projectInit.confirmation.title,
                             isPresented: Bindable(actions.projectInit.confirmation).dialogShown, titleVisibility: .visible) {
@@ -152,6 +163,43 @@ private struct CavemanToolRow: View {
             }
             Text(control.error ?? label(row.state)).font(.caption)
                 .foregroundStyle(control.error == nil ? Color.secondary : Color.red)
+        }
+    }
+}
+
+/// Ottimizzazioni solo per Claude Code: statusline e Code Mode (globale).
+private struct OptimizationsSection: View {
+    let tools: AIToolsModel
+    let codeMode: CodeModeModel
+
+    var body: some View {
+        Section("Ottimizzazioni (Claude Code)") {
+            if let row = tools.rows.first(where: { $0.id == "statusline" }), row.state != .unavailable {
+                HStack {
+                    Text("Statusline")
+                    Spacer()
+                    Text(row.state == .on ? "attiva" : "non attiva").font(.caption).foregroundStyle(.secondary)
+                    if row.state != .on {
+                        Button("Attiva") { Task { await tools.requestToggle("statusline", on: true) } }
+                            .controlSize(.small).disabled(tools.confirmation.busy)
+                    }
+                }
+            }
+            HStack {
+                Toggle("Code Mode", isOn: Binding(get: { codeMode.status?.enabled ?? false },
+                                                  set: { on in Task { await codeMode.requestToggle(on: on) } }))
+                    .disabled(!codeMode.canToggle)
+                Spacer()
+                Link("Cos'è", destination: URL(string: CodeMode.docsURL)!).font(.caption)
+            }
+            if let s = codeMode.status {
+                if !s.claudeFound { Text("Claude Code non trovato.").font(.caption).foregroundStyle(.orange) }
+                if !s.settingsValid { Text("settings.json non valido: non si modifica.").font(.caption).foregroundStyle(.red) }
+                if let w = CodeMode.versionWarning(s.version) { Text(w).font(.caption).foregroundStyle(.orange) }
+            }
+            if let e = codeMode.loadError { Text(e).font(.caption).foregroundStyle(.red) }
+            if let e = codeMode.confirmation.error { Text(e).font(.caption).foregroundStyle(.red) }
+            Text(CodeMode.note).font(.caption).foregroundStyle(.secondary)
         }
     }
 }
