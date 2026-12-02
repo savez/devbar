@@ -283,10 +283,7 @@ struct DetailsTests {
         #expect(m.usageState == .shown)
     }
 
-    @Test func tokenEconomizerIsInAISetupWhenSupported() throws {
-        let detect = try JSONDecoder().decode(DetectResult.self, from: Data(#"{"harnesses":[{"id":"claude","installed":true,"managed":false}],"tools":{"cork":false},"aiTools":{"rtk":true,"caveman":true,"tokensave":true,"tokeneconomizer":true,"statusline":true}}"#.utf8))
-        let m = PanelModel(all: try baseAll(), detect: detect)
-        #expect(m.aiTools == ["RTK", "caveman", "tokensave", "TokenEconomizer", "statusline"])
+    @Test func tokenEconomizerIsAKnownAISetupTool() {
         #expect(AISetup.tools.contains("tokeneconomizer"))
         #expect(AISetup.cliName("TokenEconomizer") == "tokeneconomizer")
         #expect(AISetup.binaryInstallable.contains("tokeneconomizer"))

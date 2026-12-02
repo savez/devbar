@@ -16,7 +16,7 @@ tutto quello che serve, senza aprire il terminale.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/panel-dark.png">
-    <img src="docs/assets/panel-light.png" alt="Il pannello di devbar: Homebrew, vulnerabilità, colima, token risparmiati, caveman e AI setup" width="380">
+    <img src="docs/assets/panel-light.png" alt="Il pannello di devbar: Homebrew, vulnerabilità, colima, token risparmiati, e caveman" width="380">
   </picture>
 </p>
 
@@ -36,7 +36,7 @@ per ognuna ti dà il pulsante per sistemarla.
 | **Advisory recenti** | Le advisory critiche e alte degli ultimi giorni dal feed di [smzstudio.it/advisories](https://smzstudio.it/advisories/), con ricerca per pacchetto o CVE nei Dettagli. Gli alert CSIRT Italia stanno in una riga a parte e non entrano nel numero. |
 | **colima** | Stato, CPU, RAM e container; avvia e ferma. |
 | **Token risparmiati** | RTK, tokensave e l'uso di Claude Code in un colpo d'occhio. |
-| **Strumenti AI** | Installa e aggiorna RTK, caveman, tokensave, [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) e la statusline su tutti gli harness che trovi (Claude Code, OpenCode, Copilot…). "Init progetto" configura un repo in un clic. |
+| **Strumenti AI** | In Impostazioni → AI setup: interruttori globali che installano o disinstallano (con piano di conferma) RTK, caveman, tokensave, [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) e la statusline sugli harness che scegli (Claude Code, OpenCode, Copilot…). "Init progetto" configura un repo in un clic. |
 | **Statusline per Claude Code** | Con i minuti che restano alla prompt cache. |
 | **Dettagli** | Tabelle ordinabili in una finestra, non liste che si espandono nel menu. |
 

@@ -38,26 +38,6 @@ struct AISetupTests {
         #expect(AISetup.cliName("statusline") == "statusline")
     }
 
-    @Test func noManagedShowsInstalledHarnessesPreselected() {
-        let d: DetectResult = decode(detectJSON([("claude", true, false), ("opencode", true, false), ("codex", false, false)]))
-        let s: AIStatus = decode(statusJSON("rtk", [("claude", "missing"), ("opencode", "unsupported"), ("codex", "missing")]))
-        #expect(AISetup.needsHarnessChoice(detect: d))
-        let rows = AISetup.rows(status: s, detect: d)
-        #expect(rows.map(\.id) == ["claude"])   // codex non installato, opencode non supportato
-        #expect(AISetup.preselected(rows) == ["claude"])
-    }
-
-    @Test func managedShowsOnlyManagedWithInstallAndUpdateLabels() {
-        let d: DetectResult = decode(detectJSON([("claude", true, true), ("opencode", true, true), ("copilot", true, false)]))
-        let s: AIStatus = decode(statusJSON("rtk", [("claude", "installed"), ("opencode", "outdated"), ("copilot", "missing")]))
-        #expect(!AISetup.needsHarnessChoice(detect: d))
-        let rows = AISetup.rows(status: s, detect: d)
-        #expect(rows.map(\.id) == ["claude", "opencode"])
-        #expect(rows.map(\.actionLabel) == [nil, "Aggiorna"])
-        #expect(AISetup.preselected(rows) == ["opencode"])
-        #expect(HarnessRow(id: "x", state: "missing").actionLabel == "Installa")
-    }
-
     @Test func newHarnessInstallsOnlyToolsInstalledElsewhere() {
         let rtk: AIStatus = decode(statusJSON("rtk", [("claude", "installed"), ("opencode", "missing")]))
         let caveman: AIStatus = decode(statusJSON("caveman", [("claude", "missing"), ("opencode", "missing")]))
@@ -71,90 +51,6 @@ struct AISetupTests {
         let rtk: AIStatus = decode(statusJSON("rtk", [("claude", "outdated"), ("copilot", "installed"), ("opencode", "outdated")]))
         // copilot installato ma non gestito, claude gestito ma non "installed": nessuna azione
         #expect(AISetup.installsForNewHarness("opencode", otherManaged: ["claude"], statuses: [rtk]).isEmpty)
-    }
-
-    @Test func modelLoadsStatusAndRequestsPlanWithoutYes() async {
-        let f = FakeActions()
-        f.responses["detect"] = (0, detectJSON([("claude", true, false), ("opencode", true, false)]))
-        f.responses["run ai-status rtk"] = (0, statusJSON("rtk", [("claude", "missing"), ("opencode", "missing")]))
-        f.responses["run ai-install rtk claude opencode"] = (0, "{\"tool\":\"rtk\",\"plan\":true,\"commands\":[\"rtk init -g --agent claude\",\"rtk init -g --opencode\"]}")
-        let m = AISetupModel(runner: f)
-        await m.begin(displayTool: "RTK")
-        #expect(m.phase == .ready && m.choosingHarnesses)
-        #expect(m.chosenIDs == ["claude", "opencode"])
-        await m.requestInstall()
-        #expect(m.confirmation.dialogShown)
-        #expect(m.confirmation.text == "rtk init -g --agent claude\nrtk init -g --opencode")
-        #expect(f.confirmed.isEmpty)   // il piano non esegue nulla
-        // untick opencode, ritenta
-        m.confirmation.cancel()
-        m.selected.remove("opencode")
-        #expect(m.chosenIDs == ["claude"])
-    }
-
-    @Test func confirmRunsWithYesThenRefreshesStatus() async {
-        let f = FakeActions()
-        f.responses["detect"] = (0, detectJSON([("claude", true, false)]))
-        f.responses["run ai-status rtk"] = (0, statusJSON("rtk", [("claude", "missing")]))
-        let m = AISetupModel(runner: f)
-        var applied = false
-        m.onApplied = { applied = true }
-        await m.begin(displayTool: "RTK")
-        await m.requestInstall()
-        f.responses["run ai-status rtk"] = (0, statusJSON("rtk", [("claude", "installed")]))
-        await m.confirm()
-        #expect(f.confirmed == [["run", "ai-install", "rtk", "claude", "--yes"]])
-        #expect(applied)
-        #expect(m.rows.first?.state == "installed")
-        #expect(!m.canInstall)
-    }
-
-    @Test func confirmReloadsDetectSoPickerLeavesChooseMode() async {
-        let f = FakeActions()
-        f.sequences["detect"] = [(0, detectJSON([("claude", true, false)])),
-                                 (0, detectJSON([("claude", true, true)]))]
-        f.sequences["run ai-status rtk"] = [(0, statusJSON("rtk", [("claude", "missing")])),
-                                            (0, statusJSON("rtk", [("claude", "installed")]))]
-        let m = AISetupModel(runner: f)
-        var applied = 0
-        m.onApplied = { applied += 1 }   // l'app qui ricarica config e rilancia i check
-        await m.begin(displayTool: "RTK")
-        #expect(m.choosingHarnesses)
-        await m.requestInstall()
-        await m.confirm()
-        // il motore ha già scritto la config: l'app non scrive, rilegge soltanto detect
-        #expect(f.calls.filter { $0 == ["detect"] }.count == 2)
-        #expect(!m.choosingHarnesses)
-        #expect(applied == 1)
-    }
-
-    @Test func missingBinaryOffersToolInstallNotAIInstall() async {
-        let f = FakeActions()
-        f.responses["detect"] = (0, detectJSON([("claude", true, false)]))
-        f.responses["run ai-status tokensave"] = (0, statusJSON("tokensave", installed: false, [("claude", "missing")]))
-        let m = AISetupModel(runner: f)
-        await m.begin(displayTool: "tokensave")
-        #expect(m.toolMissing && m.canInstallBinary && !m.canInstall)
-        await m.requestBinaryInstall()
-        #expect(m.confirmation.isPending)
-        #expect(f.calls.last == ["run", "tool-install", "tokensave"])
-    }
-
-    @Test func statuslineAbsentRC3StillDecodes() async {
-        let f = FakeActions()
-        f.responses["detect"] = (0, detectJSON([("claude", true, true)]))
-        f.responses["run ai-status statusline"] = (3, statusJSON("statusline", installed: false, [("claude", "missing")]))
-        let m = AISetupModel(runner: f)
-        await m.begin(displayTool: "statusline")
-        #expect(m.phase == .ready && m.toolMissing && !m.canInstallBinary)
-    }
-
-    @Test func unreadableStatusFails() async {
-        let f = FakeActions()
-        f.responses["detect"] = (0, "boh")
-        let m = AISetupModel(runner: f)
-        await m.begin(displayTool: "RTK")
-        #expect(m.phase == .failed("stato non disponibile"))
     }
 }
 

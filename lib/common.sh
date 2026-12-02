@@ -202,3 +202,12 @@ inject_block() {
     printf '\n%s\n%s\n%s\n' "$b" "$content" "$e"
   } | devbar_write_file "$file"
 }
+
+# remove_block <file> <begin> <end>: toglie il blocco delimitato dai marcatori (inverso di
+# inject_block). File assente o senza il marcatore di apertura: nessuna scrittura.
+remove_block() {
+  local file="$1" b="$2" e="$3" base
+  [ -f "$file" ] && grep -q "$b" "$file" || return 0
+  base="$(awk -v b="$b" -v e="$e" '$0 ~ b { skip=1; next } $0 ~ e { skip=0; next } !skip' "$file")" || return 1
+  printf '%s\n' "$base" | devbar_write_file "$file"
+}

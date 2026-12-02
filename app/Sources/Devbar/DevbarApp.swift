@@ -63,7 +63,7 @@ struct DevbarApp: App {
 
         Settings { SettingsView(model: actions.settings, journal: actions.journal) }
 
-        Window("AI setup", id: WindowID.aiSetup) { HarnessPicker(model: actions.aiSetup) }
+        Window("AI setup", id: WindowID.aiSetup) { AISetupView(store: store, actions: actions) }
             .windowResizability(.contentSize)
         Window("Init progetto", id: WindowID.initProject) { ProjectInitView(model: actions.projectInit) }
             .windowResizability(.contentSize)

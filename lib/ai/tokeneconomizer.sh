@@ -98,6 +98,26 @@ ai_tokeneconomizer_install() {
   done
 }
 
+# Codex toglie con `plugin remove`, gli altri con `plugin uninstall` (README di TokenEconomizer).
+_te_remove_verb() { if [ "$1" = codex ]; then echo remove; else echo uninstall; fi; }
+
+ai_tokeneconomizer_uninstall_cmds() {
+  local h
+  echo "prima, in ogni repo che usi: /tokeneconomizer:toolprune restore (ripristina gli strumenti tolti; dopo la disinstallazione restano tolti)"
+  for h in "$@"; do
+    echo "$h plugin $(_te_remove_verb "$h") $DEVBAR_TE_PLUGIN"
+    echo "$h: questa modifica non si può annullare da devbar (la fa la CLI di $h); il marketplace aggiunto resta"
+  done
+}
+
+ai_tokeneconomizer_uninstall() {
+  local h
+  for h in "$@"; do
+    command -v "$h" >/dev/null 2>&1 || { echo "devbar: $h non trovato nel PATH" >&2; return 1; }
+    "$h" plugin "$(_te_remove_verb "$h")" "$DEVBAR_TE_PLUGIN" </dev/null || return 1
+  done
+}
+
 ai_tokeneconomizer_tool_install_cmd() {
   local d
   if d="$(te_clone_dir)"; then

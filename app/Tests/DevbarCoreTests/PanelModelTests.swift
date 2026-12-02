@@ -139,11 +139,6 @@ struct PanelModelTests {
         #expect(PanelModel(all: try all(), detect: detect(cork: true)).corkButtonTitle == "Apri Cork")
     }
 
-    @Test func statuslineOnlyWithClaude() throws {
-        #expect(PanelModel(all: try all(), detect: detect(claude: true)).aiTools == ["RTK", "caveman", "tokensave", "TokenEconomizer", "statusline"])
-        #expect(PanelModel(all: try all(), detect: detect(claude: false)).aiTools == ["RTK", "caveman", "tokensave", "TokenEconomizer"])
-    }
-
     @Test func cavemanPanelFromCheck() throws {
         let c = try #require(PanelModel(all: try all(), detect: detect()).caveman)
         #expect(c.mode == .caveman)

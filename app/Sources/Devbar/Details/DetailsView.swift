@@ -27,7 +27,7 @@ struct DetailsView: View {
                 case .advisories: AdvisoriesDetails(model: model, actions: actions)
                 case .audit: AuditDetails(model: model, actions: actions)
                 case .colima: ColimaDetails(feature: actions.colima)
-                case .tokens, .aiSetup: TokenDetails(model: model)
+                case .tokens, .aiSetup: TokenDetails(model: model, actions: actions)
                 }
             }
             .navigationTitle((actions.detailsArea ?? .homebrew).title)
@@ -269,6 +269,7 @@ struct AuditDetails: View {
 
 struct TokenDetails: View {
     let model: PanelModel
+    let actions: PanelActions
 
     var body: some View {
         Form {
@@ -300,6 +301,7 @@ struct TokenDetails: View {
                     LabeledContent("Token risparmiati", value: Fmt.tokens(t.saved))
                     LabeledContent("Chiamate", value: "\(t.calls)")
                     LabeledContent("Occasioni perse", value: "\(t.missedTurns)")
+                    Button("Monitor live") { Task { await actions.run(["run", "tokensave-monitor"], refresh: false) } }
                 } else {
                     Text(model.tokensaveState == .initOnly ? "tokensave non è installato." : "Nessun dato.")
                         .foregroundStyle(.secondary)

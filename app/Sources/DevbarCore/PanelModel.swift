@@ -185,10 +185,6 @@ public struct PanelModel: Equatable, Sendable {
     /// "Limiti di Claude": sezione a parte, non fa parte dei risparmi.
     public var showsLimits: Bool { usageState != .hidden }
 
-    // AI setup
-    public var aiTools: [String]
-    public var showsAISetup: Bool
-
     public init(all: AllChecks, detect: DetectResult? = nil, now: Date = Date()) {
         // Homebrew
         let bo = all.typed(BrewOutdated.self, "brew-outdated")
@@ -293,18 +289,6 @@ public struct PanelModel: Equatable, Sendable {
         } else {
             usageNote = nil
         }
-
-        // AI setup
-        let display = ["RTK", "caveman", "tokensave", "TokenEconomizer", "statusline"]
-        if let ai = detect?.aiTools {
-            // Visibili solo con almeno un harness installato e supportato (calcolato dal motore).
-            aiTools = display.filter { ai[AISetup.cliName($0)] == true }
-        } else {
-            let claudeInstalled = detect?.harnesses.first(where: { $0.id == "claude" })?.installed ?? false
-            aiTools = claudeInstalled ? display : display.filter { $0 != "statusline" }
-        }
-        // Gli harness non gestiti si gestiscono solo nelle impostazioni: niente righe nel pannello.
-        showsAISetup = detect != nil
     }
 
     /// auth prima di error: con credenziali assenti il binario mette anche un `error` in inglese.

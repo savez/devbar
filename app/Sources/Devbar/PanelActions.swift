@@ -27,7 +27,8 @@ final class PanelActions {
     private(set) var lastError: String?
     /// Finestre AI setup, Init progetto e impostazioni: ognuna con la sua conferma
     /// (stesso schema request/confirm del pannello, in `PlanConfirmation`).
-    let aiSetup: AISetupModel
+    /// Finestra AI setup: interruttori globali degli strumenti.
+    let aiTools: AIToolsModel
     let projectInit: ProjectInitModel
     let settings: SettingsModel
     /// "Ultime modifiche" nelle impostazioni: registro e annullamento (`devbar journal`/`undo`).
@@ -42,14 +43,14 @@ final class PanelActions {
     init(store: StatusStore, configStore: ConfigStore = ConfigStore()) {
         self.store = store
         // un solo SectionLocks: AI setup, Init progetto, impostazioni e undo si escludono
-        aiSetup = AISetupModel(runner: store, locks: locks)
+        aiTools = AIToolsModel(runner: store, configStore: configStore, locks: locks)
         caveman = CavemanControl(runner: store)
         projectInit = ProjectInitModel(runner: store, locks: locks)
         settings = SettingsModel(configStore: configStore, runner: store, login: LaunchAgentManager(), locks: locks)
         journal = JournalModel(runner: store, locks: locks)
         updateFeatures(AllChecks(rows: store.results, raw: store.raw))
         store.onResults = { [weak self] all in self?.updateFeatures(all) }
-        aiSetup.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
+        aiTools.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         caveman.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         journal.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         settings.onSaved = { [store] in store.reloadConfig() }
