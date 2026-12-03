@@ -81,6 +81,8 @@ public struct ColimaPanel: Equatable, Sendable {
     public init(all: AllChecks) {
         let col = all.typed(ColimaStatus.self, "colima")
         kind = SectionKind.of(all.rows["colima"]?.state, hasRow: all.rows["colima"] != nil)
+        // Non installato ma Kiri sì: l'area colima sparisce (Init solo se manca anche Kiri).
+        if kind == .initOnly, let k = all.rows["kiri"]?.state, k != .unconfigured { kind = .hidden }
         running = col?.running ?? false
         containers = col?.containers ?? []
         profiles = col?.profiles ?? []

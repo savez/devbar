@@ -179,11 +179,156 @@ _proj_root() {
   git -C "$d" rev-parse --show-toplevel 2>/dev/null || return 2
 }
 
+# _proj_te_enabled <root>: stampa true|false (config effettiva di te per il repo), rc 1 se illeggibile.
+_proj_te_enabled() {
+  local te v
+  te="$(te_bin)" || return 1
+  v="$("$te" --cwd "$1" config show 2>/dev/null </dev/null | jq -r '.enabled' 2>/dev/null)" || return 1
+  case "$v" in true | false) printf '%s' "$v" ;; *) return 1 ;;
+  esac
+}
+
+# _proj_te_config_path <root>: config di te per questo repo (<repo di te>/config.json), accanto
+# alla cartella di stato dell'harness. rc 1 se non si legge.
+_proj_te_config_path() {
+  local te state
+  te="$(te_bin)" || return 1
+  state="$("$te" --cwd "$1" status --json 2>/dev/null </dev/null | jq -r '.state // empty' 2>/dev/null)" || return 1
+  [ -n "$state" ] || return 1
+  printf '%s/config.json' "$(dirname "$state")"
+}
+
+# _proj_check_tokeneconomizer <root>: acceso sul repo = plugin in almeno un harness e enabled
+# vero. Spento: willWrite è la config di te del repo (te config set enabled=on).
+_proj_check_tokeneconomizer() {
+  local root="$1" st n en path
+  if ! te_clone_dir >/dev/null; then
+    jq -nc '{tool:"tokeneconomizer",ok:false,detail:"TokenEconomizer non installato (usa Impostazioni, AI setup)",willWrite:[]}'
+    return 0
+  fi
+  st="$(action_ai_status tokeneconomizer 2>/dev/null)" || st='{"harnesses":[]}'
+  n="$(jq -r '[.harnesses[] | select(.state == "installed")] | length' <<<"$st" 2>/dev/null || echo 0)"
+  if [ "${n:-0}" -eq 0 ]; then
+    jq -nc '{tool:"tokeneconomizer",ok:false,detail:"plugin TokenEconomizer in nessun harness (usa Impostazioni, AI setup)",willWrite:[]}'
+    return 0
+  fi
+  en="$(_proj_te_enabled "$root")" || {
+    jq -nc '{tool:"tokeneconomizer",ok:false,detail:"stato di TokenEconomizer non leggibile",willWrite:[]}'
+    return 0
+  }
+  if [ "$en" = true ]; then
+    jq -nc '{tool:"tokeneconomizer",ok:true,detail:"attivo su questo repo",willWrite:[]}'
+    return 0
+  fi
+  path="$(_proj_te_config_path "$root")" || path=""
+  jq -nc --arg p "$path" '{tool:"tokeneconomizer",ok:false,detail:"spento su questo repo",willWrite:(if $p == "" then [] else [$p] end)}'
+}
+
+# --- AGENTS.md con le regole tokensave e symlink CLAUDE.md -> AGENTS.md ---
+# Si scrive solo se tokensave è attivo nel progetto (binario presente o .tokensave/) e il symlink
+# solo se claude è tra gli harness scelti. Il blocco ha marcatori propri e si sostituisce, mai si duplica.
+
+_PROJ_TSRULE_BEGIN='<!-- devbar:tokensave:begin -->'
+_PROJ_TSRULE_END='<!-- devbar:tokensave:end -->'
+
+_proj_tsrule_body() {
+  awk '{ l[NR]=$0 } END { n=NR; while (n>0 && l[n]=="") n--; for (i=1;i<=n;i++) print l[i] }' "$DEVBAR_ROOT/lib/project/tokensave-rule.md"
+}
+
+_proj_tsrule_block() {
+  printf '%s\n' "$_PROJ_TSRULE_BEGIN"
+  _proj_tsrule_body
+  printf '%s\n' "$_PROJ_TSRULE_END"
+}
+
+# _proj_tsrule_state <file>: absent | ok | outdated.
+_proj_tsrule_state() {
+  grep -qxF "$_PROJ_TSRULE_BEGIN" "$1" 2>/dev/null || { echo absent; return; }
+  if [ "$(awk -v b="$_PROJ_TSRULE_BEGIN" -v e="$_PROJ_TSRULE_END" '$0==b{p=1;next} $0==e{p=0} p' "$1")" = "$(_proj_tsrule_body)" ]; then
+    echo ok
+  else echo outdated; fi
+}
+
+_proj_claude_managed() { config_get .harnesses | jq -e 'type == "array" and index("claude")' >/dev/null 2>&1; }
+
+# _proj_agents_plan <root>: azioni da fare, una per riga (create | migrate | refresh | claude-link |
+# claude-link-replace) e note ("note: …") su ciò che non si tocca. Niente righe = a posto.
+_proj_agents_plan() {
+  local root="$1" a="$1/AGENTS.md" c="$1/CLAUDE.md" claude=false
+  command -v tokensave >/dev/null 2>&1 || [ -d "$root/.tokensave" ] || return 0
+  _proj_claude_managed && claude=true
+  if [ -L "$a" ]; then echo "note: AGENTS.md è un symlink: non toccato"; return 0; fi
+  if [ ! -e "$a" ]; then
+    if [ "$claude" = true ] && [ -f "$c" ] && [ ! -L "$c" ]; then echo migrate; return 0; fi
+    echo create
+  elif [ "$(_proj_tsrule_state "$a")" != ok ]; then
+    echo refresh
+  fi
+  [ "$claude" = true ] || return 0
+  if [ -L "$c" ]; then
+    [ "$(readlink "$c")" = AGENTS.md ] || echo "note: CLAUDE.md è un symlink ad altro: non toccato"
+  elif [ ! -e "$c" ]; then
+    echo claude-link
+  elif [ -e "$a" ] && cmp -s "$a" "$c"; then
+    echo claude-link-replace
+  else
+    echo "note: CLAUDE.md e AGENTS.md sono diversi: non toccati"
+  fi
+}
+
+_proj_check_agents() {
+  local root="$1" plan act notes=() writes=() detail
+  plan="$(_proj_agents_plan "$root")"
+  while IFS= read -r act; do
+    case "$act" in
+      '') ;;
+      note:*) notes+=("${act#note: }") ;;
+      create | refresh) writes+=("AGENTS.md") ;;
+      migrate) writes+=("AGENTS.md" "CLAUDE.md") ;;
+      claude-link | claude-link-replace) writes+=("CLAUDE.md") ;;
+    esac
+  done <<<"$plan"
+  if [ ${#writes[@]} -eq 0 ]; then detail="regole tokensave in AGENTS.md a posto"
+  else detail="regole tokensave e collegamento CLAUDE.md da scrivere"; fi
+  [ ${#notes[@]} -eq 0 ] || detail="$detail; $(printf '%s; ' "${notes[@]}" | sed 's/; $//')"
+  jq -nc --arg d "$detail" --argjson ok "$([ ${#writes[@]} -eq 0 ] && echo true || echo false)" \
+    '{tool:"agents",ok:$ok,detail:$d,willWrite:($ARGS.positional | unique)}' --args ${writes[@]+"${writes[@]}"}
+}
+
+# _proj_claude_link <root>: CLAUDE.md -> AGENTS.md; un CLAUDE.md reale si salva prima nel registro.
+_proj_claude_link() {
+  journal_before "$1/CLAUDE.md" </dev/null || return 1
+  rm -f "$1/CLAUDE.md"
+  ln -s AGENTS.md "$1/CLAUDE.md"
+}
+
+# _proj_agents_apply <root>: esegue le azioni di _proj_agents_plan. Va PRIMA delle scritture
+# caveman: queste creerebbero AGENTS.md da sole e la migrazione di CLAUDE.md non servirebbe più.
+_proj_agents_apply() {
+  local root="$1" act
+  while IFS= read -r act; do
+    case "$act" in
+      create) _proj_tsrule_block | devbar_write_file "$root/AGENTS.md" || return 1 ;;
+      migrate)
+        {
+          _proj_tsrule_block
+          printf '\n'
+          awk -v b="$_PROJ_TSRULE_BEGIN" -v e="$_PROJ_TSRULE_END" '$0==b{skip=1;next} $0==e{skip=0;next} !skip' "$root/CLAUDE.md"
+        } | devbar_write_file "$root/AGENTS.md" || return 1
+        _proj_claude_link "$root" || return 1
+        ;;
+      refresh) inject_block "$root/AGENTS.md" "$_PROJ_TSRULE_BEGIN" "$_PROJ_TSRULE_END" "$(_proj_tsrule_body)" || return 1 ;;
+      claude-link | claude-link-replace) _proj_claude_link "$root" || return 1 ;;
+    esac
+  done < <(_proj_agents_plan "$root")
+}
+
 _proj_status_json() {
   local root="$1"
   jq -nc --arg p "$root" --argjson r "$(_proj_check_rtk)" \
     --argjson c "$(_proj_check_caveman "$root")" --argjson t "$(_proj_check_tokensave "$root")" \
-    '{path:$p,checks:[$r,$c,$t]}'
+    --argjson e "$(_proj_check_tokeneconomizer "$root")" --argjson g "$(_proj_check_agents "$root")" \
+    '{path:$p,checks:[$r,$c,$t,$e,$g]}'
 }
 
 action_project_status() {
@@ -208,6 +353,7 @@ action_project_apply() {
     jq -nc '{status:"error",error:"tokensave non installato: nessun file scritto (usa AI setup, Init tokensave)"}'
     return 3
   fi
+  _proj_agents_apply "$root" || { _ai_error "scrittura AGENTS.md o CLAUDE.md fallita"; return 2; }
   while IFS='|' read -r rel mode fm; do
     st="$(_proj_caveman_file_state "$root/$rel" "$mode")"
     case "$st" in
@@ -232,5 +378,13 @@ action_project_apply() {
     nohook) (cd "$root" && tokensave githooks on --local </dev/null) >&2 || rc=$? ;;
   esac
   [ "$rc" -eq 0 ] || { _ai_error "tokensave fallito (rc $rc)"; return 2; }
+  # TokenEconomizer: solo ciò che il piano mostra (willWrite del check: plugin in un harness e
+  # spento su questo repo). Config di te fuori dal repo, registrata.
+  local te tecfg
+  tecfg="$(_proj_check_tokeneconomizer "$root" | jq -r '.willWrite[0] // empty')"
+  if [ -n "$tecfg" ] && te="$(te_bin)"; then
+    journal_before "$tecfg" </dev/null || { _ai_error "backup prima di TokenEconomizer fallito"; return 2; }
+    "$te" --cwd "$root" config set enabled=on </dev/null >&2 || { _ai_error "TokenEconomizer fallito"; return 2; }
+  fi
   _proj_status_json "$root"
 }

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "check kiri",
+  "description": "Motore e container di Kiri (lib/checks/kiri.sh). count = 1 se il motore non è spento, altrimenti 0; items è sempre vuoto. engine.state: awake, asleep (VM in pausa, i container non vengono elencati per non svegliarla) o stopped. Con ok o action engine e containers ci sono sempre.",
+  "allOf": [
+    {
+      "$ref": "defs.schema.json#/$defs/checkEnvelope"
+    },
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "action"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "engine",
+          "containers"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "state",
+        "version",
+        "cpus",
+        "memoryBytes",
+        "containersRunning"
+      ],
+      "properties": {
+        "state": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "cpus": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "memoryBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "containersRunning": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "containers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "cpu",
+          "mem"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "cpu": {
+            "type": "string",
+            "description": "Testo di docker stats, es. 0.15%."
+          },
+          "mem": {
+            "type": "string",
+            "description": "Testo di docker stats, es. 50.2MiB."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -34,6 +34,7 @@
   "tools": {
     "brew": true,
     "colima": true,
+    "kiri": true,
     "npm": true,
     "composer": true,
     "rtk": true,
@@ -45,6 +46,7 @@
     "rtk": true,
     "caveman": true,
     "tokensave": true,
+    "tokeneconomizer": true,
     "statusline": true
   }
 }

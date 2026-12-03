@@ -24,9 +24,11 @@ struct DetailsView: View {
                 switch actions.detailsArea ?? .homebrew {
                 case .homebrew: BrewDetails(model: model, actions: actions)
                 case .vulns: VulnDetails(model: model, actions: actions)
+                case .advisories: AdvisoriesDetails(model: model, actions: actions)
                 case .audit: AuditDetails(model: model, actions: actions)
                 case .colima: ColimaDetails(feature: actions.colima)
-                case .tokens, .aiSetup: TokenDetails(model: model)
+                case .kiri: KiriDetails(feature: actions.kiri)
+                case .tokens, .aiSetup: TokenDetails(model: model, actions: actions)
                 }
             }
             .navigationTitle((actions.detailsArea ?? .homebrew).title)
@@ -153,6 +155,69 @@ struct VulnDetails: View {
     }
 }
 
+// MARK: - Advisory
+
+struct AdvisoriesDetails: View {
+    let model: PanelModel
+    let actions: PanelActions
+    private static let site = URL(string: "https://smzstudio.it/advisories/")!
+
+    var body: some View {
+        if model.advisoryState != .shown || (model.advisoryItems.isEmpty && actions.advisorySearch.isEmpty) {
+            EmptyArea(title: "Advisory", message: model.advisoryError ?? "Nessuna advisory recente.")
+        } else {
+            let alerts = actions.advisoryTab == .alerts
+            VStack(spacing: 0) {
+                HStack {
+                    Picker("", selection: Bindable(actions).advisoryTab) {
+                        Text("Pacchetti (CVE)").tag(AdvisoryTab.packages)
+                        Text("Alert CSIRT").tag(AdvisoryTab.alerts)
+                    }
+                    .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+                    TextField(alerts ? "Cerca per titolo" : "Cerca per pacchetto, CVE o titolo", text: Bindable(actions).advisorySearch)
+                        .textFieldStyle(.roundedBorder).frame(maxWidth: 280)
+                    Spacer()
+                    if let e = model.advisoryError { Text(e).font(Typo.note).foregroundStyle(.secondary) }
+                }
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                let rows = model.advisoryDetailRows(search: actions.advisorySearch, alerts: alerts)
+                Table(actions.advisorySort.isEmpty ? rows : rows.sorted(using: actions.advisorySort),
+                      sortOrder: Bindable(actions).advisorySort) {
+                    TableColumn("Gravità", value: \.severityRank) { r in
+                        HStack(spacing: 6) {
+                            Circle().fill(r.tone.color).frame(width: 7, height: 7)
+                            Text(r.severity).foregroundStyle(r.tone == .info ? .secondary : .primary)
+                        }
+                    }
+                    .width(110)
+                    TableColumn("Punteggio", value: \.score) { Text($0.score).foregroundStyle(.secondary) }.width(70)
+                    TableColumn("Pacchetto", value: \.package) { Text($0.package) }.width(min: 110, ideal: 170)
+                    TableColumn("Ecosistema", value: \.ecosystem) { Text($0.ecosystem).foregroundStyle(.secondary) }.width(min: 80, ideal: 100)
+                    TableColumn("Titolo", value: \.title) { r in
+                        if let url = r.url {
+                            Button(r.title) { NSWorkspace.shared.open(url) }.buttonStyle(.link)
+                        } else {
+                            Text(r.title)
+                        }
+                    }
+                    .width(min: 200, ideal: 340)
+                    TableColumn("Data", value: \.published) { Text($0.published).foregroundStyle(.secondary) }.width(60)
+                }
+                Divider()
+                VStack(alignment: .leading, spacing: 2) {
+                    Footnote(text: alerts
+                        ? "Alert di CSIRT Italia (Agenzia per la Cybersicurezza Nazionale): avvisi su prodotti e servizi, spesso senza CVE né punteggio. Non entrano nel numero delle advisory."
+                        : "Advisory di pacchetti (GitHub Advisory DB e simili), con CVE e punteggio. Il numero nel pannello conta solo le critiche e le alte della finestra scelta.")
+                    Footnote(text: "Dati da smzstudio.it, aggiornati ogni 6 ore. Un clic sul titolo apre la fonte.")
+                    Button("Elenco completo su smzstudio.it/advisories") { NSWorkspace.shared.open(Self.site) }
+                        .buttonStyle(.link).font(Typo.note)
+                        .padding(.horizontal, 12).padding(.bottom, 6)
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Audit repo
 
 struct AuditDetails: View {
@@ -205,6 +270,7 @@ struct AuditDetails: View {
 
 struct TokenDetails: View {
     let model: PanelModel
+    let actions: PanelActions
 
     var body: some View {
         Form {
@@ -236,6 +302,7 @@ struct TokenDetails: View {
                     LabeledContent("Token risparmiati", value: Fmt.tokens(t.saved))
                     LabeledContent("Chiamate", value: "\(t.calls)")
                     LabeledContent("Occasioni perse", value: "\(t.missedTurns)")
+                    Button("Monitor live") { Task { await actions.run(["run", "tokensave-monitor"], refresh: false) } }
                 } else {
                     Text(model.tokensaveState == .initOnly ? "tokensave non è installato." : "Nessun dato.")
                         .foregroundStyle(.secondary)

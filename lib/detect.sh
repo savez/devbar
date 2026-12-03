@@ -3,7 +3,7 @@
 
 DEVBAR_HARNESS_IDS="claude opencode copilot codex cursor gemini"
 # Tool controllati da `detect` (cork = app, vedi detect_tool).
-DEVBAR_DETECT_TOOLS="brew colima npm composer rtk tokensave claude-usage cork"
+DEVBAR_DETECT_TOOLS="brew colima kiri npm composer rtk tokensave claude-usage cork"
 
 # harness_bin <id>: nome del binario; harness_dir <id>: cartella in $HOME.
 harness_bin() {
@@ -32,6 +32,8 @@ harness_installed() {
 detect_tool() {
   if [ "$1" = cork ]; then
     [ -d "${DEVBAR_APPLICATIONS_DIR:-/Applications}/Cork.app" ]
+  elif [ "$1" = kiri ]; then
+    kiri_bin >/dev/null 2>&1
   else
     command -v "$1" >/dev/null 2>&1
   fi
@@ -58,7 +60,7 @@ cmd_detect() {
 }
 
 # Strumenti dell'AI setup mostrati nel pannello (ordine dei pulsanti).
-DEVBAR_AI_TOOLS="rtk caveman tokensave statusline"
+DEVBAR_AI_TOOLS="rtk caveman tokensave tokeneconomizer statusline"
 
 # detect_ai_tools: {"<tool>":bool}: true se almeno un harness installato è supportato.
 detect_ai_tools() {
@@ -90,10 +92,10 @@ check_harnesses() {
   emit ok 0 "nessun nuovo harness" "[]"
 }
 
-DEVBAR_ALL_CHECKS="brew-outdated brew-vulns npm-audit composer-audit colima rtk tokensave caveman claude-usage harnesses"
+DEVBAR_ALL_CHECKS="brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave tokeneconomizer caveman claude-usage harnesses advisories"
 
 # Timeout di ogni check dentro check all (secondi). npm/composer audit scorrono
-# tutti i repo, uno dopo l'altro: più tempo. DEVBAR_CHECK_TIMEOUT (intero > 0)
+# tutti i repo, uno dopo l'altro, e brew-outdated può lanciare `brew update`: più tempo. DEVBAR_CHECK_TIMEOUT (intero > 0)
 # vale per tutti i check. L'app somma questi valori per il suo timeout di riserva
 # (StatusStore.checkTimeouts, verificato da un test contro `devbar check-timeouts`).
 DEVBAR_CHECK_TIMEOUT_DEFAULT=60
@@ -104,7 +106,7 @@ check_timeout_secs() {
   local t="${DEVBAR_CHECK_TIMEOUT:-}"
   if [[ "$t" =~ ^[0-9]+$ ]] && [ "$t" -gt 0 ]; then echo "$t"; return; fi
   case "${1:-}" in
-    npm-audit | composer-audit) echo "$DEVBAR_CHECK_TIMEOUT_AUDIT" ;;
+    npm-audit | composer-audit | brew-outdated) echo "$DEVBAR_CHECK_TIMEOUT_AUDIT" ;;
     *) echo "$DEVBAR_CHECK_TIMEOUT_DEFAULT" ;;
   esac
 }

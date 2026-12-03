@@ -170,3 +170,42 @@ setup() { setup_env; }
   [ "$(sed -n 2p "$f")" = '<!-- B -->' ]
   [ "$(sed -n 3p "$f")" = 'x' ]
 }
+
+@test "vuln_cache_minutes: 12h, 1d, 1w e valori non validi" {
+  write_config '{"vulnCheckEvery":"12h"}'; run in_common 'vuln_cache_minutes'; [ "$output" = 720 ]
+  write_config '{"vulnCheckEvery":"1w"}'; run in_common 'vuln_cache_minutes'; [ "$output" = 10080 ]
+  write_config '{"vulnCheckEvery":"1d"}'; run in_common 'vuln_cache_minutes'; [ "$output" = 1440 ]
+  write_config '{}'; run in_common 'vuln_cache_minutes'; [ "$output" = 1440 ]
+  write_config '{"vulnCheckEvery":"2d"}'; run in_common 'vuln_cache_minutes'; [ "$output" = 1440 ]
+  write_config '{"vulnCheckEvery":5}'; run in_common 'vuln_cache_minutes'; [ "$output" = 1440 ]
+}
+
+@test "brew_update_minutes: ore consentite, il resto 6 ore" {
+  write_config '{"brewCheckHours":3}'; run in_common 'brew_update_minutes'; [ "$output" = 180 ]
+  write_config '{"brewCheckHours":24}'; run in_common 'brew_update_minutes'; [ "$output" = 1440 ]
+  write_config '{}'; run in_common 'brew_update_minutes'; [ "$output" = 360 ]
+  write_config '{"brewCheckHours":5}'; run in_common 'brew_update_minutes'; [ "$output" = 360 ]
+  write_config '{"brewCheckHours":"x"}'; run in_common 'brew_update_minutes'; [ "$output" = 360 ]
+}
+
+@test "setup_env: curl è uno stub che fallisce, i test non fanno rete" {
+  setup_env
+  [ "$(command -v curl)" = "$BATS_TEST_TMPDIR/stubs/curl" ]
+  run curl https://smzstudio.it/advisories/index.xml
+  [ "$status" -ne 0 ]
+}
+
+@test "remove_block: toglie solo il blocco, file senza marcatori invariato" {
+  f="$BATS_TEST_TMPDIR/f.md"
+  printf 'prima\n\n<!-- a -->\nX\n<!-- b -->\ndopo\n' >"$f"
+  run in_common "remove_block '$f' '<!-- a -->' '<!-- b -->'"
+  [ "$status" -eq 0 ]
+  ! grep -q 'X' "$f"
+  grep -q prima "$f" && grep -q dopo "$f"
+  sum="$(cksum <"$f")"
+  run in_common "remove_block '$f' '<!-- a -->' '<!-- b -->'"
+  [ "$(cksum <"$f")" = "$sum" ]
+  run in_common "remove_block '$BATS_TEST_TMPDIR/manca.md' '<!-- a -->' '<!-- b -->'"
+  [ "$status" -eq 0 ]
+  [ ! -e "$BATS_TEST_TMPDIR/manca.md" ]
+}

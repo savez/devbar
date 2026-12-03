@@ -20,7 +20,7 @@ export BATS_TEST_TMPDIR="$TMP"
 # shellcheck source=helpers.bash
 source "$REPO/tests/helpers.bash"
 setup_env
-make_stub brew colima docker npm composer rtk tokensave claude-usage osascript
+make_stub brew colima kiri docker npm composer rtk tokensave claude claude-usage osascript curl
 
 # PATH ristretto: stub, jq, git e strumenti di sistema. Nessun harness o tool reale visibile.
 mkdir -p "$TMP/bin"
@@ -42,6 +42,13 @@ write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[]}"
 mkdir -p "$HOME/.config/caveman" "$HOME/.claude/plugins/cache/caveman/caveman/4.10.0"
 echo '{"defaultMode":"ultracave"}' >"$HOME/.config/caveman/config.json"
 echo '{"enabledPlugins":{"caveman@caveman":true}}' >"$HOME/.claude/settings.json"
+# TokenEconomizer: clone finto nel marketplace locale di Claude Code, plugin abilitato.
+mkdir -p "$TMP/te-clone/plugin/scripts" "$HOME/.claude/plugins"
+printf '#!/bin/sh\n' >"$TMP/te-clone/plugin/scripts/te"
+chmod +x "$TMP/te-clone/plugin/scripts/te"
+jq -nc --arg p "$TMP/te-clone" '{tokeneconomizer:{source:{source:"directory",path:$p}}}' \
+  >"$HOME/.claude/plugins/known_marketplaces.json"
+export STUB_CLAUDE_PLUGIN_FIXTURE=plugins-te-enabled.json
 mkdir -p "$TMP/Applications/Cork.app"
 export DEVBAR_APPLICATIONS_DIR="$TMP/Applications"
 
@@ -56,7 +63,8 @@ normalize() {
     sed -i '' "s#$p#/tmp/devbar-contract#g" "$f"
   done
   jq 'walk(if type == "object" and has("checkedAt") then .checkedAt = "2026-01-01T00:00:00Z" else . end
-    | if type == "object" and (.time | type) == "string" then .time = "2026-01-01T00:00:00Z" else . end)' "$f" >"$f.n"
+    | if type == "object" and (.time | type) == "string" then .time = "2026-01-01T00:00:00Z" else . end
+    | if type == "object" and (.published | type) == "string" then .published = "2026-01-01T00:00:00Z" else . end)' "$f" >"$f.n"
   mv "$f.n" "$f"
   if grep -qiE "$(id -un)|$TMP" "$f"; then
     echo "contract-fixtures: dati locali in $f" >&2
@@ -81,20 +89,37 @@ fixture() {
 export STUB_BREW_OUTDATED_FIXTURE=outdated.json STUB_BREW_VULNS_FIXTURE=vulns-two.json
 export STUB_NPM_FIXTURE=audit-critical.json STUB_COMPOSER_FIXTURE=audit-high.json
 export STUB_COLIMA_FIXTURE=list-running.json STUB_DOCKER_FIXTURE=stats-two.json
+export STUB_KIRI_ENGINE_FIXTURE=status-awake.json
 export STUB_RTK_GAIN_FIXTURE=gain-10days.json
 export STUB_TOKENSAVE_GAIN_FIXTURE=gain.json STUB_TOKENSAVE_DISCOVER_FIXTURE=discover-empty.json
 export STUB_CLAUDE_USAGE_FIXTURE=status.json
+# Feed delle advisory: date relative a ora (il motore filtra per finestra), normalize le fissa.
+# STUB_FIXTURES_DIR = copia di tests/fixtures (symlink) più il feed generato in curl/.
+mkdir -p "$TMP/fx-all/curl"
+for d in "$REPO"/tests/fixtures/*; do [ -e "$TMP/fx-all/$(basename "$d")" ] || ln -s "$d" "$TMP/fx-all/$(basename "$d")"; done
+export STUB_FIXTURES_DIR="$TMP/fx-all"
+adv_date() { LC_ALL=C date -u -v-"$1"d "+%a, %d %b %Y %H:%M:%S +0000"; }
+sed -e "s/@DATE_a@/$(adv_date 1)/" -e "s/@DATE_b@/$(adv_date 2)/" -e "s/@DATE_c@/$(adv_date 30)/" \
+  -e "s/@DATE_d@/$(adv_date 1)/" -e "s/@DATE_e@/$(adv_date 3)/" \
+  "$REPO/tests/fixtures/advisories/feed.xml" >"$TMP/fx-all/curl/feed.xml"
+export STUB_CURL_FIXTURE=feed.xml STUB_CURL_RC=0
 
 fixture brew-outdated check brew-outdated
 fixture brew-vulns check brew-vulns
 fixture npm-audit check npm-audit
 fixture composer-audit check composer-audit
 fixture colima check colima
+fixture kiri check kiri
 fixture rtk check rtk
 fixture tokensave check tokensave
+fixture tokeneconomizer check tokeneconomizer
+write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[\"claude\"]}"
+fixture tokeneconomizer.active check tokeneconomizer
+write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[]}"
 fixture caveman check caveman
 fixture claude-usage check claude-usage
 fixture harnesses check harnesses
+fixture advisories check advisories
 fixture all check all
 fixture detect detect
 fixture repos repos

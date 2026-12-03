@@ -32,8 +32,8 @@ struct ContractTests {
     let envelope = ["status", "count", "summary", "items", "checkedAt"]
 
     @Test func checkEnvelopeOfEveryCheck() throws {
-        for name in ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "rtk",
-                     "tokensave", "caveman", "claude-usage", "harnesses"] {
+        for name in ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk",
+                     "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"] {
             let o = try object(name)
             expectKeys(envelope, in: o, name)
             let r = try decode(CheckResult.self, name)
@@ -61,6 +61,18 @@ struct ContractTests {
         #expect(b.items.count == b.result.count)
         for i in b.items { #expect(!i.formula.isEmpty && !i.id.isEmpty && i.severity != "") }
         expectKeys(["formula", "id", "severity", "fixAvailable"], in: try firstItem("brew-vulns"), "brew-vulns item")
+    }
+
+    @Test func advisories() throws {
+        let a = try decode(Advisories.self, "advisories")
+        #expect(a.result.state == .action && a.result.count == 2)
+        #expect(a.items.count == 4)
+        for i in a.items { #expect(!i.id.isEmpty && !i.severity.isEmpty && !i.url.isEmpty && !i.published.isEmpty) }
+        let crit = try #require(a.items.first { $0.severity == "CRITICAL" })
+        #expect(crit.package == "vendor/pkg" && crit.ecosystem == "composer" && crit.score == 9.1)
+        #expect(a.items.first { $0.severity == "ALERT" }?.score == nil)
+        expectKeys(["id", "severity", "score", "package", "ecosystem", "title", "published", "url", "source"],
+                   in: try firstItem("advisories"), "advisories item")
     }
 
     @Test func audits() throws {
@@ -92,6 +104,17 @@ struct ContractTests {
         expectKeys(["id", "name", "cpu", "mem"], in: try nested("colima", "containers"), "colima container")
     }
 
+    @Test func kiri() throws {
+        let c = try decode(KiriStatus.self, "kiri")
+        expectKeys(["engine", "containers"], in: try object("kiri"), "kiri")
+        #expect(c.running)
+        let e = try #require(c.engine)
+        #expect(e.state == "awake" && !e.version.isEmpty && e.cpus > 0 && e.memoryBytes > 0 && e.containersRunning == 2)
+        let k = try #require(c.containers.first)
+        #expect(!k.id.isEmpty && !k.name.isEmpty && !k.cpu.isEmpty && !k.mem.isEmpty)
+        expectKeys(["id", "name", "cpu", "mem"], in: try nested("kiri", "containers"), "kiri container")
+    }
+
     @Test func rtk() throws {
         let r = try decode(RtkGain.self, "rtk")
         expectKeys(["saved", "input", "pct", "commands", "daily"], in: try object("rtk"), "rtk")
@@ -105,6 +128,14 @@ struct ContractTests {
         let t = try decode(TokensaveGain.self, "tokensave")
         expectKeys(["saved", "calls", "usd", "missedTurns"], in: try object("tokensave"), "tokensave")
         #expect(t.saved > 0 && t.calls > 0 && t.usd > 0)
+    }
+
+    @Test func tokeneconomizer() throws {
+        let t = try decode(TokenEconomizerStatus.self, "tokeneconomizer")
+        expectKeys(["active"], in: try object("tokeneconomizer"), "tokeneconomizer")
+        #expect(t.active == false)
+        let on = try decode(TokenEconomizerStatus.self, "tokeneconomizer.active")
+        #expect(on.active == true && !on.result.summary.isEmpty)
     }
 
     @Test func caveman() throws {
@@ -139,8 +170,8 @@ struct ContractTests {
 
     @Test func checkAll() throws {
         let all = try AllChecks.decode(data("all"))
-        let names = ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "rtk",
-                     "tokensave", "caveman", "claude-usage", "harnesses"]
+        let names = ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk",
+                     "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"]
         #expect(Set(all.rows.keys) == Set(names))
         for n in names {
             let o = try #require(all.raw[n])
@@ -150,6 +181,7 @@ struct ContractTests {
         }
         #expect(all.typed(BrewOutdated.self, "brew-outdated")?.items.isEmpty == false)
         #expect(all.typed(BrewVulns.self, "brew-vulns")?.severe ?? 0 > 0)
+        #expect(all.typed(Advisories.self, "advisories")?.items.count == 4)
         #expect(all.typed(AuditResult.self, "npm-audit")?.items.isEmpty == false)
         #expect(all.typed(AuditResult.self, "composer-audit")?.items.isEmpty == false)
         #expect(all.typed(ColimaStatus.self, "colima")?.running == true)
@@ -164,11 +196,11 @@ struct ContractTests {
         expectKeys(["harnesses", "tools", "aiTools"], in: try object("detect"), "detect")
         #expect(d.harnesses.count == 6)
         #expect(d.harnesses.first?.id == "claude")
-        for t in ["brew", "colima", "npm", "composer", "rtk", "tokensave", "claude-usage", "cork"] {
+        for t in ["brew", "colima", "kiri", "npm", "composer", "rtk", "tokensave", "claude-usage", "cork"] {
             #expect(d.tools[t] != nil, "tools.\(t)")
         }
         let ai = try #require(d.aiTools)
-        for t in ["rtk", "caveman", "tokensave", "statusline"] { #expect(ai[t] != nil, "aiTools.\(t)") }
+        for t in ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"] { #expect(ai[t] != nil, "aiTools.\(t)") }
         expectKeys(["id", "installed", "managed"], in: try nested("detect", "harnesses"), "detect harness")
     }
 
@@ -198,7 +230,7 @@ struct ContractTests {
     @Test func projectStatus() throws {
         let p = try decode(ProjectStatus.self, "project-status")
         #expect(!p.path.isEmpty)
-        #expect(p.checks.map(\.tool) == ["rtk", "caveman", "tokensave"])
+        #expect(p.checks.map(\.tool) == ["rtk", "caveman", "tokensave", "tokeneconomizer", "agents"])
         for c in p.checks { #expect(!c.detail.isEmpty) }
         #expect(p.checks.contains { !$0.willWrite.isEmpty })
         expectKeys(["tool", "ok", "detail", "willWrite"], in: try nested("project-status", "checks"), "project-status check")

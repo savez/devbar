@@ -23,6 +23,12 @@ open_in_terminal() {
   esac
 }
 
+# action_tokensave_monitor: `tokensave monitor` (TUI live, globale) nel terminale.
+action_tokensave_monitor() {
+  command -v tokensave >/dev/null 2>&1 || { echo "tokensave non è installato" >&2; return 2; }
+  open_in_terminal tokensave monitor
+}
+
 # action_open_terminal <path>: apre il terminale nella cartella (deve esistere).
 action_open_terminal() {
   [ -n "${1:-}" ] && [ -d "$1" ] || { echo "uso: devbar run open-terminal <cartella esistente>" >&2; return 2; }

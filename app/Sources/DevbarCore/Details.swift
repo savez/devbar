@@ -41,6 +41,24 @@ public struct AuditDetailRow: Equatable, Sendable, Identifiable {
     }
 }
 
+public struct AdvisoryDetailRow: Equatable, Sendable, Identifiable {
+    public var id: String
+    /// "Critica", "Alta", "Media", "Bassa", "Sconosciuta" o "Alert CERT"
+    public var severity: String
+    /// 5 alert, 4 critica … 0 sconosciuta.
+    public var severityRank: Int
+    /// "9.1", vuoto se il feed non lo dà.
+    public var score: String
+    public var package: String
+    public var ecosystem: String
+    public var title: String
+    /// "27/11"
+    public var published: String
+    /// Solo http e https: il feed è esterno, `file:` o altri schemi non si aprono.
+    public var url: URL?
+    public var tone: Tone
+}
+
 public enum VulnFilter: String, Equatable, Sendable, CaseIterable, Identifiable {
     case all, severe
     public var id: String { rawValue }
@@ -78,6 +96,50 @@ public extension PanelModel {
             .sorted { ($0.severityRank, $1.formula, $1.cve) > ($1.severityRank, $0.formula, $0.cve) }
     }
 
+    /// Advisory recenti, dalla più recente; `search` filtra (senza maiuscole) su pacchetto, id e titolo.
+    func advisoryDetailRows(search: String, alerts: Bool = false) -> [AdvisoryDetailRow] {
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        return advisoryItems
+            .filter { ($0.severity.uppercased() == "ALERT") == alerts }
+            .filter { q.isEmpty || [$0.package, $0.id, $0.title].contains { $0.lowercased().contains(q) } }
+            .sorted { $0.published > $1.published }
+            .map { a in
+                let (label, rank) = a.severity.uppercased() == "ALERT" ? ("Alert CSIRT", 5) : Self.severityLabel(a.severity)
+                return AdvisoryDetailRow(
+                    id: "\(a.id) \(a.package)", severity: label, severityRank: rank,
+                    score: a.score.map { String(format: "%.1f", $0) } ?? "",
+                    package: a.package, ecosystem: a.ecosystem, title: a.title,
+                    published: Fmt.day(String(a.published.prefix(10))), url: URL(string: a.url).flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil },
+                    tone: a.severity.uppercased() == "ALERT" ? .risk : Tone.severity(a.severity))
+            }
+    }
+
+    /// Riga del pannello: numero di advisory gravi (critiche e alte, mai gli alert CSIRT) e la frase del check.
+    var advisoryReadout: Readout {
+        if let e = advisoryError { return Readout(value: nil, tone: .info, subtitle: e) }
+        let severe = advisoryItems.filter { Self.severeLevels.contains($0.severity.uppercased()) }.count
+        return Readout(value: "\(severe)", tone: advisoriesTone, subtitle: advisorySummary)
+    }
+
+    /// Alert CSIRT Italia nella finestra, dal più recente.
+    var certAlerts: [AdvisoryItem] {
+        advisoryItems.filter { $0.severity.uppercased() == "ALERT" }.sorted { $0.published > $1.published }
+    }
+
+    /// Riga a parte per gli alert CSIRT: numero e titolo dell'ultimo. Nessuna riga se non ce ne sono.
+    var certReadout: Readout? {
+        guard advisoryState == .shown, advisoryError == nil, let last = certAlerts.first else { return nil }
+        let n = certAlerts.count
+        return Readout(value: "\(n)", tone: .action, subtitle: "Ultimo: \(last.title)")
+    }
+
+    private var advisoriesTone: Tone {
+        guard advisoryState == .shown, advisoryError == nil else { return .info }
+        if advisoryItems.contains(where: { Self.severeLevels.contains($0.severity.uppercased()) }) { return .risk }
+        let packages = advisoryItems.filter { $0.severity.uppercased() != "ALERT" }
+        return packages.isEmpty ? .ok : .action
+    }
+
     static func severityLabel(_ s: String) -> (String, Int) {
         switch s.uppercased() {
         case "CRITICAL": ("Critica", 4)
@@ -110,6 +172,7 @@ public extension PanelModel {
         case .audit:
             auditDetailRows.contains { $0.tone == .risk } ? .risk
                 : (auditDetailRows.contains { $0.tone == .action } ? .action : (showsAudit ? .ok : .info))
+        case .advisories: advisoriesTone
         case .tokens: tokensTone
         default: .info
         }
@@ -120,4 +183,9 @@ public extension PanelModel {
         if !severeFormulae.isEmpty { return .risk }
         return brewVulnItems.isEmpty ? .ok : .action
     }
+}
+
+/// Scheda della finestra Advisory: pacchetti (CVE) oppure alert CSIRT Italia.
+public enum AdvisoryTab: String, CaseIterable, Sendable {
+    case packages, alerts
 }

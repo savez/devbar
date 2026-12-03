@@ -1,5 +1,122 @@
 # Changelog
 
+## [0.12.0](https://github.com/savez/devbar/compare/v0.11.0...v0.12.0) (2026-12-03)
+
+
+### Features
+
+* **kiri:** gestione di Kiri accanto a colima ([9f678b3](https://github.com/savez/devbar/commit/9f678b309f4254e9bddc59630da418e010c5ed6b))
+* **kiri:** gestione di Kiri accanto a colima ([bed434c](https://github.com/savez/devbar/commit/bed434ccd9974905accff55e453f1d463989001a))
+
+## [0.11.0](https://github.com/savez/devbar/compare/v0.10.0...v0.11.0) (2026-12-02)
+
+
+### Features
+
+* **ai-setup:** azione code-mode (CLAUDE_CODE_EXPERIMENTAL_CODE_MODE in settings.json) ([a3ead17](https://github.com/savez/devbar/commit/a3ead17ae89cf99f8b780bb7b105611dfc97d564))
+* **ai-setup:** statusline e Code Mode nella sezione Ottimizzazioni ([f0de62f](https://github.com/savez/devbar/commit/f0de62fce47c24856d69bdd77437518ebae8a09f))
+* **ai-setup:** statusline e Code Mode nelle ottimizzazioni ([82df939](https://github.com/savez/devbar/commit/82df9398f416c01f0802b2d9e4c4265a98e5aa09))
+
+## [0.10.0](https://github.com/savez/devbar/compare/v0.9.0...v0.10.0) (2026-12-02)
+
+
+### Features
+
+* **ai-setup:** area progetto nella finestra AI setup ([ccadda3](https://github.com/savez/devbar/commit/ccadda36e432075c6153d77fa0e5da06ffed4d83))
+* **ai-setup:** area progetto, AGENTS.md e symlink CLAUDE.md ([a30ed22](https://github.com/savez/devbar/commit/a30ed22246d42a510755d34311e7d79b1ff7f050))
+* **project:** check agents (AGENTS.md e symlink CLAUDE.md) ([6f0c0f3](https://github.com/savez/devbar/commit/6f0c0f336acd33e735d2f4e6f17e7298c724b795))
+* **project:** project-apply scrive AGENTS.md e il symlink CLAUDE.md ([eb65fbe](https://github.com/savez/devbar/commit/eb65fbe54e14e8568339926c5ab0cb35db1e5f10))
+
+## [0.9.0](https://github.com/savez/devbar/compare/v0.8.0...v0.9.0) (2026-12-02)
+
+
+### Features
+
+* **ai-setup:** AIToolsModel con piano di installazione e disinstallazione ([c40c96f](https://github.com/savez/devbar/commit/c40c96f8909925e686e38b680050563a0a0647c8))
+* **ai-setup:** azione ai-uninstall generica ([e65f233](https://github.com/savez/devbar/commit/e65f23358b8a4d84406736c461563ede93bd5942))
+* **ai-setup:** barra in sola lettura, setup solo in AI setup ([bbc1235](https://github.com/savez/devbar/commit/bbc1235370c1a19d1e30ecbfb29ebe239aa26584))
+* **ai-setup:** disinstallazione RTK per harness ([f512dfc](https://github.com/savez/devbar/commit/f512dfc0c546fb6c22e93630a1f141523d6ff778))
+* **ai-setup:** disinstallazione TokenEconomizer per harness ([a9efb40](https://github.com/savez/devbar/commit/a9efb400fbe5e74f56a5e94e0589ec50162b7491))
+* **ai-setup:** disinstallazione tokensave per harness ([6d54619](https://github.com/savez/devbar/commit/6d546192401ff9e7cf79d0ff882fb890ac9cfef5))
+* **ai-setup:** finestra AI setup con strumenti globali e harness ([32a46e3](https://github.com/savez/devbar/commit/32a46e3dfe8089b02323d71cfd03bc10207c7d3c))
+* **ai-setup:** finestra AI setup, ai-uninstall, barra in sola lettura ([dcf1af8](https://github.com/savez/devbar/commit/dcf1af8ec94cc5189f11c846e3db4297922d6858))
+* **ai-setup:** le impostazioni aprono la finestra AI setup ([3fd5ef0](https://github.com/savez/devbar/commit/3fd5ef0c7488762f262778a04331d181968b0639))
+* **ai-setup:** stato aggregato degli interruttori ([99eb0bb](https://github.com/savez/devbar/commit/99eb0bb08599616bd1fc2d2ad16abc231a07a0ed))
+* **ai:** tokensave install scrive le istruzioni globali in ~/.claude/CLAUDE.md ([473add3](https://github.com/savez/devbar/commit/473add3d426d6fe62e590a990a98042458dbf94c))
+* **tokens:** pulsante Monitor live (tokensave monitor) nei dettagli ([3ea62de](https://github.com/savez/devbar/commit/3ea62debcadb2b6b342febde077b8874b8e93350))
+
+
+### Bug Fixes
+
+* **ai-setup:** correzioni dalla revisione finale (RTK globale, parziale, TokenEconomizer su codex) ([948ee2b](https://github.com/savez/devbar/commit/948ee2b2fedd5d30732e80759c5a784a61fb50cc))
+* **ai-setup:** implementazione della disinstallazione TokenEconomizer, mancante dal commit precedente ([a51f21a](https://github.com/savez/devbar/commit/a51f21a3315164a6c4f25ab834ab51a2cd030a11))
+
+## [0.8.0](https://github.com/savez/devbar/compare/v0.7.0...v0.8.0) (2026-11-28)
+
+
+### Features
+
+* **advisories:** alert CSIRT fuori dal conteggio, riga e scheda a parte ([#31](https://github.com/savez/devbar/issues/31)) ([b4c5601](https://github.com/savez/devbar/commit/b4c56016e097f1cb8f5112659e276064d94e408c))
+
+## [0.7.0](https://github.com/savez/devbar/compare/v0.6.0...v0.7.0) (2026-11-28)
+
+
+### Features
+
+* advisory di sicurezza recenti (smzstudio.it) ([593c705](https://github.com/savez/devbar/commit/593c705bd33da97d9184f314ea0ec6491b15f8bf))
+* **app:** modello e store per le advisory ([276eff7](https://github.com/savez/devbar/commit/276eff780c61d837cf74e8df371ee2c13b20403b))
+* **app:** riga Advisory nel pannello e tabella con ricerca in Dettagli ([4aca4b2](https://github.com/savez/devbar/commit/4aca4b2f3e9ee25722b2f0bc05471f287291a136))
+* **engine:** check advisories dal feed di smzstudio.it ([3ab10d2](https://github.com/savez/devbar/commit/3ab10d236274e64789fb2729a8617d3d5aa2b947))
+
+
+### Bug Fixes
+
+* **advisories:** rifiuta feed con DTD, nessun ok se il feed non è leggibile, test senza rete ([e9a981a](https://github.com/savez/devbar/commit/e9a981ad599076f87593236fcbab5f2682ef7393))
+
+## [0.6.0](https://github.com/savez/devbar/compare/v0.5.1...v0.6.0) (2026-11-28)
+
+
+### Features
+
+* **menubar:** icona della barra con la d. dell'app ([14f34cf](https://github.com/savez/devbar/commit/14f34cfe5d59c876c09296d2f89068073d2f4f17))
+* **menubar:** icona della barra con la d. dell'app ([77f4889](https://github.com/savez/devbar/commit/77f4889acd3d070b1fd18b8e59d2190289315214))
+
+## [0.5.1](https://github.com/savez/devbar/compare/v0.5.0...v0.5.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **menubar:** icona statica template ([bedcbf3](https://github.com/savez/devbar/commit/bedcbf35e69ac0131cf593cff2676ef0a131fc08))
+* **menubar:** icona statica template al posto di quella dinamica ([b67ea4b](https://github.com/savez/devbar/commit/b67ea4b2f924ff3c6354f3d6eef08b0f6df88683))
+
+## [0.5.0](https://github.com/savez/devbar/compare/v0.4.2...v0.5.0) (2026-11-25)
+
+
+### Features
+
+* **ai:** setup di TokenEconomizer per claude, codex e copilot ([5ea732f](https://github.com/savez/devbar/commit/5ea732fac8ae0f3c325e6604890b08c2eb5fffa7))
+* **app:** card token con una riga per strumento e limiti di Claude a parte ([5f382a8](https://github.com/savez/devbar/commit/5f382a882b99286b24c33a7a57baac0c43b9ee4b))
+* **app:** intervalli dei controlli automatici nelle impostazioni ([e05a543](https://github.com/savez/devbar/commit/e05a543f1259d0abfde733ed771888b94ad3f93f))
+* **check:** intervalli configurabili per vulnerabilità e brew update ([0530735](https://github.com/savez/devbar/commit/05307353d1d6b71ee6052c63d02719cc44c5b57a))
+* **check:** stato di TokenEconomizer ([2f5bc48](https://github.com/savez/devbar/commit/2f5bc48ada50199b5b7c2942c7f06842730caa93))
+* **project:** attiva TokenEconomizer su un repo ([03e515d](https://github.com/savez/devbar/commit/03e515d416c86528433bf39fddd223299953ed1d))
+* TokenEconomizer, card token più chiara e intervalli dei controlli ([5a56848](https://github.com/savez/devbar/commit/5a56848d8d002d8450376137e93b3af27dbfb774))
+
+
+### Bug Fixes
+
+* install TokenEconomizer senza modifiche a metà e apply solo ciò che il piano mostra ([4911b55](https://github.com/savez/devbar/commit/4911b554bdce6871e6c5d63ac7768f695b1b671e))
+* **statusline:** legge il flag caveman per sessione ([fb1ccce](https://github.com/savez/devbar/commit/fb1ccce48bd9136cf576e1231152267314c30b28))
+* **statusline:** legge il flag caveman per sessione (caveman 4.x) ([17b0c46](https://github.com/savez/devbar/commit/17b0c46a7d2d552c95a408baa308b8cb55f1a481))
+
+## [0.4.2](https://github.com/savez/devbar/compare/v0.4.1...v0.4.2) (2026-11-24)
+
+
+### Bug Fixes
+
+* **app:** posizione iniziale dell'icona (Hidden Bar) ([3d956e5](https://github.com/savez/devbar/commit/3d956e5651c2bb83cb261cbee9c6ee04fe3730d3))
+* **app:** posizione iniziale dell'icona a destra nella barra dei menu, così Hidden Bar non la nasconde ([f8bce5f](https://github.com/savez/devbar/commit/f8bce5f9375993f28985398a80f60d2baeb0aa2b))
+
 ## [0.4.1](https://github.com/savez/devbar/compare/v0.4.0...v0.4.1) (2026-11-24)
 
 

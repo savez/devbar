@@ -153,6 +153,7 @@ struct BackstopTests {
         let t = StatusStore.checkTimeouts
         #expect(StatusStore.defaultAllTimeout == t.values.reduce(0, +) + 5 * TimeInterval(t.count))
         #expect(t["npm-audit"] == 300)
+        #expect(t["advisories"] == 60)
     }
 
     @Test func tableMatchesEngine() throws {
@@ -213,24 +214,6 @@ struct BadgeTests {
         await store.refresh(force: false)
         #expect(store.badge.count == 0)
         #expect(store.badge.level == .ok)
-    }
-}
-
-// MARK: - 13. Pulsanti AI setup
-
-struct AIToolButtonsTests {
-    func detect(_ ai: String?) -> DetectResult {
-        let extra = ai.map { ",\"aiTools\":\($0)" } ?? ""
-        let json = #"{"harnesses":[{"id":"codex","installed":true,"managed":false}],"tools":{}\#(extra)}"#
-        return try! JSONDecoder().decode(DetectResult.self, from: Data(json.utf8))
-    }
-
-    @Test func onlyToolsWithASupportedInstalledHarness() throws {
-        let all = try AllChecks.decode(Data("{}".utf8))
-        let m = PanelModel(all: all, detect: detect(#"{"rtk":false,"caveman":false,"tokensave":true,"statusline":false}"#))
-        #expect(m.aiTools == ["tokensave"])
-        let none = PanelModel(all: all, detect: detect(#"{"rtk":false,"caveman":false,"tokensave":false,"statusline":false}"#))
-        #expect(none.aiTools.isEmpty)
     }
 }
 
