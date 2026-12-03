@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/savez/devbar/compare/v0.11.0...v0.12.0) (2026-12-03)
+
+
+### Features
+
+* **kiri:** gestione di Kiri accanto a colima ([9f678b3](https://github.com/savez/devbar/commit/9f678b309f4254e9bddc59630da418e010c5ed6b))
+* **kiri:** gestione di Kiri accanto a colima ([bed434c](https://github.com/savez/devbar/commit/bed434ccd9974905accff55e453f1d463989001a))
+
 ## [0.11.0](https://github.com/savez/devbar/compare/v0.10.0...v0.11.0) (2026-12-02)
 
 
