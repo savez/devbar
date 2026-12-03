@@ -27,6 +27,7 @@ struct DetailsView: View {
                 case .advisories: AdvisoriesDetails(model: model, actions: actions)
                 case .audit: AuditDetails(model: model, actions: actions)
                 case .colima: ColimaDetails(feature: actions.colima)
+                case .kiri: KiriDetails(feature: actions.kiri)
                 case .tokens, .aiSetup: TokenDetails(model: model, actions: actions)
                 }
             }

@@ -22,10 +22,11 @@
     },
     "tools": {
       "type": "object",
-      "required": ["brew", "colima", "npm", "composer", "rtk", "tokensave", "claude-usage", "cork"],
+      "required": ["brew", "colima", "kiri", "npm", "composer", "rtk", "tokensave", "claude-usage", "cork"],
       "properties": {
         "brew": { "type": "boolean" },
         "colima": { "type": "boolean" },
+        "kiri": { "type": "boolean" },
         "npm": { "type": "boolean" },
         "composer": { "type": "boolean" },
         "rtk": { "type": "boolean" },

@@ -5,13 +5,14 @@
   "oneOf": [
     {
       "type": "object",
-      "required": ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "rtk", "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"],
+      "required": ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk", "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"],
       "properties": {
         "brew-outdated": { "$ref": "#/$defs/row/brew-outdated" },
         "brew-vulns": { "$ref": "#/$defs/row/brew-vulns" },
         "npm-audit": { "$ref": "#/$defs/row/npm-audit" },
         "composer-audit": { "$ref": "#/$defs/row/composer-audit" },
         "colima": { "$ref": "#/$defs/row/colima" },
+        "kiri": { "$ref": "#/$defs/row/kiri" },
         "rtk": { "$ref": "#/$defs/row/rtk" },
         "tokensave": { "$ref": "#/$defs/row/tokensave" },
         "tokeneconomizer": { "$ref": "#/$defs/row/tokeneconomizer" },
@@ -31,6 +32,7 @@
       "npm-audit": { "anyOf": [{ "allOf": [{ "$ref": "npm-audit.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "composer-audit": { "anyOf": [{ "allOf": [{ "$ref": "composer-audit.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "colima": { "anyOf": [{ "allOf": [{ "$ref": "colima.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
+      "kiri": { "anyOf": [{ "allOf": [{ "$ref": "kiri.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "rtk": { "anyOf": [{ "allOf": [{ "$ref": "rtk.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "tokensave": { "anyOf": [{ "allOf": [{ "$ref": "tokensave.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "tokeneconomizer": { "anyOf": [{ "allOf": [{ "$ref": "tokeneconomizer.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },

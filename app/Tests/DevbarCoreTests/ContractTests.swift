@@ -32,7 +32,7 @@ struct ContractTests {
     let envelope = ["status", "count", "summary", "items", "checkedAt"]
 
     @Test func checkEnvelopeOfEveryCheck() throws {
-        for name in ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "rtk",
+        for name in ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk",
                      "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"] {
             let o = try object(name)
             expectKeys(envelope, in: o, name)
@@ -104,6 +104,17 @@ struct ContractTests {
         expectKeys(["id", "name", "cpu", "mem"], in: try nested("colima", "containers"), "colima container")
     }
 
+    @Test func kiri() throws {
+        let c = try decode(KiriStatus.self, "kiri")
+        expectKeys(["engine", "containers"], in: try object("kiri"), "kiri")
+        #expect(c.running)
+        let e = try #require(c.engine)
+        #expect(e.state == "awake" && !e.version.isEmpty && e.cpus > 0 && e.memoryBytes > 0 && e.containersRunning == 2)
+        let k = try #require(c.containers.first)
+        #expect(!k.id.isEmpty && !k.name.isEmpty && !k.cpu.isEmpty && !k.mem.isEmpty)
+        expectKeys(["id", "name", "cpu", "mem"], in: try nested("kiri", "containers"), "kiri container")
+    }
+
     @Test func rtk() throws {
         let r = try decode(RtkGain.self, "rtk")
         expectKeys(["saved", "input", "pct", "commands", "daily"], in: try object("rtk"), "rtk")
@@ -159,7 +170,7 @@ struct ContractTests {
 
     @Test func checkAll() throws {
         let all = try AllChecks.decode(data("all"))
-        let names = ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "rtk",
+        let names = ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk",
                      "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"]
         #expect(Set(all.rows.keys) == Set(names))
         for n in names {
@@ -185,7 +196,7 @@ struct ContractTests {
         expectKeys(["harnesses", "tools", "aiTools"], in: try object("detect"), "detect")
         #expect(d.harnesses.count == 6)
         #expect(d.harnesses.first?.id == "claude")
-        for t in ["brew", "colima", "npm", "composer", "rtk", "tokensave", "claude-usage", "cork"] {
+        for t in ["brew", "colima", "kiri", "npm", "composer", "rtk", "tokensave", "claude-usage", "cork"] {
             #expect(d.tools[t] != nil, "tools.\(t)")
         }
         let ai = try #require(d.aiTools)
