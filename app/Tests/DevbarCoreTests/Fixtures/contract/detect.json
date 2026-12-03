@@ -34,6 +34,7 @@
   "tools": {
     "brew": true,
     "colima": true,
+    "kiri": true,
     "npm": true,
     "composer": true,
     "rtk": true,

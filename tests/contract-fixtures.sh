@@ -20,7 +20,7 @@ export BATS_TEST_TMPDIR="$TMP"
 # shellcheck source=helpers.bash
 source "$REPO/tests/helpers.bash"
 setup_env
-make_stub brew colima docker npm composer rtk tokensave claude claude-usage osascript curl
+make_stub brew colima kiri docker npm composer rtk tokensave claude claude-usage osascript curl
 
 # PATH ristretto: stub, jq, git e strumenti di sistema. Nessun harness o tool reale visibile.
 mkdir -p "$TMP/bin"
@@ -89,6 +89,7 @@ fixture() {
 export STUB_BREW_OUTDATED_FIXTURE=outdated.json STUB_BREW_VULNS_FIXTURE=vulns-two.json
 export STUB_NPM_FIXTURE=audit-critical.json STUB_COMPOSER_FIXTURE=audit-high.json
 export STUB_COLIMA_FIXTURE=list-running.json STUB_DOCKER_FIXTURE=stats-two.json
+export STUB_KIRI_ENGINE_FIXTURE=status-awake.json
 export STUB_RTK_GAIN_FIXTURE=gain-10days.json
 export STUB_TOKENSAVE_GAIN_FIXTURE=gain.json STUB_TOKENSAVE_DISCOVER_FIXTURE=discover-empty.json
 export STUB_CLAUDE_USAGE_FIXTURE=status.json
@@ -108,6 +109,7 @@ fixture brew-vulns check brew-vulns
 fixture npm-audit check npm-audit
 fixture composer-audit check composer-audit
 fixture colima check colima
+fixture kiri check kiri
 fixture rtk check rtk
 fixture tokensave check tokensave
 fixture tokeneconomizer check tokeneconomizer

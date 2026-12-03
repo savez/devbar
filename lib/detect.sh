@@ -3,7 +3,7 @@
 
 DEVBAR_HARNESS_IDS="claude opencode copilot codex cursor gemini"
 # Tool controllati da `detect` (cork = app, vedi detect_tool).
-DEVBAR_DETECT_TOOLS="brew colima npm composer rtk tokensave claude-usage cork"
+DEVBAR_DETECT_TOOLS="brew colima kiri npm composer rtk tokensave claude-usage cork"
 
 # harness_bin <id>: nome del binario; harness_dir <id>: cartella in $HOME.
 harness_bin() {
@@ -32,6 +32,8 @@ harness_installed() {
 detect_tool() {
   if [ "$1" = cork ]; then
     [ -d "${DEVBAR_APPLICATIONS_DIR:-/Applications}/Cork.app" ]
+  elif [ "$1" = kiri ]; then
+    kiri_bin >/dev/null 2>&1
   else
     command -v "$1" >/dev/null 2>&1
   fi
@@ -90,7 +92,7 @@ check_harnesses() {
   emit ok 0 "nessun nuovo harness" "[]"
 }
 
-DEVBAR_ALL_CHECKS="brew-outdated brew-vulns npm-audit composer-audit colima rtk tokensave tokeneconomizer caveman claude-usage harnesses advisories"
+DEVBAR_ALL_CHECKS="brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave tokeneconomizer caveman claude-usage harnesses advisories"
 
 # Timeout di ogni check dentro check all (secondi). npm/composer audit scorrono
 # tutti i repo, uno dopo l'altro, e brew-outdated può lanciare `brew update`: più tempo. DEVBAR_CHECK_TIMEOUT (intero > 0)

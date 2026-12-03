@@ -34,7 +34,7 @@ setup() {
   [ "$(jq -r '.tools.rtk' <<<"$output")" = true ]
   [ "$(jq -r '.tools.brew' <<<"$output")" = true ]
   [ "$(jq -r '.tools.cork' <<<"$output")" = true ]
-  [ "$(jq -r '.tools|keys|length' <<<"$output")" = 8 ]
+  [ "$(jq -r '.tools|keys|length' <<<"$output")" = 9 ]
 }
 
 @test "check harnesses: codex installato non managed -> rc 0 items [codex]" {
@@ -67,7 +67,7 @@ setup() {
   run --separate-stderr "$DEVBAR" check all
   [ "$status" -eq 1 ]
   [ "$(jq -r '.["brew-outdated"].rc' <<<"$output")" = 2 ]
-  for k in brew-vulns npm-audit composer-audit colima rtk tokensave caveman claude-usage harnesses; do
+  for k in brew-vulns npm-audit composer-audit colima kiri rtk tokensave caveman claude-usage harnesses; do
     [ "$(jq -r --arg k "$k" 'has($k)' <<<"$output")" = true ]
     [ "$(jq -r --arg k "$k" '.[$k]|has("rc")' <<<"$output")" = true ]
   done
@@ -105,7 +105,7 @@ STUB
   [ "$status" -eq 1 ]
   [ $((SECONDS - start)) -lt 10 ]
   [ "$(jq -c '.rtk' <<<"$output")" = '{"rc":2,"status":"error","summary":"timeout"}' ]
-  for k in brew-outdated brew-vulns npm-audit composer-audit colima tokensave caveman claude-usage harnesses; do
+  for k in brew-outdated brew-vulns npm-audit composer-audit colima kiri tokensave caveman claude-usage harnesses; do
     [ "$(jq -r --arg k "$k" '.[$k]|has("rc")' <<<"$output")" = true ]
     [ "$(jq -r --arg k "$k" '.[$k].summary' <<<"$output")" != timeout ]
   done

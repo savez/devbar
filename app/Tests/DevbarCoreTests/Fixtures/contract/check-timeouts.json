@@ -4,6 +4,7 @@
   "npm-audit": 300,
   "composer-audit": 300,
   "colima": 60,
+  "kiri": 60,
   "rtk": 60,
   "tokensave": 60,
   "tokeneconomizer": 60,

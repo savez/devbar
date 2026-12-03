@@ -40,7 +40,7 @@ struct PanelView: View {
     /// mai sopra la prima.
     @ViewBuilder private func rows(_ model: PanelModel, open: DetailsOpener) -> some View {
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
-                     model.showsTokenSection, model.showsLimits, model.caveman != nil]
+                     actions.kiri.readout != nil, model.showsTokenSection, model.showsLimits, model.caveman != nil]
         let line = { (i: Int) in shown[..<i].contains(true) }
         if shown[0] {
             BrewRow(model: model, actions: actions, open: open)
@@ -63,14 +63,18 @@ struct PanelView: View {
         }
         if shown[3] {
             if line(3) { Divider() }
-            TokensRow(model: model, actions: actions, open: open)
+            KiriRow(feature: actions.kiri, open: open)
         }
         if shown[4] {
             if line(4) { Divider() }
+            TokensRow(model: model, actions: actions, open: open)
+        }
+        if shown[5] {
+            if line(5) { Divider() }
             LimitsRow(model: model, actions: actions)
         }
-        if shown[5], let cv = model.caveman {
-            if line(5) { Divider() }
+        if shown[6], let cv = model.caveman {
+            if line(6) { Divider() }
             CavemanRow(panel: cv)
         }
     }

@@ -111,6 +111,35 @@
     ],
     "rc": 1
   },
+  "kiri": {
+    "status": "ok",
+    "count": 1,
+    "summary": "Kiri attivo, 2 container",
+    "items": [],
+    "checkedAt": "2026-01-01T00:00:00Z",
+    "engine": {
+      "state": "awake",
+      "version": "0.3.0",
+      "cpus": 2,
+      "memoryBytes": 8589934592,
+      "containersRunning": 2
+    },
+    "containers": [
+      {
+        "id": "abc123def456",
+        "name": "web",
+        "cpu": "0.15%",
+        "mem": "50.2MiB"
+      },
+      {
+        "id": "fff000aaa111",
+        "name": "db_1",
+        "cpu": "1.20%",
+        "mem": "160MiB"
+      }
+    ],
+    "rc": 1
+  },
   "rtk": {
     "status": "ok",
     "count": 0,

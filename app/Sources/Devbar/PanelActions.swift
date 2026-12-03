@@ -37,10 +37,11 @@ final class PanelActions {
     let journal: JournalModel
     /// Riga caveman del pannello: scrive la modalità di default (esecuzione diretta).
     let caveman: CavemanControl
-    /// Aree come moduli a sé (logica e stato propri): per ora solo colima.
+    /// Aree come moduli a sé (logica e stato propri): colima e kiri.
     /// `lazy`: il modulo riceve `self` come host, disponibile solo a init completato.
     @ObservationIgnored private(set) lazy var colima = ColimaFeature(runner: store, locks: locks, host: self)
-    var features: [any Feature] { [colima] }
+    @ObservationIgnored private(set) lazy var kiri = KiriFeature(runner: store, locks: locks, host: self)
+    var features: [any Feature] { [colima, kiri] }
 
     init(store: StatusStore, configStore: ConfigStore = ConfigStore()) {
         self.store = store
