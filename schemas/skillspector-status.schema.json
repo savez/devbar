@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "run skillspector-status",
+  "description": "Uscita di `run skillspector-status` (lib/actions/skillspector.sh action_skillspector_status): installed dice se il binario c'è, uv e brew se l'installazione è possibile.",
+  "type": "object",
+  "required": ["installed", "uv", "brew"],
+  "properties": {
+    "installed": { "type": "boolean" },
+    "uv": { "type": "boolean" },
+    "brew": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

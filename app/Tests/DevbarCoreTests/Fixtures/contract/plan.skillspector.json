@@ -1,0 +1,8 @@
+{
+  "tool": "skillspector",
+  "plan": true,
+  "commands": [
+    "brew install uv",
+    "uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git"
+  ]
+}
