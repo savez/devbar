@@ -59,8 +59,10 @@ neg() {
 }
 
 @test "fixture senza dati personali" {
-  run grep -rEl "$(id -un)|/Users/[a-z]+/(Documents|Library)" "$FX"
-  [ "$status" -ne 0 ]
+  # /Users/example/... è l'anonimizzazione di normalize: non conta come dato personale.
+  local hits
+  hits="$(grep -rEoh "$(id -un)|/Users/[a-z]+/(Documents|Library)" "$FX" | grep -v '^/Users/example/' || true)"
+  [ -z "$hits" ]
 }
 
 @test "negativo: busta dei check senza status/count/summary/items/checkedAt" {
@@ -111,6 +113,24 @@ neg() {
   neg caveman-mode.plan '.value = "commit"'
 }
 @test "negativo: tool-install" { neg tool-install 'del(.terminal)'; neg tool-install '.terminal = false'; }
+@test "negativo: skillspector" {
+  neg skillspector-status 'del(.installed)'
+  neg skillspector-status 'del(.uv)'
+  neg skillspector-status '.brew = "yes"'
+  neg skillspector-scan 'del(.report)'
+  neg skillspector-scan 'del(.score)'
+  neg skillspector-scan '.score = "42"'
+  neg skillspector-scan '.findings = -1'
+  neg skillspector-scan '.format = "html"'
+  neg skillspector-scan '.exit = 2'
+  neg plan.skillspector 'del(.commands)'
+  neg tool-install.skillspector 'del(.terminal)'
+}
+@test "skillspector: punteggio, gravità, raccomandazione e finding possono essere null" {
+  local m="$BATS_TEST_TMPDIR/null.json"
+  jq '.score = null | .severity = null | .recommendation = null | .findings = null' "$FX/skillspector-scan.json" >"$m"
+  validate "$m" "$FX/skillspector-scan.json"
+}
 @test "negativo: journal" {
   neg journal 'del(.entries)'
   neg journal 'del(.entries[0].id)'

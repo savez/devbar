@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Stub di skillspector per i test della scansione: registra gli argomenti, scrive un riepilogo
+# JSON fisso (valori reali di upstream: severity MEDIUM, recommendation CAUTION per il punteggio 42) nel file di --output (o un testo illeggibile con STUB_SKILLSPECTOR_BADJSON=1),
+# un file nel percorso di --report FORMATO=PERCORSO, esce con STUB_SKILLSPECTOR_RC (default 0).
+# --version: STUB_SKILLSPECTOR_VERSION (default 2.13.9), formato click; non registrato tra le chiamate.
+if [ "${1:-}" = "--version" ]; then
+  [ -n "${STUB_SKILLSPECTOR_NOVERSION:-}" ] || printf 'skillspector, version %s\n' "${STUB_SKILLSPECTOR_VERSION:-2.13.9}"
+  exit 0
+fi
+printf '%s\n' "$*" >>"${BATS_TEST_TMPDIR:?}/skillspector.calls"
+# Ambiente della scansione (per verificare che git non chieda credenziali).
+printf 'GIT_TERMINAL_PROMPT=%s GIT_SSH_COMMAND=%s\n' "${GIT_TERMINAL_PROMPT-}" "${GIT_SSH_COMMAND-}" >>"$BATS_TEST_TMPDIR/skillspector.env"
+out="" rep=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --output) out="$2"; shift ;;
+    --report) rep="${2#*=}"; shift ;;
+  esac
+  shift
+done
+if [ -n "$out" ]; then
+  if [ -n "${STUB_SKILLSPECTOR_BADJSON:-}" ]; then
+    printf 'non json' >"$out"
+  else
+    printf '%s' '{"risk_assessment":{"score":42,"severity":"MEDIUM","recommendation":"CAUTION"},"issues":[{"id":"a"},{"id":"b"}]}' >"$out"
+  fi
+fi
+[ -n "$rep" ] && printf 'report' >"$rep"
+exit "${STUB_SKILLSPECTOR_RC:-0}"

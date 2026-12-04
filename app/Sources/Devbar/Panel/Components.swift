@@ -26,6 +26,7 @@ enum Typo {
 enum WindowID {
     static let aiSetup = "ai-setup"
     static let details = "details"
+    static let skillspector = "skillspector"
 }
 
 // MARK: - Riga del pannello

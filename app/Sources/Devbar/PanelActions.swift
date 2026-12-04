@@ -35,6 +35,8 @@ final class PanelActions {
     let settings: SettingsModel
     /// "Ultime modifiche" nelle impostazioni: registro e annullamento (`devbar journal`/`undo`).
     let journal: JournalModel
+    /// Finestra SkillSpector: scansione di skill e repository.
+    let skillspector: SkillSpectorModel
     /// Riga caveman del pannello: scrive la modalità di default (esecuzione diretta).
     let caveman: CavemanControl
     /// Aree come moduli a sé (logica e stato propri): colima e kiri.
@@ -52,6 +54,7 @@ final class PanelActions {
         projectInit = ProjectInitModel(runner: store, locks: locks)
         settings = SettingsModel(configStore: configStore, runner: store, login: LaunchAgentManager(), locks: locks)
         journal = JournalModel(runner: store, locks: locks)
+        skillspector = SkillSpectorModel(runner: store, locks: locks)
         updateFeatures(AllChecks(rows: store.results, raw: store.raw))
         store.onResults = { [weak self] all in self?.updateFeatures(all) }
         aiTools.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }

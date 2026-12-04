@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "run skillspector-scan",
+  "description": "Uscita di `run skillspector-scan <input> <formato>` (lib/actions/skillspector.sh action_skillspector_scan). Punteggio, gravità, raccomandazione e numero di finding sono null se il riepilogo di skillspector non è leggibile. exit è l'uscita di skillspector (0 o 1: rischio sopra soglia). Gli errori sono {error} (non coperti qui).",
+  "type": "object",
+  "required": ["input", "format", "report", "score", "severity", "recommendation", "findings", "exit"],
+  "properties": {
+    "input": { "type": "string", "minLength": 1 },
+    "format": { "enum": ["json", "markdown", "sarif"] },
+    "report": { "type": "string", "minLength": 1 },
+    "score": { "type": ["integer", "null"] },
+    "severity": { "type": ["string", "null"] },
+    "recommendation": { "type": ["string", "null"] },
+    "findings": { "type": ["integer", "null"], "minimum": 0 },
+    "exit": { "enum": [0, 1] }
+  },
+  "additionalProperties": false
+}

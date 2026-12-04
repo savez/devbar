@@ -21,6 +21,8 @@ export BATS_TEST_TMPDIR="$TMP"
 source "$REPO/tests/helpers.bash"
 setup_env
 make_stub brew colima kiri docker npm composer rtk tokensave claude claude-usage osascript curl
+# skillspector ha uno stub proprio (riepilogo fisso, report finto), non lo stub generico.
+ln -sf "$REPO/tests/stubs/skillspector" "$TMP/stubs/skillspector"
 
 # PATH ristretto: stub, jq, git e strumenti di sistema. Nessun harness o tool reale visibile.
 mkdir -p "$TMP/bin"
@@ -124,6 +126,10 @@ fixture all check all
 fixture detect detect
 fixture repos repos
 fixture check-timeouts check-timeouts
+fixture skillspector-status run skillspector-status
+# Scansione: il nome del report porta data e ora (normalize non le conosce): le fisso.
+fixture skillspector-scan run skillspector-scan "$ROOT/web" markdown
+sed -i '' -E 's/[0-9]{8}-[0-9]{6}/20260101-000000/' "$OUT/skillspector-scan.json"
 
 # Varianti: audit con un repo in errore (output non valido), usage senza credenziali.
 (
@@ -154,6 +160,9 @@ fixture project-status run project-status "$REPO_P"
   fixture caveman-mode.plan run caveman-mode megacave
   fixture caveman-mode run caveman-mode megacave --yes
   fixture tool-install run tool-install claude-usage --yes
+  # SkillSpector: piano e terminale riusano gli schemi plan e tool-install (varianti .skillspector).
+  fixture plan.skillspector run skillspector-install
+  fixture tool-install.skillspector run skillspector-install --yes
   # registro e undo della scrittura di caveman-mode
   fixture journal journal
   fixture undo.plan undo

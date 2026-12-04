@@ -255,6 +255,20 @@ struct ContractTests {
         #expect(o["tool"] == .string("claude-usage"))
     }
 
+    @Test func skillspector() throws {
+        let st = try decode(SkillSpectorStatus.self, "skillspector-status")
+        expectKeys(["installed", "uv", "brew"], in: try object("skillspector-status"), "skillspector-status")
+        #expect(st.installed && !st.uv && st.brew)
+        let sc = try decode(SkillSpectorScan.self, "skillspector-scan")
+        expectKeys(["input", "format", "report", "score", "severity", "recommendation", "findings", "exit"],
+                   in: try object("skillspector-scan"), "skillspector-scan")
+        #expect(!sc.input.isEmpty && !sc.report.isEmpty && ReportFormat(rawValue: sc.format) != nil)
+        #expect(sc.score != nil && sc.severity != nil && sc.recommendation != nil && sc.findings != nil)
+        let plan = ActionPlan.parse(try data("plan.skillspector"))
+        #expect(plan.lines.count == 2)
+        expectKeys(["tool", "terminal"], in: try object("tool-install.skillspector"), "tool-install.skillspector")
+    }
+
     @Test func journalAndUndo() throws {
         let l = try decode(JournalList.self, "journal")
         let e = try #require(l.entries.first)
