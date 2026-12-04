@@ -40,7 +40,7 @@ public final class SkillSpectorModel {
         case idle, scanning, done(SkillSpectorScan), failed(String)
     }
 
-    public static let actions = FeatureActionSpec(section: "skillspector", verbPrefixes: ["skillspector-"],
+    public nonisolated static let actions = FeatureActionSpec(section: "skillspector", verbPrefixes: ["skillspector-"],
                                                   longVerbs: ["skillspector-scan", "skillspector-install"])
 
     public var input = ""
