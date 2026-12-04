@@ -42,7 +42,7 @@ public struct FeatureActionSpec: Sendable, Equatable {
 /// Moduli registrati, consultati da `ActionSection` e `ActionTimeout`. Le aree non ancora
 /// migrate restano scritte lì finché non diventano moduli.
 public enum FeatureRegistry {
-    public static let actionSpecs: [FeatureActionSpec] = [ColimaFeature.actions, KiriFeature.actions]
+    public static let actionSpecs: [FeatureActionSpec] = [ColimaFeature.actions, KiriFeature.actions, SkillSpectorModel.actions]
 
     static func spec(forVerb verb: String) -> FeatureActionSpec? { actionSpecs.first { $0.owns(verb) } }
 }
