@@ -13,7 +13,7 @@ enum FolderPicker {
         return p.urls.map(\.path)
     }
 
-    /// Un solo file o una sola cartella (per SkillSpector).
+    /// Un solo file (solo file, non cartelle: per le cartelle c'è `choose`).
     static func chooseFile(prompt: String) -> String? {
         let p = NSOpenPanel()
         p.canChooseDirectories = false

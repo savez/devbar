@@ -3,22 +3,22 @@ import AppKit
 import DevbarCore
 
 /// Finestra "SkillSpector": scansiona una cartella, un file o un URL git e riassume il report.
-/// Lo stato vive nel modello (`@State` non è disponibile, vedi DevbarApp).
+/// Lo stato della scansione e dell'installazione vive nel modello `@Observable`, non in `@State` della vista
+/// (la finestra è creata da DevbarApp, che possiede il modello).
 struct SkillSpectorView: View {
     let model: SkillSpectorModel
 
     var body: some View {
         Form {
-            if let s = model.status, !s.installed {
+            if let s = model.status, s.needsInstall {
+                installSection(s)
+            } else if model.statusFailed {
                 Section {
-                    Text("SkillSpector non è installato.")
-                    Text("Serve per analizzare le skill prima di usarle. Prima di installare vedi il piano.")
-                        .font(.caption).foregroundStyle(.secondary)
-                    Button("Installa…") { Task { await model.requestInstall() } }
-                        .disabled(model.confirmation.busy)
-                    if model.confirmation.busy { Text("in corso…").font(.caption).foregroundStyle(.secondary) }
-                    if let e = model.confirmation.error { Text(e).font(.caption).foregroundStyle(.red) }
+                    Text("Impossibile leggere lo stato di SkillSpector.").foregroundStyle(.red)
+                    Button("Ricontrolla") { Task { await model.loadStatus() } }
                 }
+            } else if model.status == nil {
+                Section { Text("controllo di SkillSpector…").font(.caption).foregroundStyle(.secondary) }
             } else {
                 scanSection
                 resultSection
@@ -27,6 +27,13 @@ struct SkillSpectorView: View {
         .formStyle(.grouped)
         .frame(minWidth: 520, minHeight: 360)
         .task { await model.loadStatus() }
+        // L'installazione gira nel Terminale: tornando all'app o alla finestra lo stato si rilegge.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            Task { await model.loadStatus() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            Task { await model.loadStatus() }
+        }
         .confirmationDialog(model.confirmation.title, isPresented: Bindable(model.confirmation).dialogShown,
                             titleVisibility: .visible) {
             Button("Conferma") { Task { await model.confirmInstall() } }
@@ -34,6 +41,29 @@ struct SkillSpectorView: View {
         } message: {
             // Solo testo: i comandi non vengono eseguiti da qui.
             Text(model.confirmation.text)
+        }
+    }
+
+    private func installSection(_ s: SkillSpectorStatus) -> some View {
+        Section {
+            if s.installed {
+                Text("Aggiornamento necessario: SkillSpector \(s.version ?? "?") è troppo vecchio.")
+                Text("Serve la versione 2.13.9 o successiva per salvare i report. Prima di aggiornare vedi il piano.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("SkillSpector non è installato.")
+                Text("Serve per analizzare le skill prima di usarle. Prima di installare vedi il piano.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                Button(s.installed ? "Aggiorna…" : "Installa…") { Task { await model.requestInstall() } }
+                    .disabled(model.confirmation.busy)
+                Button("Ricontrolla") { Task { await model.loadStatus() } }
+            }
+            Text("L'installazione si apre nel Terminale: a lavoro finito premi Ricontrolla.")
+                .font(.caption).foregroundStyle(.secondary)
+            if model.confirmation.busy { Text("in corso…").font(.caption).foregroundStyle(.secondary) }
+            if let e = model.confirmation.error { Text(e).font(.caption).foregroundStyle(.red) }
         }
     }
 

@@ -14,11 +14,22 @@ public enum ReportFormat: String, CaseIterable, Sendable {
     }
 }
 
-/// Output di `skillspector-status`.
+/// Output di `skillspector-status`. `outdated`: la versione installata è più vecchia della minima
+/// (2.13.9, serve per `scan --report`); `version` è nil se non leggibile.
 public struct SkillSpectorStatus: Decodable, Equatable, Sendable {
     public var installed: Bool
     public var uv: Bool
     public var brew: Bool
+    public var version: String?
+    public var outdated: Bool
+
+    public init(installed: Bool, uv: Bool, brew: Bool, version: String? = nil, outdated: Bool = false) {
+        self.installed = installed; self.uv = uv; self.brew = brew
+        self.version = version; self.outdated = outdated
+    }
+
+    /// Serve l'installazione (o l'aggiornamento) prima di poter scansionare.
+    public var needsInstall: Bool { !installed || outdated }
 }
 
 /// Output di `skillspector-scan`. `exit` è il codice di SkillSpector (1: trovati problemi, non un errore).
@@ -46,6 +57,8 @@ public final class SkillSpectorModel {
     public var input = ""
     public var format: ReportFormat = .markdown
     public private(set) var status: SkillSpectorStatus?
+    /// true se l'ultima lettura dello stato è fallita (status nil): la finestra mostra errore e "Ricontrolla".
+    public private(set) var statusFailed = false
     public private(set) var phase: Phase = .idle
     public let confirmation: PlanConfirmation
 
@@ -61,9 +74,11 @@ public final class SkillSpectorModel {
     public func loadStatus() async {
         let r = await runner.run(action: ["run", "skillspector-status"])
         status = r.rc < 2 ? try? JSONDecoder().decode(SkillSpectorStatus.self, from: r.stdout) : nil
+        statusFailed = status == nil
     }
 
-    /// Piano senza `--yes`; dopo la conferma (`confirmInstall`) lo stato si rilegge.
+    /// Piano senza `--yes`. L'installazione gira nel Terminale e `confirmInstall` torna subito:
+    /// lo stato si rilegge con `loadStatus` (tasto "Ricontrolla", app o finestra di nuovo attive).
     public func requestInstall() async {
         await confirmation.request(title: "Installare SkillSpector?",
                                    actions: [ConfirmableAction(title: "Installa SkillSpector",
@@ -72,12 +87,11 @@ public final class SkillSpectorModel {
 
     public func confirmInstall() async {
         _ = await confirmation.confirm()
-        await loadStatus()
     }
 
     public func scan() async {
         if case .scanning = phase { return }
-        let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = Self.normalizedInput(input)
         if let e = Self.inputError(text) { phase = .failed(e); return }
         phase = .scanning
         let args = ["run", "skillspector-scan", text, format.rawValue]
@@ -96,15 +110,26 @@ public final class SkillSpectorModel {
         }
     }
 
-    /// nil se valido: URL git (https://, http://, git@) o percorso non vuoto. Non tocca il disco.
-    /// Rifiuta opzioni (`-x`) e trasporti come `ext::`.
-    public nonisolated static func inputError(_ s: String) -> String? {
+    private nonisolated static func isGitURL(_ t: String) -> Bool {
+        t.range(of: "^(https?://|git@)[^[:space:]]+$", options: .regularExpression) != nil
+    }
+
+    /// Testo ripulito per la scansione: spazi tolti e `~` espansa nei percorsi (gli URL restano intatti).
+    public nonisolated static func normalizedInput(_ s: String) -> String {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.isEmpty || isGitURL(t) { return t }
+        return t.hasPrefix("~") ? (t as NSString).expandingTildeInPath : t
+    }
+
+    /// nil se valido: URL git (https://, http://, git@) o percorso assoluto (anche con `~`). Non tocca il disco.
+    /// Rifiuta opzioni (`-x`), trasporti come `ext::` e percorsi relativi (la cartella di lavoro dell'app non conta).
+    public nonisolated static func inputError(_ s: String) -> String? {
+        let t = normalizedInput(s)
         if t.isEmpty { return "indica una cartella, un file o un URL" }
         if t.hasPrefix("-") { return "input non valido" }
-        let isURL = t.range(of: "^(https?://|git@)[^[:space:]]+$", options: .regularExpression) != nil
-        if isURL { return nil }
+        if isGitURL(t) { return nil }
         if t.contains("::") || t.contains("://") { return "URL non supportato: usa https://, http:// o git@" }
+        if !t.hasPrefix("/") { return "percorso non assoluto: usa un percorso completo, ~/… o un URL" }
         return nil
     }
 }
