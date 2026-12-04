@@ -60,3 +60,68 @@ action_skillspector_install() {
   skillspector_bin >/dev/null && inst=true
   jq -nc --argjson i "$inst" '{tool:"skillspector",installed:$i}'
 }
+
+# _skillspector_fail <msg>: errore azione e rc 2 (da usare come `_skillspector_fail "..."; return`).
+_skillspector_fail() { _skillspector_error "$1"; return 2; }
+
+# action_skillspector_scan <input> <formato>: scansiona (sempre --no-llm) una cartella, un file o un URL
+# git e salva il report nel formato scelto (json|markdown|sarif). Emette percorso del report, punteggio,
+# gravità, raccomandazione, numero di finding ed exit di skillspector. Exit 1 (rischio sopra soglia)
+# è un esito valido: rc 0. Errori: {"error":...}, rc 2.
+action_skillspector_scan() {
+  local input="${1:-}" format="${2:-}" bin ext target dir slug tmp rc=0 report
+  case "$format" in
+    json) ext=json ;;
+    markdown) ext=md ;;
+    sarif) ext=sarif ;;
+    *) _skillspector_fail "formato non valido: $format (json, markdown o sarif)"; return ;;
+  esac
+  bin="$(skillspector_bin)" || { _skillspector_fail "skillspector non installato"; return; }
+  # Input: URL git (http://, https://, git@) oppure percorso esistente reso assoluto. Mai un'opzione:
+  # un percorso assoluto non inizia per "-", un URL inizia per schema; il resto è rifiutato.
+  if [[ "$input" =~ ^(https?://|git@)[^[:space:]]+$ ]]; then
+    target="$input"
+  elif [ -n "$input" ] && [ -d "$input" ]; then
+    target="$(cd "$input" && pwd -P)" || { _skillspector_fail "percorso non leggibile: $input"; return; }
+  elif [ -n "$input" ] && [ -f "$input" ]; then
+    dir="$(cd "$(dirname "$input")" && pwd -P)" || { _skillspector_fail "percorso non leggibile: $input"; return; }
+    target="$dir/$(basename "$input")"
+  else
+    _skillspector_fail "input non valido: serve un percorso esistente o un URL https://, http:// o git@"
+    return
+  fi
+  # Slug dall'ultimo componente, ridotto a [A-Za-z0-9._-].
+  slug="${target%/}"
+  slug="${slug##*/}"
+  slug="$(printf '%s' "$slug" | LC_ALL=C tr -cd 'A-Za-z0-9._-')"
+  [ -n "$slug" ] || slug=scan
+  dir="$HOME/Library/Application Support/devbar/skillspector"
+  mkdir -p "$dir" || { _skillspector_fail "cartella dei report non creabile: $dir"; return; }
+  report="$dir/$slug-$(date +%Y%m%d-%H%M%S).$ext"
+  tmp="$(mktemp -d)" || { _skillspector_fail "cartella temporanea non creabile"; return; }
+  local args=(scan "$target" --no-llm --format json --output "$tmp/summary.json")
+  [ "$format" = json ] || args+=(--report "$format=$report")
+  "$bin" "${args[@]}" >&2 </dev/null || rc=$?
+  if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+    rm -rf "$tmp"
+    _skillspector_fail "scansione fallita (rc $rc)"
+    return
+  fi
+  if [ "$format" = json ]; then
+    cp "$tmp/summary.json" "$report" 2>/dev/null || { rm -rf "$tmp"; _skillspector_fail "report non prodotto"; return; }
+  elif [ ! -f "$report" ]; then
+    rm -rf "$tmp"
+    _skillspector_fail "report non prodotto"
+    return
+  fi
+  jq -c --arg i "$target" --arg f "$format" --arg r "$report" --argjson x "$rc" '
+    {input:$i, format:$f, report:$r,
+     score:(.risk_assessment.score | if type == "number" then floor else null end),
+     severity:(.risk_assessment.severity | if type == "string" then . else null end),
+     recommendation:(.risk_assessment.recommendation | if type == "string" then . else null end),
+     findings:(.issues | if type == "array" then length else null end),
+     exit:$x}' "$tmp/summary.json" 2>/dev/null ||
+    jq -nc --arg i "$target" --arg f "$format" --arg r "$report" --argjson x "$rc" \
+      '{input:$i,format:$f,report:$r,score:null,severity:null,recommendation:null,findings:null,exit:$x}'
+  rm -rf "$tmp"
+}

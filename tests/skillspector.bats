@@ -84,3 +84,118 @@ URL="git+https://github.com/NVIDIA/skillspector.git"
   [ "$status" -eq 2 ]
   [ -n "$(jq -r .error <<<"$output")" ]
 }
+
+# --- scan ---
+# scan_env: stub dedicato di skillspector nel PATH ristretto, report in $HOME/Library/...
+scan_run() { # scan_run <input> <formato>
+  ln -sf "$DEVBAR_REPO/tests/stubs/skillspector" "$BATS_TEST_TMPDIR/stubs/skillspector"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-scan "$1" "$2"
+}
+
+@test "scan: cartella, formato markdown" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  scan_run "$BATS_TEST_TMPDIR/skill" markdown
+  [ "$status" -eq 0 ]
+  [ "$(jq -r .score <<<"$output")" = 42 ]
+  [ "$(jq -r .severity <<<"$output")" = medium ]
+  [ "$(jq -r .recommendation <<<"$output")" = review ]
+  [ "$(jq -r .findings <<<"$output")" = 2 ]
+  [ "$(jq -r .exit <<<"$output")" = 0 ]
+  [ "$(jq -r .format <<<"$output")" = markdown ]
+  rep="$(jq -r .report <<<"$output")"
+  [[ "$rep" == "$HOME/Library/Application Support/devbar/skillspector/skill-"*.md ]]
+  [ -f "$rep" ]
+  grep -q -- "--no-llm" "$BATS_TEST_TMPDIR/skillspector.calls"
+  grep -q -- "--report markdown=" "$BATS_TEST_TMPDIR/skillspector.calls"
+}
+
+@test "scan: formato json" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  scan_run "$BATS_TEST_TMPDIR/skill" json
+  [ "$status" -eq 0 ]
+  rep="$(jq -r .report <<<"$output")"
+  [[ "$rep" == *.json ]]
+  [ -f "$rep" ]
+  [ "$(jq -r .risk_assessment.score "$rep")" = 42 ]
+  ! grep -q -- "--report" "$BATS_TEST_TMPDIR/skillspector.calls"
+}
+
+@test "scan: exit 1 è valido" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  STUB_SKILLSPECTOR_RC=1 scan_run "$BATS_TEST_TMPDIR/skill" sarif
+  [ "$status" -eq 0 ]
+  [ "$(jq -r .exit <<<"$output")" = 1 ]
+  [ "$(jq -r .score <<<"$output")" = 42 ]
+  [[ "$(jq -r .report <<<"$output")" == *.sarif ]]
+  [ -f "$(jq -r .report <<<"$output")" ]
+}
+
+@test "scan: exit 2" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  STUB_SKILLSPECTOR_RC=2 scan_run "$BATS_TEST_TMPDIR/skill" json
+  [ "$status" -eq 2 ]
+  [ -n "$(jq -r .error <<<"$output")" ]
+}
+
+@test "scan: JSON illeggibile con exit 0" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  STUB_SKILLSPECTOR_BADJSON=1 scan_run "$BATS_TEST_TMPDIR/skill" markdown
+  [ "$status" -eq 0 ]
+  [ "$(jq -r .score <<<"$output")" = null ]
+  [ "$(jq -r .findings <<<"$output")" = null ]
+  [ "$(jq -r .severity <<<"$output")" = null ]
+  [ -f "$(jq -r .report <<<"$output")" ]
+}
+
+@test "scan: input --help rifiutato" {
+  scan_run --help json
+  [ "$status" -eq 2 ]
+  [ -n "$(jq -r .error <<<"$output")" ]
+  [ ! -e "$BATS_TEST_TMPDIR/skillspector.calls" ]
+}
+
+@test "scan: percorso con spazi e apostrofo" {
+  d="$BATS_TEST_TMPDIR/la mia skill's"
+  mkdir -p "$d"
+  scan_run "$d" markdown
+  [ "$status" -eq 0 ]
+  grep -qF -- "scan $(cd "$d" && pwd -P) --no-llm" "$BATS_TEST_TMPDIR/skillspector.calls"
+  [[ "$(jq -r .report <<<"$output")" == */lamiaskills-*.md ]]
+}
+
+@test "scan: url ext::sh e file:// rifiutati" {
+  scan_run "ext::sh -c touch /tmp/x" json
+  [ "$status" -eq 2 ]
+  scan_run "file:///etc/passwd" json
+  [ "$status" -eq 2 ]
+  [ ! -e "$BATS_TEST_TMPDIR/skillspector.calls" ]
+}
+
+@test "scan: https url passato intatto" {
+  scan_run "https://github.com/acme/skill.git" markdown
+  [ "$status" -eq 0 ]
+  grep -qF -- "scan https://github.com/acme/skill.git --no-llm" "$BATS_TEST_TMPDIR/skillspector.calls"
+  [[ "$(jq -r .report <<<"$output")" == */skill.git-*.md ]]
+}
+
+@test "scan: formato xml rifiutato" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  scan_run "$BATS_TEST_TMPDIR/skill" xml
+  [ "$status" -eq 2 ]
+  [ ! -e "$BATS_TEST_TMPDIR/skillspector.calls" ]
+}
+
+@test "scan: skillspector non installato" {
+  mkdir -p "$BATS_TEST_TMPDIR/skill"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-scan "$BATS_TEST_TMPDIR/skill" json
+  [ "$status" -eq 2 ]
+  [[ "$(jq -r .error <<<"$output")" == *"non installato"* ]]
+}
+
+@test "install --yes: né uv né brew, rc 2 e nessun osascript" {
+  make_stub osascript
+  run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-install --yes
+  [ "$status" -eq 2 ]
+  [ -n "$(jq -r .error <<<"$output")" ]
+  [ ! -e "$BATS_TEST_TMPDIR/osascript.calls" ]
+}
