@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12171b">
 <title>devbar: una devex migliore, dalla barra dei menu</title>
-<meta name="description" content="Menu bar per macOS che tiene d'occhio Homebrew, vulnerabilità, advisory di sicurezza, colima o Kiri, token risparmiati e strumenti AI. Un'icona cambia colore quando c'è qualcosa da sistemare. Open source, senza telemetria.">
+<meta name="description" content="Menu bar per macOS che tiene d'occhio Homebrew, vulnerabilità, advisory di sicurezza, colima o Kiri, token risparmiati e strumenti AI, e scansiona le skill prima che tu le installi. Un'icona cambia colore quando c'è qualcosa da sistemare. Open source, senza telemetria.">
 <link rel="canonical" href="https://devbar.smzstudio.it/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/display-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -223,6 +223,7 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
     <a href="#top" class="brand"><img src="favicon.svg" alt="" width="32" height="32"><span>devbar</span></a>
     <div class="links">
       <a class="sec" href="#controlli">Controlli</a>
+      <a class="sec" href="#skill">Skill</a>
       <a class="sec" href="#statusline">Statusline</a>
       <a class="sec" href="#sicurezza">Sicurezza</a>
       <a class="sec" href="#installa">Installa</a>
@@ -239,7 +240,7 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
       <div class="copy">
         <p class="pills"><span>macOS 14+</span><span>Swift 6</span><span>Open source</span><span>Nessuna telemetria</span></p>
         <h1>Una devex migliore, dalla barra dei menu.</h1>
-        <p class="sub">devbar è una menu bar per macOS che tiene d'occhio Homebrew, vulnerabilità, advisory recenti, colima o Kiri e strumenti AI. L'icona cambia colore quando c'è qualcosa da sistemare; un clic apre il pannello, senza aprire il terminale.</p>
+        <p class="sub">devbar è una menu bar per macOS che tiene d'occhio Homebrew, vulnerabilità, advisory recenti, colima o Kiri e strumenti AI, e controlla le skill prima dell'installazione. L'icona cambia colore quando c'è qualcosa da sistemare; un clic apre il pannello, senza aprire il terminale.</p>
         <div class="cta">
           <a class="btn btn-primary" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank">Scarica devbar</a>
           <a class="btn btn-secondary" href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank">Codice su GitHub</a>
@@ -259,7 +260,7 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
   <section class="section" id="controlli">
     <div class="container">
       <span class="eyebrow">Cosa controlla</span>
-      <h2 class="section-title">Sei cose, una sola icona.</h2>
+      <h2 class="section-title">Sette cose, una sola icona.</h2>
       <p class="section-sub">Ogni controllo è un comando locale che puoi rilanciare quando vuoi. Il colore dell'icona è il peggiore tra tutti.</p>
       <ul class="checks">
         <li class="check"><h3>Homebrew</h3><p>Quanti pacchetti sono da aggiornare, con un pulsante per aggiornarli. Cork resta a portata di mano.</p><span class="cmd">Aggiorna</span></li>
@@ -267,6 +268,7 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
         <li class="check v"><h3>Advisory</h3><p>Le advisory critiche e alte degli ultimi giorni dal feed di smzstudio.it, con ricerca per pacchetto o CVE nei Dettagli. Gli alert CSIRT Italia stanno in una riga a parte e non entrano nel numero.</p><span class="cmd">Cerca nei Dettagli</span></li>
         <li class="check c"><h3>colima e Kiri</h3><p>Stato, CPU, RAM e container, con avvia e ferma. Se usi Kiri lo gestisci qui, con log e arresto dei container; devbar mostra il runtime che hai installato.</p><span class="cmd">Avvia o ferma</span></li>
         <li class="check t"><h3>Token risparmiati</h3><p>RTK, tokensave e l'uso di Claude Code in un colpo d'occhio, con i minuti che restano alla prompt cache.</p><span class="cmd">Statusline</span></li>
+        <li class="check v"><h3>Scansione skill</h3><p>Scegli una cartella, un file o l'URL di un repo git e devbar lo analizza con NVIDIA SkillSpector prima che tu lo installi. Il report esce in JSON, Markdown o SARIF.</p><span class="cmd">Scansiona skill</span></li>
         <li class="check"><h3>Strumenti AI</h3><p>Nella finestra AI setup installi o disinstalli RTK, caveman, tokensave e TokenEconomizer sugli harness che scegli, sempre con il piano da confermare. Scegli un progetto e devbar scrive <code>AGENTS.md</code> e il symlink <code>CLAUDE.md</code> senza perdere il contenuto esistente.</p><span class="cmd">Configura progetto</span></li>
       </ul>
     </div>
@@ -278,6 +280,19 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
       <h2 class="section-title">Tabelle, non liste nel menu.</h2>
       <p class="section-sub">Quando serve il dettaglio si apre una finestra con tabelle ordinabili: vulnerabilità per gravità, pacchetti per versione, container per consumo.</p>
       <img class="details-shot" src="assets/details-light.png" alt="La finestra Dettagli con la tabella delle vulnerabilità" width="1520" height="1120" loading="lazy">
+    </div>
+  </section>
+
+  <section class="section" id="skill">
+    <div class="container">
+      <span class="eyebrow" style="--dot:var(--attenzione)">Scansione delle skill</span>
+      <h2 class="section-title">Le skill sono codice. Controllale prima.</h2>
+      <p class="section-sub">Una skill per il tuo agente AI gira con molta fiducia implicita: può leggere file, lanciare comandi, parlare con la rete. Secondo l'analisi di NVIDIA su 31.132 skill pubbliche, il 26,1% contiene vulnerabilità e il 5,2% mostra un probabile intento malevolo. La sicurezza della supply chain vale anche per le skill, non solo per i pacchetti.</p>
+      <div class="grid-3">
+        <article class="card"><h3>Cartella, file o URL git</h3><p>Dal pulsante "Scansiona skill" nel pannello scegli una cartella, un file (<code>SKILL.md</code> o zip) oppure incolli l'URL di un repo. devbar lancia <a href="https://github.com/NVIDIA/SkillSpector" rel="noopener noreferrer" target="_blank">NVIDIA SkillSpector</a> sempre senza analisi LLM: niente chiavi API.</p></article>
+        <article class="card"><h3>Punteggio e report</h3><p>Vedi subito il punteggio di rischio da 0 a 100, la severità e il numero di problemi. Il report si salva nel formato che preferisci: JSON, Markdown o SARIF, con un clic per aprirlo nel Finder.</p></article>
+        <article class="card"><h3>Letta, mai eseguita</h3><p>La skill viene solo analizzata, non viene eseguita. Se SkillSpector non è installato, devbar lo installa con uv dopo il tuo via libera, mostrando prima il piano.</p></article>
+      </div>
     </div>
   </section>
 
@@ -330,9 +345,9 @@ cd devbar</code></pre></li>
       <h2 class="section-title">Cosa è cambiato di recente.</h2>
       <p class="section-sub">Ogni versione ha le sue note di rilascio, generate dai commit. Qui le ultime tre versioni.</p>
       <ol class="changes">
+        <li><h3>0.13.0</h3><p>Scansione delle skill con NVIDIA SkillSpector prima di installarle: cartella, file o URL git, report in JSON, Markdown o SARIF.</p></li>
         <li><h3>0.12.0</h3><p>Gestione di Kiri accanto a colima: stato, container, avvio e arresto, log.</p></li>
         <li><h3>0.11.0</h3><p>Statusline e Code Mode nelle Ottimizzazioni di AI setup.</p></li>
-        <li><h3>0.10.0</h3><p>Area progetto in AI setup: <code>AGENTS.md</code> e symlink <code>CLAUDE.md</code>.</p></li>
       </ol>
       <p class="go"><a class="btn btn-secondary" href="https://github.com/savez/devbar/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">Leggi il changelog</a> <a class="btn btn-secondary" href="https://github.com/savez/devbar/releases" rel="noopener noreferrer" target="_blank">Tutte le release</a></p>
     </div>
