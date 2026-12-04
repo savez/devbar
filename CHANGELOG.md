@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.13.0](https://github.com/savez/devbar/compare/v0.12.0...v0.13.0) (2026-12-04)
+
+
+### Features
+
+* **skillspector:** finestra di scansione e tasto nel pannello ([935cc44](https://github.com/savez/devbar/commit/935cc449306ca0b07677d068832a40a0f52eae4f))
+* **skillspector:** installazione con piano e terminale ([3a88a90](https://github.com/savez/devbar/commit/3a88a9046eb03a846ca5548f4f204934489070d9))
+* **skillspector:** modello e contratto lato app ([de54bd0](https://github.com/savez/devbar/commit/de54bd01c1a640486e837400c69ef6e6c7b651e3))
+* **skillspector:** rilevamento e stato ([f0bf10d](https://github.com/savez/devbar/commit/f0bf10d5c9f16d2c4b687a7106b3661c5fbf91ff))
+* **skillspector:** scansione con report nel formato scelto ([25916a4](https://github.com/savez/devbar/commit/25916a4a34272147703d001d362c6c384b4a18bb))
+* **skillspector:** scansione skill con SkillSpector ([8e28df3](https://github.com/savez/devbar/commit/8e28df3071cb41adec0f1406d4784578b502964f))
+* **skillspector:** schemi e fixture di contratto ([5681057](https://github.com/savez/devbar/commit/56810576913c1886a576ac6eef64e481d32afd45))
+
+
+### Bug Fixes
+
+* **skillspector:** actions nonisolated come Colima e Kiri ([def9d74](https://github.com/savez/devbar/commit/def9d744a2c35b9c29f8c8ccf53308ef6a0c2ad4))
+* **skillspector:** pin a v2.13.9, versione nello stato, env git non interattivo ([fc9d705](https://github.com/savez/devbar/commit/fc9d70581f5e3a03de7927ea079ba662762d7ee4))
+* **skillspector:** Ricontrolla, aggiornamento, input assoluto e errore di stato ([f165aa0](https://github.com/savez/devbar/commit/f165aa0bb15b1ac628eac4514af9686039c2b25f))
+
 ## [0.12.0](https://github.com/savez/devbar/compare/v0.11.0...v0.12.0) (2026-12-03)
 
 
