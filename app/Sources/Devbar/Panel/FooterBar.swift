@@ -6,6 +6,7 @@ struct FooterBar: View {
     let store: StatusStore
     let actions: PanelActions
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -18,6 +19,10 @@ struct FooterBar: View {
                 Button("Impostazioni") {
                     NSApp.activate(ignoringOtherApps: true)
                     openSettings()
+                }
+                Button("Scansiona skill") {
+                    NSApp.activate(ignoringOtherApps: true)
+                    openWindow(id: WindowID.skillspector)
                 }
                 Spacer()
                 Button("Ricontrolla") { Task { await store.refresh(force: true) } }

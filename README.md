@@ -37,6 +37,7 @@ per ognuna ti dà il pulsante per sistemarla.
 | **colima** | Stato, CPU, RAM e container; avvia e ferma. |
 | **Token risparmiati** | RTK, tokensave e l'uso di Claude Code in un colpo d'occhio. |
 | **Strumenti AI** | In Impostazioni → AI setup: interruttori globali che installano o disinstallano (con piano di conferma) RTK, caveman, tokensave, [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) e la statusline sugli harness che scegli; con Claude Code attivi anche la statusline e Code Mode (ottimizzazione sperimentale, con link alla documentazione) (Claude Code, OpenCode, Copilot…). Nella stessa finestra scegli un progetto, vedi cosa non è a posto (RTK, caveman, tokensave, TokenEconomizer, `AGENTS.md`) e lo correggi: scrive le regole tokensave in `AGENTS.md` e, per Claude Code, il symlink `CLAUDE.md -> AGENTS.md`, senza perdere il contenuto esistente. |
+| **SkillSpector** | Il tasto "Scansiona skill" nel pannello apre una finestra: scegli una cartella, un file o un URL git e ottieni punteggio, severità e finding; il report (JSON, Markdown o SARIF) è in `~/Library/Application Support/devbar/skillspector/`. Sempre senza LLM. Se manca, propone di installarlo (con piano di conferma). |
 | **Statusline per Claude Code** | Con i minuti che restano alla prompt cache. |
 | **Dettagli** | Tabelle ordinabili in una finestra, non liste che si espandono nel menu. |
 
