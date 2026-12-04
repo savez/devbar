@@ -40,7 +40,8 @@ Prima di installare una skill per agenti AI, l'utente la scansiona con [NVIDIA S
 - Report salvati in `~/Library/Application Support/devbar/skillspector/`, nome `<input>-<data>.<estensione>`.
 - L'URL git va passato a SkillSpector così com'è (clona lui); devbar valida solo che sia `http(s)://` o `git@`.
 - Il binario si cerca nel PATH e in `~/.local/bin` (dove `uv tool` installa), come già fa `kiri_bin`.
-- Nuove parti: `lib/actions/skillspector.sh`, `lib/checks` per il rilevamento, schema JSON, `Features/SkillSpector` in `DevbarCore` e finestra in `Devbar`, test bats e Swift sui fixture (pochi, mirati).
+- Versione minima 2.13.9: `scan --report FORMATO=PERCORSO` esiste solo da lì (la 2.12.0 fallisce con "No such option '--report'"). L'installazione è fissata al tag `v2.13.9` (`git+https://github.com/NVIDIA/skillspector.git@v2.13.9`, con `--force` se è già presente una versione più vecchia), mai a HEAD. `skillspector-status` riporta `version` e `outdated`; se vecchia, la finestra invita ad aggiornare con lo stesso flusso piano/conferma.
+- Nuove parti: `lib/actions/skillspector.sh` (il rilevamento passa da `run skillspector-status`, non da `lib/checks`), schema JSON, `Features/SkillSpector` in `DevbarCore` e finestra in `Devbar`, test bats e Swift sui fixture (pochi, mirati).
 - Input non valido (percorso inesistente, URL malformato): errore chiaro, nessuna esecuzione.
 - Dettagli di layout della finestra: al builder, seguendo AI Setup.
 

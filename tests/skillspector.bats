@@ -14,16 +14,48 @@ setup() {
 @test "status: nessun tool" {
   run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-status
   [ "$status" -eq 0 ]
-  [ "$output" = '{"installed":false,"uv":false,"brew":false}' ]
+  [ "$output" = '{"installed":false,"uv":false,"brew":false,"version":null,"outdated":false}' ]
 }
 
 @test "status: skillspector in PATH e uv" {
-  make_stub skillspector uv
+  make_stub uv
+  ln -sf "$DEVBAR_REPO/tests/stubs/skillspector" "$BATS_TEST_TMPDIR/stubs/skillspector"
   run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-status
   [ "$status" -eq 0 ]
   [ "$(jq -r .installed <<<"$output")" = true ]
   [ "$(jq -r .uv <<<"$output")" = true ]
   [ "$(jq -r .brew <<<"$output")" = false ]
+  [ "$(jq -r .version <<<"$output")" = 2.13.9 ]
+  [ "$(jq -r .outdated <<<"$output")" = false ]
+}
+
+status_with_version() { # status_with_version <versione>
+  ln -sf "$DEVBAR_REPO/tests/stubs/skillspector" "$BATS_TEST_TMPDIR/stubs/skillspector"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" STUB_SKILLSPECTOR_VERSION="$1" "$(command -v bash)" "$DEVBAR" run skillspector-status
+  [ "$status" -eq 0 ]
+}
+
+@test "status: versione vecchia = outdated" {
+  status_with_version 2.12.0
+  [ "$(jq -r .version <<<"$output")" = 2.12.0 ]
+  [ "$(jq -r .outdated <<<"$output")" = true ]
+}
+
+@test "status: 2.13.8 outdated, 2.13.10 e 3.0.0 no" {
+  status_with_version 2.13.8
+  [ "$(jq -r .outdated <<<"$output")" = true ]
+  status_with_version 2.13.10
+  [ "$(jq -r .outdated <<<"$output")" = false ]
+  status_with_version 3.0.0
+  [ "$(jq -r .outdated <<<"$output")" = false ]
+}
+
+@test "status: versione non leggibile = null, non outdated" {
+  ln -sf "$DEVBAR_REPO/tests/stubs/skillspector" "$BATS_TEST_TMPDIR/stubs/skillspector"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" STUB_SKILLSPECTOR_NOVERSION=1 "$(command -v bash)" "$DEVBAR" run skillspector-status
+  [ "$(jq -r .installed <<<"$output")" = true ]
+  [ "$(jq -r .version <<<"$output")" = null ]
+  [ "$(jq -r .outdated <<<"$output")" = false ]
 }
 
 @test "status: solo in ~/.local/bin" {
@@ -36,7 +68,7 @@ setup() {
   [ "$output" = "$HOME/.local/bin/skillspector" ]
 }
 
-URL="git+https://github.com/NVIDIA/skillspector.git"
+URL="git+https://github.com/NVIDIA/skillspector.git@v2.13.9"
 
 @test "install: piano con uv presente" {
   make_stub uv
@@ -46,6 +78,16 @@ URL="git+https://github.com/NVIDIA/skillspector.git"
   [ "$(jq '.commands|length' <<<"$output")" -eq 1 ]
   [[ "$(jq -r '.commands[0]' <<<"$output")" == *"--python 3.13"* ]]
   [[ "$(jq -r '.commands[0]' <<<"$output")" == *"$URL"* ]]
+  [[ "$(jq -r '.commands[0]' <<<"$output")" == *"@v2.13.9" ]]
+  [[ "$(jq -r '.commands[0]' <<<"$output")" != *"--force"* ]]
+}
+
+@test "install: piano con skillspector già installato usa --force" {
+  make_stub uv
+  ln -sf "$DEVBAR_REPO/tests/stubs/skillspector" "$BATS_TEST_TMPDIR/stubs/skillspector"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-install
+  [ "$status" -eq 0 ]
+  [ "$(jq -r '.commands[0]' <<<"$output")" = "uv tool install --force --python 3.13 $URL" ]
 }
 
 @test "install: piano senza uv ma con brew" {
@@ -75,7 +117,17 @@ URL="git+https://github.com/NVIDIA/skillspector.git"
   run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-install --yes --here
   [ "$status" -eq 0 ]
   [ "$(jq -r .tool <<<"$output")" = skillspector ]
-  grep -q "tool install --python 3.13 $URL" "$BATS_TEST_TMPDIR/uv.calls"
+  grep -qxF "tool install --python 3.13 $URL" "$BATS_TEST_TMPDIR/uv.calls"
+}
+
+@test "install --yes --here: skillspector già presente, --force e stesso comando del piano" {
+  make_stub uv
+  ln -sf "$DEVBAR_REPO/tests/stubs/skillspector" "$BATS_TEST_TMPDIR/stubs/skillspector"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-install
+  plan="$(jq -r '.commands[0]' <<<"$output")"
+  run --separate-stderr env PATH="$NOTOOLS_PATH" "$(command -v bash)" "$DEVBAR" run skillspector-install --yes --here
+  [ "$status" -eq 0 ]
+  [ "uv $(tail -n1 "$BATS_TEST_TMPDIR/uv.calls")" = "$plan" ]
 }
 
 @test "install --yes --here: uv fallisce" {
@@ -97,8 +149,8 @@ scan_run() { # scan_run <input> <formato>
   scan_run "$BATS_TEST_TMPDIR/skill" markdown
   [ "$status" -eq 0 ]
   [ "$(jq -r .score <<<"$output")" = 42 ]
-  [ "$(jq -r .severity <<<"$output")" = medium ]
-  [ "$(jq -r .recommendation <<<"$output")" = review ]
+  [ "$(jq -r .severity <<<"$output")" = MEDIUM ]
+  [ "$(jq -r .recommendation <<<"$output")" = CAUTION ]
   [ "$(jq -r .findings <<<"$output")" = 2 ]
   [ "$(jq -r .exit <<<"$output")" = 0 ]
   [ "$(jq -r .format <<<"$output")" = markdown ]
@@ -176,6 +228,12 @@ scan_run() { # scan_run <input> <formato>
   [ "$status" -eq 0 ]
   grep -qF -- "scan https://github.com/acme/skill.git --no-llm" "$BATS_TEST_TMPDIR/skillspector.calls"
   [[ "$(jq -r .report <<<"$output")" == */skill.git-*.md ]]
+}
+
+@test "scan: git non chiede credenziali (GIT_TERMINAL_PROMPT, ssh BatchMode)" {
+  scan_run "https://github.com/acme/privata.git" json
+  [ "$status" -eq 0 ]
+  grep -qxF "GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND=ssh -oBatchMode=yes" "$BATS_TEST_TMPDIR/skillspector.env"
 }
 
 @test "scan: formato xml rifiutato" {

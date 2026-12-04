@@ -3,8 +3,8 @@
   "format": "markdown",
   "report": "/Users/example/Library/Application Support/devbar/skillspector/web-20260101-000000.md",
   "score": 42,
-  "severity": "medium",
-  "recommendation": "review",
+  "severity": "MEDIUM",
+  "recommendation": "CAUTION",
   "findings": 2,
   "exit": 0
 }
