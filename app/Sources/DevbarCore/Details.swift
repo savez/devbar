@@ -34,6 +34,15 @@ public struct AuditDetailRow: Equatable, Sendable, Identifiable {
     public var moderate: Int
     public var low: Int
     public var error: String?
+    /// Dal più grave al meno grave.
+    public var packages: [AuditPackage] = []
+    /// Comando che applica le correzioni sicure; `--force` solo se serve un salto di versione major.
+    public var fixHint: String? {
+        guard !packages.isEmpty else { return nil }
+        if tool == "composer" { return "composer update" }
+        let hasMajor = packages.contains { $0.fix.contains("(major)") }
+        return hasMajor ? "npm audit fix  ·  npm audit fix --force (salti di versione major)" : "npm audit fix"
+    }
     public var tone: Tone {
         if error != nil { return .info }
         if critical + high > 0 { return .risk }
@@ -154,7 +163,8 @@ public extension PanelModel {
         let tag = { (tool: String, items: [AuditItem]) in
             items.map { i in
                 AuditDetailRow(repo: URL(fileURLWithPath: i.repo).lastPathComponent, path: i.repo, tool: tool,
-                               critical: i.critical, high: i.high, moderate: i.moderate, low: i.low, error: i.error)
+                               critical: i.critical, high: i.high, moderate: i.moderate, low: i.low, error: i.error,
+                               packages: i.packages.sorted { ($0.severityRank, $1.name) > ($1.severityRank, $0.name) })
             }
         }
         return tag("npm", npmItems) + tag("composer", composerItems)

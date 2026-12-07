@@ -24,6 +24,7 @@ final class PanelActions {
     var advisoryTab: AdvisoryTab = .packages
     var advisorySort: [KeyPathComparator<AdvisoryDetailRow>] = []
     var auditSort: [KeyPathComparator<AuditDetailRow>] = []
+    var auditSelection: AuditDetailRow.ID?
     private(set) var lastError: String?
     /// Finestre AI setup, Init progetto e impostazioni: ognuna con la sua conferma
     /// (stesso schema request/confirm del pannello, in `PlanConfirmation`).

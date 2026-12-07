@@ -58,7 +58,8 @@
         "critical": 1,
         "high": 3,
         "moderate": 2,
-        "low": 1
+        "low": 1,
+        "packages": []
       }
     ],
     "checkedAt": "2026-01-01T00:00:00Z",
@@ -74,7 +75,8 @@
         "critical": 1,
         "high": 1,
         "moderate": 1,
-        "low": 1
+        "low": 1,
+        "packages": []
       }
     ],
     "checkedAt": "2026-01-01T00:00:00Z",

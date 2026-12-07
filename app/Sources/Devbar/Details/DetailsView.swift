@@ -231,7 +231,9 @@ struct AuditDetails: View {
             EmptyArea(title: "Nessun repo", message: "Nessun repo npm o composer trovato nelle cartelle configurate.")
         } else {
             let rows = model.auditDetailRows
+            VStack(spacing: 0) {
             Table(actions.auditSort.isEmpty ? rows : rows.sorted(using: actions.auditSort),
+                  selection: Bindable(actions).auditSelection,
                   sortOrder: Bindable(actions).auditSort) {
                 TableColumn("Repo", value: \.repo) { r in
                     VStack(alignment: .leading, spacing: 1) {
@@ -257,12 +259,78 @@ struct AuditDetails: View {
                     Button("Apri nel terminale") { Task { await actions.openRepo(r.path) } }
                 }
             }
+            if let id = actions.auditSelection, let r = rows.first(where: { $0.id == id }) {
+                Divider()
+                AuditPackages(row: r)
+                    .frame(height: 190)
+            }
+            }
         }
     }
 
     private func count(_ n: Int, _ tone: Tone) -> some View {
         Text("\(n)").monospacedDigit()
             .foregroundStyle(n > 0 ? tone.color : Color.secondary)
+    }
+}
+
+/// Dettaglio dei pacchetti vulnerabili del repo selezionato, con la correzione suggerita dall'audit.
+struct AuditPackages: View {
+    let row: AuditDetailRow
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if row.packages.isEmpty {
+                Text(row.error ?? "Nessun dettaglio: si aggiorna al prossimo audit (⌘R o attendi la scadenza della cache).")
+                    .foregroundStyle(.secondary)
+                    .padding(10)
+                Spacer(minLength: 0)
+            } else {
+                if let hint = row.fixHint {
+                    HStack(spacing: 6) {
+                        Text("Suggerito:").foregroundStyle(.secondary)
+                        Text(hint).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                    }
+                    .padding(.horizontal, 10).padding(.top, 8)
+                }
+                Table(row.packages) {
+                    TableColumn("Pacchetto") { p in
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(p.name)
+                            if !p.direct { Text("indiretta").font(Typo.note).foregroundStyle(.secondary) }
+                        }
+                    }
+                    .width(min: 90, ideal: 130)
+                    TableColumn("Gravità") { p in
+                        Text(Self.label(p.severity)).foregroundStyle(Self.tone(p.severity).color)
+                    }
+                    .width(70)
+                    TableColumn("Problema") { p in
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(p.title.isEmpty ? "—" : p.title)
+                            if !p.range.isEmpty { Text(p.range).font(Typo.note).foregroundStyle(.secondary) }
+                        }
+                    }
+                    .width(min: 120, ideal: 200)
+                    TableColumn("Correzione") { p in
+                        Text(p.fix).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                    }
+                    .width(min: 120, ideal: 190)
+                }
+            }
+        }
+    }
+
+    private static func label(_ s: String) -> String {
+        ["critical": "Critica", "high": "Alta", "moderate": "Media", "low": "Bassa"][s] ?? "Sconosciuta"
+    }
+
+    private static func tone(_ s: String) -> Tone {
+        switch s {
+        case "critical", "high": .risk
+        case "moderate", "low": .action
+        default: .info
+        }
     }
 }
 
