@@ -18,7 +18,24 @@
               "critical": { "type": "integer", "minimum": 0 },
               "high": { "type": "integer", "minimum": 0 },
               "moderate": { "type": "integer", "minimum": 0 },
-              "low": { "type": "integer", "minimum": 0 }
+              "low": { "type": "integer", "minimum": 0 },
+              "packages": {
+                "type": "array",
+                "description": "Dettaglio per pacchetto con la correzione suggerita; assente nelle cache precedenti.",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "severity"],
+                  "properties": {
+                    "name": { "type": "string", "minLength": 1 },
+                    "severity": { "type": "string" },
+                    "direct": { "type": "boolean" },
+                    "title": { "type": "string" },
+                    "range": { "type": "string" },
+                    "fix": { "type": "string" }
+                  },
+                  "additionalProperties": false
+                }
+              }
             },
             "additionalProperties": false
           },

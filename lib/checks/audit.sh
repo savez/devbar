@@ -57,9 +57,19 @@ _audit_repo_counts() {
       | gsub("\n"; " ") | .[0:200]' <<<"$json" 2>/dev/null | head -n 1 >>"$_AUDIT_ERRFILE" || true
   fi
   if [ "$kind" = npm ]; then
-    jq -c '.metadata.vulnerabilities
+    # packages: dettaglio per pacchetto (nome, gravità, titolo, correzione suggerita da npm).
+    jq -c '. as $r | .metadata.vulnerabilities
       | select(type == "object" and all(.critical, .high, .moderate, .low; type == "number"))
-      | {critical, high, moderate, low}' <<<"$json" 2>/dev/null || true
+      | {critical, high, moderate, low,
+         packages: [ ($r.vulnerabilities // {}) | to_entries[].value
+           | {name, severity: (.severity // "unknown"), direct: (.isDirect // false),
+              title: ([.via[]? | select(type == "object") | .title] | first // ""),
+              range: (.range // ""),
+              fix: (.fixAvailable
+                | if type == "object" then
+                    "npm install \(.name)@\(.version)" + (if .isSemVerMajor then " (major)" else "" end)
+                  elif . == true then "npm audit fix"
+                  else "nessuna correzione automatica" end)} ]}' <<<"$json" 2>/dev/null || true
   else
     jq -c '
       .advisories | select(type == "object" or type == "array")
@@ -69,7 +79,11 @@ _audit_repo_counts() {
       | {critical:([$s[]|select(.=="critical")]|length),
          high:([$s[]|select(.=="high")]|length),
          moderate:([$s[]|select(.=="medium" or .=="moderate")]|length),
-         low:([$s[]|select(.=="low")]|length)}' <<<"$json" 2>/dev/null || true
+         low:([$s[]|select(.=="low")]|length),
+         packages: [ .. | objects | select(has("packageName") and has("title"))
+           | {name: .packageName, severity: ((.severity // "unknown") | ascii_downcase | if . == "medium" then "moderate" else . end),
+              direct: true, title, range: (.affectedVersions // ""),
+              fix: ("composer update " + .packageName)} ]}' <<<"$json" 2>/dev/null || true
   fi
 }
 

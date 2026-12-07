@@ -224,6 +224,31 @@ public struct Advisories: Decodable, Equatable, Sendable {
     }
 }
 
+/// Pacchetto vulnerabile di un repo, con la correzione suggerita da npm/composer audit.
+public struct AuditPackage: Decodable, Equatable, Sendable, Identifiable {
+    public var id: String { name }
+    public var name: String
+    /// critical, high, moderate, low o unknown.
+    public var severity: String
+    public var direct: Bool
+    public var title: String
+    public var range: String
+    public var fix: String
+    public init(from decoder: Decoder) throws {
+        let c = try top(decoder)
+        name = try c.decode(String.self, forKey: AnyKey("name"))
+        severity = c.opt("severity") ?? "unknown"
+        direct = c.opt("direct") ?? false
+        title = c.opt("title") ?? ""
+        range = c.opt("range") ?? ""
+        fix = c.opt("fix") ?? ""
+    }
+    /// 4 critica … 0 sconosciuta.
+    public var severityRank: Int {
+        ["critical": 4, "high": 3, "moderate": 2, "low": 1][severity] ?? 0
+    }
+}
+
 public struct AuditItem: Decodable, Equatable, Sendable {
     public var repo: String
     public var critical: Int
@@ -231,8 +256,11 @@ public struct AuditItem: Decodable, Equatable, Sendable {
     public var moderate: Int
     public var low: Int
     public var error: String?
+    /// Vuoto se la cache è precedente al dettaglio: si riempie al prossimo audit.
+    public var packages: [AuditPackage]
     public init(from decoder: Decoder) throws {
         let c = try top(decoder)
+        packages = c.list("packages")
         repo = try c.decode(String.self, forKey: AnyKey("repo"))
         critical = c.opt("critical") ?? 0
         high = c.opt("high") ?? 0
