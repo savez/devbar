@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/savez/devbar/compare/v0.13.0...v0.14.0) (2026-12-07)
+
+
+### Features
+
+* **audit:** dettaglio pacchetti e correzioni suggerite nella finestra Audit repo ([#46](https://github.com/savez/devbar/issues/46)) ([d9141cb](https://github.com/savez/devbar/commit/d9141cb5fc4aa52e56f90d20d34b5f72992608b8))
+
 ## [0.13.0](https://github.com/savez/devbar/compare/v0.12.0...v0.13.0) (2026-12-04)
 
 
