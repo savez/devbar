@@ -7,6 +7,7 @@
   <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white">
   <img alt="Licenza GPLv3" src="https://img.shields.io/badge/licenza-GPLv3-2f6f8f">
   <a href="https://buymeacoffee.com/goeokwihgz"><img alt="Offrimi una birra" src="https://img.shields.io/badge/Offrimi%20una%20birra-FFDD00?logo=buymeacoffee&logoColor=black"></a>
+  <a href="https://github.com/sponsors/savez"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white"></a>
 </p>
 
 **devbar** è una menu bar per macOS che tiene d'occhio il Mac di sviluppo e ti dice quando
@@ -129,7 +130,7 @@ a `main` passa da una pull request rivista dal maintainer.
 
 ## Supporta il progetto
 
-devbar è gratuito. Se ti è utile, puoi [offrirmi una birra](https://buymeacoffee.com/goeokwihgz); lo trovi anche nelle impostazioni dell'app.
+devbar è gratuito. Se ti è utile, puoi [offrirmi una birra](https://buymeacoffee.com/goeokwihgz) o [sponsorizzarmi su GitHub](https://github.com/sponsors/savez); la birra la trovi anche nelle impostazioni dell'app.
 
 ## Licenza e origine
 
