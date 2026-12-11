@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/savez/devbar/compare/v0.14.0...v0.15.0) (2026-12-11)
+
+
+### Features
+
+* **tokens:** finestra del risparmio tokensave configurabile, default tutto ([#49](https://github.com/savez/devbar/issues/49)) ([000a6e2](https://github.com/savez/devbar/commit/000a6e2fb12bdacc238486d4acf4c70829c31ce8))
+
 ## [0.14.0](https://github.com/savez/devbar/compare/v0.13.0...v0.14.0) (2026-12-07)
 
 
