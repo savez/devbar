@@ -14,6 +14,7 @@ struct AboutSection: View {
                     pill("GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: AppInfo.repositoryURL)
                     pill("Segnala un problema", symbol: "exclamationmark.bubble", url: AppInfo.issuesURL)
                     pill("Licenza", symbol: "doc.text", url: AppInfo.licenseURL)
+                    pill("Sponsor", symbol: "heart", url: AppInfo.sponsorURL)
                 }
                 Button { openURL(AppInfo.supportURL) } label: { BeerLabel() }
                     .buttonStyle(BeerButtonStyle())
