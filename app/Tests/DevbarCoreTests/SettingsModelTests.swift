@@ -45,6 +45,17 @@ struct SettingsModelTests {
         #expect(m.config.vulnCheckEvery == "1w" && m.config.brewCheckHours == 3)
     }
 
+    @Test func tokensaveRangeAutosaves() async {
+        let url = tempURL()
+        let m = make(url: url)
+        await m.load()
+        #expect(m.config.tokensaveRange == "all")
+        m.setTokensaveRange("7d")
+        #expect(disk(url)["tokensaveRange"] as? String == "7d")
+        m.setTokensaveRange("1y")       // fuori elenco: ignorato
+        #expect(m.config.tokensaveRange == "7d")
+    }
+
     @Test func dailyTimeOnlyForEveryDay() async {
         let m = make(url: tempURL())
         await m.load()

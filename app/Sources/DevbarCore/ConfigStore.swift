@@ -16,13 +16,17 @@ public struct DevbarConfig: Codable, Equatable, Sendable {
     /// Finestra delle advisory recenti, in giorni (1...90).
     public var advisoriesDays: Int = 7
 
+    /// Finestra del risparmio tokensave: "all", "30d", "7d" o "today".
+    public var tokensaveRange: String = "all"
+
+    public static let tokensaveRangeValues = ["all", "30d", "7d", "today"]
     public static let vulnCheckValues = ["12h", "1d", "1w"]
     public static let brewCheckValues = [1, 3, 6, 12, 24]
 
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case repoRoots, scanDepth, dailyCheckTime, harnesses, brewExclude, terminal, launchAtLogin, vulnCheckEvery, brewCheckHours, advisoriesDays
+        case repoRoots, scanDepth, dailyCheckTime, harnesses, brewExclude, terminal, launchAtLogin, vulnCheckEvery, brewCheckHours, advisoriesDays, tokensaveRange
     }
 
     /// Tollerante: chiavi mancanti o di tipo errato tornano al default.
@@ -43,6 +47,8 @@ public struct DevbarConfig: Codable, Equatable, Sendable {
         brewCheckHours = Self.brewCheckValues.contains(b) ? b : d.brewCheckHours
         let a = (try? c.decodeIfPresent(Int.self, forKey: .advisoriesDays)) ?? d.advisoriesDays
         advisoriesDays = (1...90).contains(a) ? a : d.advisoriesDays
+        let r = (try? c.decodeIfPresent(String.self, forKey: .tokensaveRange)) ?? d.tokensaveRange
+        tokensaveRange = Self.tokensaveRangeValues.contains(r) ? r : d.tokensaveRange
     }
 }
 

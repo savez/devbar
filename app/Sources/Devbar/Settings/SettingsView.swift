@@ -45,6 +45,10 @@ struct SettingsView: View {
                                                       set: { model.setBrewHours($0) })) {
                     ForEach(SettingsModel.brewOptions, id: \.hours) { Text($0.title).tag($0.hours) }
                 }
+                Picker("Risparmio tokensave", selection: Binding(get: { model.config.tokensaveRange },
+                                                                 set: { model.setTokensaveRange($0) })) {
+                    ForEach(SettingsModel.tokensaveRangeOptions, id: \.id) { Text($0.title).tag($0.id) }
+                }
             }
 
             Section("AI setup") {
