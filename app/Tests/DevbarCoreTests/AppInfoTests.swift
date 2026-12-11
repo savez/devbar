@@ -23,5 +23,6 @@ struct AppInfoTests {
         #expect(AppInfo.licenseURL.lastPathComponent == "LICENSE")
         #expect(AppInfo.supportURL.host == "buymeacoffee.com")
         #expect(AppInfo.supportURL.scheme == "https")
+        #expect(AppInfo.sponsorURL.host == "github.com")
     }
 }
