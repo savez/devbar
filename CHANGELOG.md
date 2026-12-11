@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/savez/devbar/compare/v0.15.0...v0.16.0) (2026-12-11)
+
+
+### Features
+
+* **app:** pulsante Sponsor GitHub nella scheda Informazioni ([#51](https://github.com/savez/devbar/issues/51)) ([a63864c](https://github.com/savez/devbar/commit/a63864cac89d56cabe18001a50d4c1dce3d9b210))
+
 ## [0.15.0](https://github.com/savez/devbar/compare/v0.14.0...v0.15.0) (2026-12-11)
 
 
