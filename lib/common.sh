@@ -30,6 +30,14 @@ cache_fresh() {
   [ -z "$(find "$f" -mmin "+$2" 2>/dev/null)" ]
 }
 
+# tokensave_range: finestra del risparmio tokensave da tokensaveRange (all, 30d, 7d, today), altrimenti all.
+tokensave_range() {
+  case "$(config_get .tokensaveRange)" in
+    30d | 7d | today) config_get .tokensaveRange ;;
+    *) printf 'all' ;;
+  esac
+}
+
 # vuln_cache_minutes: durata della cache delle vulnerabilità da vulnCheckEvery (12h, 1d, 1w).
 vuln_cache_minutes() {
   case "$(config_get .vulnCheckEvery)" in

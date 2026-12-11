@@ -13,6 +13,9 @@ public final class SettingsModel {
     public static let brewOptions: [(hours: Int, title: String)] =
         [(1, "Ogni ora"), (3, "Ogni 3 ore"), (6, "Ogni 6 ore"), (12, "Ogni 12 ore"), (24, "Ogni giorno")]
 
+    public static let tokensaveRangeOptions: [(id: String, title: String)] =
+        [("all", "Sempre"), ("30d", "Ultimi 30 giorni"), ("7d", "Ultimi 7 giorni"), ("today", "Oggi")]
+
     public private(set) var config = DevbarConfig()
     public private(set) var configError: String?
     public private(set) var detect: DetectResult?
@@ -152,6 +155,11 @@ public final class SettingsModel {
     public func setBrewHours(_ h: Int) {
         guard Self.brewOptions.contains(where: { $0.hours == h }), h != config.brewCheckHours else { return }
         persist { $0.brewCheckHours = h }
+    }
+
+    public func setTokensaveRange(_ id: String) {
+        guard Self.tokensaveRangeOptions.contains(where: { $0.id == id }), id != config.tokensaveRange else { return }
+        persist { $0.tokensaveRange = id }
     }
 
     /// L'orario conta solo per "ogni giorno": ogni 12 ore e ogni settimana seguono la cache del motore.

@@ -180,6 +180,13 @@ setup() { setup_env; }
   write_config '{"vulnCheckEvery":5}'; run in_common 'vuln_cache_minutes'; [ "$output" = 1440 ]
 }
 
+@test "tokensave_range: valori consentiti, il resto all" {
+  write_config '{"tokensaveRange":"7d"}'; run in_common 'tokensave_range'; [ "$output" = 7d ]
+  write_config '{"tokensaveRange":"today"}'; run in_common 'tokensave_range'; [ "$output" = today ]
+  write_config '{}'; run in_common 'tokensave_range'; [ "$output" = all ]
+  write_config '{"tokensaveRange":"1y"}'; run in_common 'tokensave_range'; [ "$output" = all ]
+}
+
 @test "brew_update_minutes: ore consentite, il resto 6 ore" {
   write_config '{"brewCheckHours":3}'; run in_common 'brew_update_minutes'; [ "$output" = 180 ]
   write_config '{"brewCheckHours":24}'; run in_common 'brew_update_minutes'; [ "$output" = 1440 ]

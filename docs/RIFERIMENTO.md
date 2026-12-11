@@ -24,6 +24,7 @@ Ogni check stampa un solo oggetto JSON su stdout (`status`, `count`, `summary`, 
 | `dailyCheckTime` | `"09:00"` | ora in cui la scansione delle vulnerabilità viene forzata, solo con `vulnCheckEvery` = `"1d"` |
 | `vulnCheckEvery` | `"1d"` | ogni quanto rifare la scansione delle vulnerabilità: `"12h"`, `"1d"`, `"1w"` |
 | `advisoriesDays` | `7` | finestra delle advisory recenti in giorni (1-90); fuori intervallo torna a 7 |
+| `tokensaveRange` | `"all"` | finestra del risparmio tokensave: `"all"`, `"30d"`, `"7d"`, `"today"`; altro torna a `"all"` |
 | `brewCheckHours` | `6` | ogni quante ore rifare `brew update` (1, 3, 6, 12, 24); `brew outdated` gira a ogni controllo |
 | `harnesses` | `[]` | harness AI gestiti |
 | `brewExclude` | `[]` | pacchetti Homebrew da ignorare |

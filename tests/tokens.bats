@@ -55,6 +55,14 @@ absent() { # absent <tool> <check>
   [ "$(jq -r .calls <<<"$output")" = 17 ]
   [ "$(jq -r .usd <<<"$output")" = 0.42 ]
   [ "$(jq -r .missedTurns <<<"$output")" = 33 ]
+  grep -qx "gain --all --json --range all" "$BATS_TEST_TMPDIR/tokensave.calls"
+  grep -qx "discover --json --since all" "$BATS_TEST_TMPDIR/tokensave.calls"
+}
+
+@test "tokensave: tokensaveRange dalla config" {
+  export STUB_TOKENSAVE_GAIN_FIXTURE=gain.json STUB_TOKENSAVE_DISCOVER_FIXTURE=discover-preamble.txt
+  write_config '{"tokensaveRange":"7d"}'
+  run --separate-stderr "$DEVBAR" check tokensave
   grep -qx "gain --all --json --range 7d" "$BATS_TEST_TMPDIR/tokensave.calls"
   grep -qx "discover --json --since 7d" "$BATS_TEST_TMPDIR/tokensave.calls"
 }

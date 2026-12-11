@@ -19,16 +19,17 @@ check_rtk() {
   emit ok 0 "RTK: $(jq -r '.saved' <<<"$out") token risparmiati" "[]" "$out"
 }
 
-# check_tokensave: gain 7 giorni + turni sostituibili da `discover`.
+# check_tokensave: gain + turni sostituibili da `discover`, sulla finestra tokensaveRange (default: tutto).
 check_tokensave() {
   require_tool tokensave
-  local g d gain missed
-  g="$(tokensave gain --all --json --range 7d 2>/dev/null | extract_json || true)"
+  local g d gain missed range
+  range="$(tokensave_range)"
+  g="$(tokensave gain --all --json --range "$range" 2>/dev/null | extract_json || true)"
   gain="$(jq -c 'select(type == "object") |
     select((.saved_tokens | type) == "number" and (.calls | type) == "number") |
     {saved: .saved_tokens, calls: .calls, usd: (.usd // 0)}' <<<"$g" 2>/dev/null)" || gain=""
   [ -n "$gain" ] || format_error tokensave tokensave --version
-  d="$(tokensave discover --json --since 7d 2>/dev/null | extract_json || true)"
+  d="$(tokensave discover --json --since "$range" 2>/dev/null | extract_json || true)"
   missed="$(jq -c 'select(type == "object" and (.replaceable_turns | type) == "number") | .replaceable_turns' <<<"$d" 2>/dev/null)" || missed=""
   [ -n "$missed" ] || format_error tokensave tokensave --version
   local extra
