@@ -214,22 +214,27 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
   html{scroll-behavior:auto}
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
 }
+
+/* selettore lingua */
+.lang{min-height:40px;margin-left:.5rem;padding:0 .7rem;background:var(--pannello);color:var(--testo);border:1px solid var(--linea);border-radius:999px;font:700 .9rem var(--sans);cursor:pointer}
+.lang:hover{border-color:var(--muto)}
 </style>
 </head>
 <body>
 
-<nav class="nav" aria-label="Principale">
+<nav class="nav" aria-label="Principale" data-i18n-aria="a_nav">
   <div class="container nav-inner">
-    <a href="#top" class="brand"><img src="favicon.svg" alt="" width="32" height="32"><span>devbar</span></a>
+    <a href="#top" class="brand"><img src="favicon.svg" alt="" width="32" height="32"><span data-i18n="t0">devbar</span></a>
     <div class="links">
-      <a class="sec" href="#controlli">Controlli</a>
-      <a class="sec" href="#skill">Skill</a>
-      <a class="sec" href="#statusline">Statusline</a>
-      <a class="sec" href="#sicurezza">Sicurezza</a>
-      <a class="sec" href="#installa">Installa</a>
-      <a class="sec" href="#novita">Novità</a>
-      <a class="sec" href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank">GitHub</a>
-      <a class="open" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank">Scarica</a>
+      <a class="sec" href="#controlli" data-i18n="t1">Controlli</a>
+      <a class="sec" href="#skill" data-i18n="t2">Skill</a>
+      <a class="sec" href="#statusline" data-i18n="t3">Statusline</a>
+      <a class="sec" href="#sicurezza" data-i18n="t4">Sicurezza</a>
+      <a class="sec" href="#installa" data-i18n="t5">Installa</a>
+      <a class="sec" href="#novita" data-i18n="t6">Novità</a>
+      <a class="sec" href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank" data-i18n="t7">GitHub</a>
+      <a class="open" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank" data-i18n="t8">Scarica</a>
+      <select class="lang" id="lang" aria-label="Lingua" data-i18n-aria="a_lang"><option value="it" selected>Italiano</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select>
     </div>
   </div>
 </nav>
@@ -238,19 +243,19 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
   <section class="hero" id="top">
     <div class="container hero-inner">
       <div class="copy">
-        <p class="pills"><span>macOS 14+</span><span>Swift 6</span><span>Open source</span><span>Nessuna telemetria</span></p>
-        <h1>Una devex migliore, dalla barra dei menu.</h1>
-        <p class="sub">devbar è una menu bar per macOS che tiene d'occhio Homebrew, vulnerabilità, advisory recenti, colima o Kiri e strumenti AI, e controlla le skill prima dell'installazione. L'icona cambia colore quando c'è qualcosa da sistemare; un clic apre il pannello, senza aprire il terminale.</p>
+        <p class="pills"><span data-i18n="t9">macOS 14+</span><span data-i18n="t10">Swift 6</span><span data-i18n="t11">Open source</span><span data-i18n="t12">Nessuna telemetria</span></p>
+        <h1 data-i18n="t13">Una devex migliore, dalla barra dei menu.</h1>
+        <p class="sub" data-i18n="t14">devbar è una menu bar per macOS che tiene d'occhio Homebrew, vulnerabilità, advisory recenti, colima o Kiri e strumenti AI, e controlla le skill prima dell'installazione. L'icona cambia colore quando c'è qualcosa da sistemare; un clic apre il pannello, senza aprire il terminale.</p>
         <div class="cta">
-          <a class="btn btn-primary" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank">Scarica devbar</a>
-          <a class="btn btn-secondary" href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank">Codice su GitHub</a>
+          <a class="btn btn-primary" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank" data-i18n="t15">Scarica devbar</a>
+          <a class="btn btn-secondary" href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank" data-i18n="t16">Codice su GitHub</a>
         </div>
-        <p class="note">Gratis, senza account. Un'unica app firmata ad-hoc: l'installer pensa alla quarantena di macOS.</p>
+        <p class="note" data-i18n="t17">Gratis, senza account. Un'unica app firmata ad-hoc: l'installer pensa alla quarantena di macOS.</p>
       </div>
       <div class="stage" aria-hidden="true">
-        <div class="menubar"><span>Dev</span><span class="mb-icon"><b></b><b></b><b></b></span><span>09:41</span></div>
+        <div class="menubar"><span data-i18n="t18">Dev</span><span class="mb-icon"><b></b><b></b><b></b></span><span>09:41</span></div>
         <img class="panel-shot" src="assets/panel-dark.png" alt="" width="760" height="1044">
-        <p class="caption">Verde, ambra, rosso: l'icona dice se serve la tua attenzione.</p>
+        <p class="caption" data-i18n="t19">Verde, ambra, rosso: l'icona dice se serve la tua attenzione.</p>
       </div>
     </div>
   </section>
@@ -259,65 +264,65 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
 
   <section class="section" id="controlli">
     <div class="container">
-      <span class="eyebrow">Cosa controlla</span>
-      <h2 class="section-title">Sette cose, una sola icona.</h2>
-      <p class="section-sub">Ogni controllo è un comando locale che puoi rilanciare quando vuoi. Il colore dell'icona è il peggiore tra tutti.</p>
+      <span class="eyebrow" data-i18n="t20">Cosa controlla</span>
+      <h2 class="section-title" data-i18n="t21">Sette cose, una sola icona.</h2>
+      <p class="section-sub" data-i18n="t22">Ogni controllo è un comando locale che puoi rilanciare quando vuoi. Il colore dell'icona è il peggiore tra tutti.</p>
       <ul class="checks">
-        <li class="check"><h3>Homebrew</h3><p>Quanti pacchetti sono da aggiornare, con un pulsante per aggiornarli. Cork resta a portata di mano.</p><span class="cmd">Aggiorna</span></li>
-        <li class="check v"><h3>Vulnerabilità</h3><p><code>brew vulns</code> e <code>npm audit</code> / <code>composer audit</code> sui repo che scegli tu, una volta al giorno.</p><span class="cmd">Apri Dettagli</span></li>
-        <li class="check v"><h3>Advisory</h3><p>Le advisory critiche e alte degli ultimi giorni dal feed di smzstudio.it, con ricerca per pacchetto o CVE nei Dettagli. Gli alert CSIRT Italia stanno in una riga a parte e non entrano nel numero.</p><span class="cmd">Cerca nei Dettagli</span></li>
-        <li class="check c"><h3>colima e Kiri</h3><p>Stato, CPU, RAM e container, con avvia e ferma. Se usi Kiri lo gestisci qui, con log e arresto dei container; devbar mostra il runtime che hai installato.</p><span class="cmd">Avvia o ferma</span></li>
-        <li class="check t"><h3>Token risparmiati</h3><p>RTK, tokensave e l'uso di Claude Code in un colpo d'occhio, con i minuti che restano alla prompt cache.</p><span class="cmd">Statusline</span></li>
-        <li class="check v"><h3>Scansione skill</h3><p>Scegli una cartella, un file o l'URL di un repo git e devbar lo analizza con NVIDIA SkillSpector prima che tu lo installi. Il report esce in JSON, Markdown o SARIF.</p><span class="cmd">Scansiona skill</span></li>
-        <li class="check"><h3>Strumenti AI</h3><p>Nella finestra AI setup installi o disinstalli RTK, caveman, tokensave e TokenEconomizer sugli harness che scegli, sempre con il piano da confermare. Scegli un progetto e devbar scrive <code>AGENTS.md</code> e il symlink <code>CLAUDE.md</code> senza perdere il contenuto esistente.</p><span class="cmd">Configura progetto</span></li>
+        <li class="check"><h3 data-i18n="t23">Homebrew</h3><p data-i18n="t24">Quanti pacchetti sono da aggiornare, con un pulsante per aggiornarli. Cork resta a portata di mano.</p><span class="cmd" data-i18n="t25">Aggiorna</span></li>
+        <li class="check v"><h3 data-i18n="t26">Vulnerabilità</h3><p data-i18n="t27"><code>brew vulns</code> e <code>npm audit</code> / <code>composer audit</code> sui repo che scegli tu, una volta al giorno.</p><span class="cmd" data-i18n="t28">Apri Dettagli</span></li>
+        <li class="check v"><h3 data-i18n="t29">Advisory</h3><p data-i18n="t30">Le advisory critiche e alte degli ultimi giorni dal feed di smzstudio.it, con ricerca per pacchetto o CVE nei Dettagli. Gli alert CSIRT Italia stanno in una riga a parte e non entrano nel numero.</p><span class="cmd" data-i18n="t31">Cerca nei Dettagli</span></li>
+        <li class="check c"><h3 data-i18n="t32">colima e Kiri</h3><p data-i18n="t33">Stato, CPU, RAM e container, con avvia e ferma. Se usi Kiri lo gestisci qui, con log e arresto dei container; devbar mostra il runtime che hai installato.</p><span class="cmd" data-i18n="t34">Avvia o ferma</span></li>
+        <li class="check t"><h3 data-i18n="t35">Token risparmiati</h3><p data-i18n="t36">RTK, tokensave e l'uso di Claude Code in un colpo d'occhio, con i minuti che restano alla prompt cache.</p><span class="cmd" data-i18n="t37">Statusline</span></li>
+        <li class="check v"><h3 data-i18n="t38">Scansione skill</h3><p data-i18n="t39">Scegli una cartella, un file o l'URL di un repo git e devbar lo analizza con NVIDIA SkillSpector prima che tu lo installi. Il report esce in JSON, Markdown o SARIF.</p><span class="cmd" data-i18n="t40">Scansiona skill</span></li>
+        <li class="check"><h3 data-i18n="t41">Strumenti AI</h3><p data-i18n="t42">Nella finestra AI setup installi o disinstalli RTK, caveman, tokensave e TokenEconomizer sugli harness che scegli, sempre con il piano da confermare. Scegli un progetto e devbar scrive <code>AGENTS.md</code> e il symlink <code>CLAUDE.md</code> senza perdere il contenuto esistente.</p><span class="cmd" data-i18n="t43">Configura progetto</span></li>
       </ul>
     </div>
   </section>
 
   <section class="section details" id="dettagli">
     <div class="container">
-      <span class="eyebrow" style="--dot:var(--errore)">Dettagli veri</span>
-      <h2 class="section-title">Tabelle, non liste nel menu.</h2>
-      <p class="section-sub">Quando serve il dettaglio si apre una finestra con tabelle ordinabili: vulnerabilità per gravità, pacchetti per versione, container per consumo.</p>
-      <img class="details-shot" src="assets/details-light.png" alt="La finestra Dettagli con la tabella delle vulnerabilità" width="1520" height="1120" loading="lazy">
+      <span class="eyebrow" style="--dot:var(--errore)" data-i18n="t44">Dettagli veri</span>
+      <h2 class="section-title" data-i18n="t45">Tabelle, non liste nel menu.</h2>
+      <p class="section-sub" data-i18n="t46">Quando serve il dettaglio si apre una finestra con tabelle ordinabili: vulnerabilità per gravità, pacchetti per versione, container per consumo.</p>
+      <img class="details-shot" src="assets/details-light.png" alt="La finestra Dettagli con la tabella delle vulnerabilità" data-i18n-alt="a_alt" width="1520" height="1120" loading="lazy">
     </div>
   </section>
 
   <section class="section" id="skill">
     <div class="container">
-      <span class="eyebrow" style="--dot:var(--attenzione)">Scansione delle skill</span>
-      <h2 class="section-title">Le skill sono codice. Controllale prima.</h2>
-      <p class="section-sub">Una skill per il tuo agente AI gira con molta fiducia implicita: può leggere file, lanciare comandi, parlare con la rete. Secondo l'analisi di NVIDIA su 31.132 skill pubbliche, il 26,1% contiene vulnerabilità e il 5,2% mostra un probabile intento malevolo. La sicurezza della supply chain vale anche per le skill, non solo per i pacchetti.</p>
+      <span class="eyebrow" style="--dot:var(--attenzione)" data-i18n="t47">Scansione delle skill</span>
+      <h2 class="section-title" data-i18n="t48">Le skill sono codice. Controllale prima.</h2>
+      <p class="section-sub" data-i18n="t49">Una skill per il tuo agente AI gira con molta fiducia implicita: può leggere file, lanciare comandi, parlare con la rete. Secondo l'analisi di NVIDIA su 31.132 skill pubbliche, il 26,1% contiene vulnerabilità e il 5,2% mostra un probabile intento malevolo. La sicurezza della supply chain vale anche per le skill, non solo per i pacchetti.</p>
       <div class="grid-3">
-        <article class="card"><h3>Cartella, file o URL git</h3><p>Dal pulsante "Scansiona skill" nel pannello scegli una cartella, un file (<code>SKILL.md</code> o zip) oppure incolli l'URL di un repo. devbar lancia <a href="https://github.com/NVIDIA/SkillSpector" rel="noopener noreferrer" target="_blank">NVIDIA SkillSpector</a> sempre senza analisi LLM: niente chiavi API.</p></article>
-        <article class="card"><h3>Punteggio e report</h3><p>Vedi subito il punteggio di rischio da 0 a 100, la severità e il numero di problemi. Il report si salva nel formato che preferisci: JSON, Markdown o SARIF, con un clic per aprirlo nel Finder.</p></article>
-        <article class="card"><h3>Letta, mai eseguita</h3><p>La skill viene solo analizzata, non viene eseguita. Se SkillSpector non è installato, devbar lo installa con uv dopo il tuo via libera, mostrando prima il piano.</p></article>
+        <article class="card"><h3 data-i18n="t50">Cartella, file o URL git</h3><p data-i18n="t51">Dal pulsante "Scansiona skill" nel pannello scegli una cartella, un file (<code>SKILL.md</code> o zip) oppure incolli l'URL di un repo. devbar lancia <a href="https://github.com/NVIDIA/SkillSpector" rel="noopener noreferrer" target="_blank">NVIDIA SkillSpector</a> sempre senza analisi LLM: niente chiavi API.</p></article>
+        <article class="card"><h3 data-i18n="t52">Punteggio e report</h3><p data-i18n="t53">Vedi subito il punteggio di rischio da 0 a 100, la severità e il numero di problemi. Il report si salva nel formato che preferisci: JSON, Markdown o SARIF, con un clic per aprirlo nel Finder.</p></article>
+        <article class="card"><h3 data-i18n="t54">Letta, mai eseguita</h3><p data-i18n="t55">La skill viene solo analizzata, non viene eseguita. Se SkillSpector non è installato, devbar lo installa con uv dopo il tuo via libera, mostrando prima il piano.</p></article>
       </div>
     </div>
   </section>
 
   <section class="section" id="statusline">
     <div class="container">
-      <span class="eyebrow" style="--dot:var(--attenzione)">Statusline per Claude Code</span>
-      <h2 class="section-title">La cache dei prompt, a vista.</h2>
-      <p class="section-sub">devbar porta una statusline per Claude Code che mostra i minuti che restano prima che la prompt cache scada. Così sai se il prossimo messaggio riparte dalla cache o ricomincia da zero.</p>
+      <span class="eyebrow" style="--dot:var(--attenzione)" data-i18n="t56">Statusline per Claude Code</span>
+      <h2 class="section-title" data-i18n="t57">La cache dei prompt, a vista.</h2>
+      <p class="section-sub" data-i18n="t58">devbar porta una statusline per Claude Code che mostra i minuti che restano prima che la prompt cache scada. Così sai se il prossimo messaggio riparte dalla cache o ricomincia da zero.</p>
       <div class="grid-3">
-        <article class="card"><h3>Un clic per attivarla</h3><p>Da "AI setup, Ottimizzazioni" nell'app: devbar mostra il piano, scrive in <code>settings.json</code> e tiene un backup annullabile. Lì trovi anche Code Mode, l'ottimizzazione sperimentale di Claude Code.</p></article>
-        <article class="card"><h3>Percorso stabile</h3><p>Il comando punta dentro l'app installata, quindi non si rompe quando aggiorni devbar.</p></article>
-        <article class="card"><h3>Nata in SparkFabrik</h3><p>Il punto di partenza è la statusline di <a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Sparkdock</a>. devbar l'ha estesa, tra l'altro con i minuti alla scadenza della cache.</p></article>
+        <article class="card"><h3 data-i18n="t59">Un clic per attivarla</h3><p data-i18n="t60">Da "AI setup, Ottimizzazioni" nell'app: devbar mostra il piano, scrive in <code>settings.json</code> e tiene un backup annullabile. Lì trovi anche Code Mode, l'ottimizzazione sperimentale di Claude Code.</p></article>
+        <article class="card"><h3 data-i18n="t61">Percorso stabile</h3><p data-i18n="t62">Il comando punta dentro l'app installata, quindi non si rompe quando aggiorni devbar.</p></article>
+        <article class="card"><h3 data-i18n="t63">Nata in SparkFabrik</h3><p data-i18n="t64">Il punto di partenza è la statusline di <a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Sparkdock</a>. devbar l'ha estesa, tra l'altro con i minuti alla scadenza della cache.</p></article>
       </div>
     </div>
   </section>
 
   <section class="section" id="sicurezza">
     <div class="container">
-      <span class="eyebrow" style="--dot:var(--attenzione)">Sicurezza</span>
-      <h2 class="section-title">Scrive nei file di altri, con delle regole.</h2>
-      <p class="section-sub">Installare e configurare strumenti significa toccare file che non sono di devbar. Per questo ogni passo è esplicito e reversibile.</p>
+      <span class="eyebrow" style="--dot:var(--attenzione)" data-i18n="t65">Sicurezza</span>
+      <h2 class="section-title" data-i18n="t66">Scrive nei file di altri, con delle regole.</h2>
+      <p class="section-sub" data-i18n="t67">Installare e configurare strumenti significa toccare file che non sono di devbar. Per questo ogni passo è esplicito e reversibile.</p>
       <div class="grid-3">
-        <article class="card"><h3>Niente senza conferma</h3><p>Ogni azione che scrive o installa mostra il piano e chiede il via.</p></article>
-        <article class="card"><h3>Tutto annullabile</h3><p>Ogni modifica è registrata con un backup. <code>devbar undo</code> la riporta com'era, senza sovrascrivere ciò che nel frattempo ha cambiato un altro programma.</p></article>
-        <article class="card"><h3>Nessun server</h3><p>Nessuna telemetria e nessun account: i controlli sono comandi locali e i dati restano sul tuo Mac. Fa eccezione il download del feed pubblico delle advisory, senza inviare nessun dato.</p></article>
+        <article class="card"><h3 data-i18n="t68">Niente senza conferma</h3><p data-i18n="t69">Ogni azione che scrive o installa mostra il piano e chiede il via.</p></article>
+        <article class="card"><h3 data-i18n="t70">Tutto annullabile</h3><p data-i18n="t71">Ogni modifica è registrata con un backup. <code>devbar undo</code> la riporta com'era, senza sovrascrivere ciò che nel frattempo ha cambiato un altro programma.</p></article>
+        <article class="card"><h3 data-i18n="t72">Nessun server</h3><p data-i18n="t73">Nessuna telemetria e nessun account: i controlli sono comandi locali e i dati restano sul tuo Mac. Fa eccezione il download del feed pubblico delle advisory, senza inviare nessun dato.</p></article>
       </div>
     </div>
   </section>
@@ -326,41 +331,41 @@ pre{margin:.9rem 0 0;padding:.9rem 1rem;overflow-x:auto;background:#0c1013;borde
 
   <section class="section" id="installa">
     <div class="container">
-      <span class="eyebrow">Installazione</span>
-      <h2 class="section-title">Tre passi, uno zip.</h2>
-      <p class="section-sub">Per aggiornare ripeti gli stessi passi con lo zip nuovo.</p>
+      <span class="eyebrow" data-i18n="t74">Installazione</span>
+      <h2 class="section-title" data-i18n="t75">Tre passi, uno zip.</h2>
+      <p class="section-sub" data-i18n="t76">Per aggiornare ripeti gli stessi passi con lo zip nuovo.</p>
       <ol class="steps">
-        <li><h3>Scarica lo zip</h3><p>Prendi l'ultima release dagli asset su GitHub: <code>devbar-x.y.z.zip</code>.</p></li>
-        <li><h3>Decomprimi</h3><p>Apri il terminale nella cartella dello zip.</p><pre><code>unzip devbar-*.zip -d devbar
+        <li><h3 data-i18n="t77">Scarica lo zip</h3><p data-i18n="t78">Prendi l'ultima release dagli asset su GitHub: <code>devbar-x.y.z.zip</code>.</p></li>
+        <li><h3 data-i18n="t79">Decomprimi</h3><p data-i18n="t80">Apri il terminale nella cartella dello zip.</p><pre><code>unzip devbar-*.zip -d devbar
 cd devbar</code></pre></li>
-        <li><h3>Lancia l'installer</h3><p>Copia l'app e toglie la quarantena di macOS.</p><pre><code>./install.sh</code></pre></li>
+        <li><h3 data-i18n="t81">Lancia l'installer</h3><p data-i18n="t82">Copia l'app e toglie la quarantena di macOS.</p><pre><code>./install.sh</code></pre></li>
       </ol>
-      <p class="go"><a class="btn btn-primary" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank">Vai alle release</a></p>
+      <p class="go" data-i18n="t83"><a class="btn btn-primary" href="https://github.com/savez/devbar/releases/latest" rel="noopener noreferrer" target="_blank">Vai alle release</a></p>
     </div>
   </section>
 
   <section class="section" id="novita">
     <div class="container">
-      <span class="eyebrow" style="--dot:var(--ok)">Novità</span>
-      <h2 class="section-title">Cosa è cambiato di recente.</h2>
-      <p class="section-sub">Ogni versione ha le sue note di rilascio, generate dai commit. Qui le ultime tre versioni.</p>
+      <span class="eyebrow" style="--dot:var(--ok)" data-i18n="t84">Novità</span>
+      <h2 class="section-title" data-i18n="t85">Cosa è cambiato di recente.</h2>
+      <p class="section-sub" data-i18n="t86">Ogni versione ha le sue note di rilascio, generate dai commit. Qui le ultime tre versioni.</p>
       <ol class="changes">
-        <li><h3>0.13.0</h3><p>Scansione delle skill con NVIDIA SkillSpector prima di installarle: cartella, file o URL git, report in JSON, Markdown o SARIF.</p></li>
-        <li><h3>0.12.0</h3><p>Gestione di Kiri accanto a colima: stato, container, avvio e arresto, log.</p></li>
-        <li><h3>0.11.0</h3><p>Statusline e Code Mode nelle Ottimizzazioni di AI setup.</p></li>
+        <li><h3>0.15.0</h3><p data-i18n="t87">Finestra del risparmio tokensave configurabile: di default conta tutto, ma scegli tu l'intervallo.</p></li>
+        <li><h3>0.14.0</h3><p data-i18n="t88">Finestra Audit repo con il dettaglio dei pacchetti e le correzioni suggerite.</p></li>
+        <li><h3>0.13.0</h3><p data-i18n="t89">Scansione delle skill con NVIDIA SkillSpector prima di installarle: cartella, file o URL git, report in JSON, Markdown o SARIF.</p></li>
       </ol>
-      <p class="go"><a class="btn btn-secondary" href="https://github.com/savez/devbar/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">Leggi il changelog</a> <a class="btn btn-secondary" href="https://github.com/savez/devbar/releases" rel="noopener noreferrer" target="_blank">Tutte le release</a></p>
+      <p class="go" data-i18n="t90"><a class="btn btn-secondary" href="https://github.com/savez/devbar/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">Leggi il changelog</a> <a class="btn btn-secondary" href="https://github.com/savez/devbar/releases" rel="noopener noreferrer" target="_blank">Tutte le release</a></p>
     </div>
   </section>
 
   <section class="section" id="open-source">
     <div class="container">
-      <span class="eyebrow" style="--dot:var(--muto)">Open source</span>
-      <h2 class="section-title">Leggilo, forkalo, miglioralo.</h2>
-      <p class="section-sub">Licenza GPLv3. Il codice è su GitHub: le PR sono benvenute, le idee anche. <a href="https://github.com/savez/devbar/blob/main/CONTRIBUTING.md" rel="noopener noreferrer" target="_blank">Come contribuire</a>.</p>
-      <p class="author"><img src="progetti/savez.jpg" alt="" width="44" height="44" loading="lazy"><span>Scritto e mantenuto da <a href="https://github.com/savez" rel="noopener noreferrer" target="_blank">@savez</a>, autore e contributor principale.</span></p>
-      <p class="author"><span>Il setup di caveman e RTK e la statusline per Claude Code derivano da <a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Sparkdock</a>, il progetto di <a href="https://github.com/sparkfabrik" rel="noopener noreferrer" target="_blank">SparkFabrik</a> da cui è nata l'idea di devbar. Anche Sparkdock è GPLv3, e i file portati ne citano l'origine.</span></p>
-      <ul class="stack"><li>Swift 6</li><li>SwiftUI</li><li>Bash</li><li>JSON</li><li>just</li></ul>
+      <span class="eyebrow" style="--dot:var(--muto)" data-i18n="t91">Open source</span>
+      <h2 class="section-title" data-i18n="t92">Leggilo, forkalo, miglioralo.</h2>
+      <p class="section-sub" data-i18n="t93">Licenza GPLv3. Il codice è su GitHub: le PR sono benvenute, le idee anche. <a href="https://github.com/savez/devbar/blob/main/CONTRIBUTING.md" rel="noopener noreferrer" target="_blank">Come contribuire</a>.</p>
+      <p class="author"><img src="progetti/savez.jpg" alt="" width="44" height="44" loading="lazy"><span data-i18n="t94">Scritto e mantenuto da <a href="https://github.com/savez" rel="noopener noreferrer" target="_blank">@savez</a>, autore e contributor principale.</span></p>
+      <p class="author"><span data-i18n="t95">Il setup di caveman e RTK e la statusline per Claude Code derivano da <a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Sparkdock</a>, il progetto di <a href="https://github.com/sparkfabrik" rel="noopener noreferrer" target="_blank">SparkFabrik</a> da cui è nata l'idea di devbar. Anche Sparkdock è GPLv3, e i file portati ne citano l'origine.</span></p>
+      <ul class="stack"><li data-i18n="t96">Swift 6</li><li data-i18n="t97">SwiftUI</li><li data-i18n="t98">Bash</li><li data-i18n="t99">JSON</li><li data-i18n="t100">just</li></ul>
     </div>
   </section>
 
@@ -368,12 +373,12 @@ cd devbar</code></pre></li>
   <section class="section" id="sostieni">
     <div class="container invites">
       <a class="label" id="substack" href="https://smzstudio.substack.com/subscribe" rel="noopener noreferrer" target="_blank">
-        <span class="stamp" aria-hidden="true"><span class="stamp-top">Uscita</span><span class="stamp-year">2026</span><span class="stamp-bottom">N° 1</span></span>
+        <span class="stamp" aria-hidden="true"><span class="stamp-top" data-i18n="t101">Uscita</span><span class="stamp-year">2026</span><span class="stamp-bottom">N° 1</span></span>
         <span class="body">
-          <span class="kicker">La newsletter di @savez, su Substack</span>
-          <span class="title">SMZstudio, dietro le quinte.</span>
-          <span class="text">Racconto come nascono devbar e gli altri progetti, e quello che imparo strada facendo: cloud, AI e codice, senza fronzoli. Iscriviti e il primo numero ti arriva per posta.</span>
-          <span class="foot"><span class="url">smzstudio.substack.com</span><span class="go-btn">Iscriviti gratis</span></span>
+          <span class="kicker" data-i18n="t102">La newsletter di @savez, su Substack</span>
+          <span class="title" data-i18n="t103">SMZstudio, dietro le quinte.</span>
+          <span class="text" data-i18n="t104">Racconto come nascono devbar e gli altri progetti, e quello che imparo strada facendo: cloud, AI e codice, senza fronzoli. Iscriviti e il primo numero ti arriva per posta.</span>
+          <span class="foot"><span class="url" data-i18n="t105">smzstudio.substack.com</span><span class="go-btn" data-i18n="t106">Iscriviti gratis</span></span>
         </span>
       </a>
       <div class="support">
@@ -381,11 +386,11 @@ cd devbar</code></pre></li>
           <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h8c0 5-1.6 7.5-4 7.5S5 14 5 9Z" fill="currentColor" fill-opacity=".35"/><path d="M9 16.5V24M6 24h6"/><rect x="16.5" y="11" width="8" height="13" rx="1.5" fill="currentColor" fill-opacity=".35"/><path d="M24.5 14h1.5a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1.5"/><path d="M16 3.5v2.5M12.5 4.5l1.2 2M19.5 4.5l-1.2 2"/></svg>
         </span>
         <div class="body">
-          <span class="kicker">Un progetto indipendente di @savez</span>
-          <h2>Offrimi una birra.</h2>
-          <p>devbar è gratis, open source e senza pubblicità: lo sviluppo nel tempo libero. Se ti piace, un brindisi aiuta.</p>
+          <span class="kicker" data-i18n="t107">Un progetto indipendente di @savez</span>
+          <h2 data-i18n="t108">Offrimi una birra.</h2>
+          <p data-i18n="t109">devbar è gratis, open source e senza pubblicità: lo sviluppo nel tempo libero. Se ti piace, un brindisi aiuta.</p>
         </div>
-        <a class="cta-beer" href="https://buymeacoffee.com/goeokwihgz" rel="noopener noreferrer" target="_blank">Offrimi da bere</a>
+        <a class="cta-beer" href="https://buymeacoffee.com/goeokwihgz" rel="noopener noreferrer" target="_blank" data-i18n="t110">Offrimi da bere</a>
       </div>
     </div>
   </section>
@@ -395,47 +400,85 @@ cd devbar</code></pre></li>
   <div class="container">
     <div class="grid">
       <div class="about">
-        <a href="#top" class="brand"><img src="favicon.svg" alt="" width="28" height="28"><span>devbar</span></a>
-        <p>Nessun server, nessuna telemetria. I controlli sono comandi locali e ogni modifica è annullabile.</p>
+        <a href="#top" class="brand"><img src="favicon.svg" alt="" width="28" height="28"><span data-i18n="t111">devbar</span></a>
+        <p data-i18n="t112">Nessun server, nessuna telemetria. I controlli sono comandi locali e ogni modifica è annullabile.</p>
       </div>
       <nav aria-labelledby="f-progetto">
-        <h2 id="f-progetto">Progetto</h2>
+        <h2 id="f-progetto" data-i18n="t113">Progetto</h2>
         <ul>
-          <li><a href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank">Codice sorgente</a></li>
-          <li><a href="https://github.com/savez/devbar/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">Changelog</a></li>
-          <li><a href="https://github.com/savez/devbar/releases" rel="noopener noreferrer" target="_blank">Release</a></li>
-          <li><a href="https://github.com/savez/devbar/blob/main/CONTRIBUTING.md" rel="noopener noreferrer" target="_blank">Contribuire</a></li>
-          <li><a href="https://github.com/savez/devbar/issues/new/choose" rel="noopener noreferrer" target="_blank">Segnala un problema</a></li>
+          <li data-i18n="t114"><a href="https://github.com/savez/devbar" rel="noopener noreferrer" target="_blank">Codice sorgente</a></li>
+          <li data-i18n="t115"><a href="https://github.com/savez/devbar/blob/main/CHANGELOG.md" rel="noopener noreferrer" target="_blank">Changelog</a></li>
+          <li data-i18n="t116"><a href="https://github.com/savez/devbar/releases" rel="noopener noreferrer" target="_blank">Release</a></li>
+          <li data-i18n="t117"><a href="https://github.com/savez/devbar/blob/main/CONTRIBUTING.md" rel="noopener noreferrer" target="_blank">Contribuire</a></li>
+          <li data-i18n="t118"><a href="https://github.com/savez/devbar/issues/new/choose" rel="noopener noreferrer" target="_blank">Segnala un problema</a></li>
         </ul>
       </nav>
       <nav aria-labelledby="f-sostieni">
-        <h2 id="f-sostieni">Sostieni</h2>
+        <h2 id="f-sostieni" data-i18n="t119">Sostieni</h2>
         <ul>
-          <li><a href="https://buymeacoffee.com/goeokwihgz" rel="noopener noreferrer" target="_blank">Offrimi una birra</a></li>
-          <li><a href="https://github.com/savez/devbar/stargazers" rel="noopener noreferrer" target="_blank">Metti una stella</a></li>
-          <li><a href="https://github.com/savez/devbar/blob/main/SECURITY.md" rel="noopener noreferrer" target="_blank">Segnala una vulnerabilità</a></li>
-          <li><a href="https://github.com/savez/devbar/blob/main/LICENSE" rel="noopener noreferrer" target="_blank">Licenza GPLv3</a></li>
-          <li><a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Ispirato a Sparkdock</a></li>
+          <li data-i18n="t120"><a href="https://buymeacoffee.com/goeokwihgz" rel="noopener noreferrer" target="_blank">Offrimi una birra</a></li>
+          <li data-i18n="t121"><a href="https://github.com/savez/devbar/stargazers" rel="noopener noreferrer" target="_blank">Metti una stella</a></li>
+          <li data-i18n="t122"><a href="https://github.com/savez/devbar/blob/main/SECURITY.md" rel="noopener noreferrer" target="_blank">Segnala una vulnerabilità</a></li>
+          <li data-i18n="t123"><a href="https://github.com/savez/devbar/blob/main/LICENSE" rel="noopener noreferrer" target="_blank">Licenza GPLv3</a></li>
+          <li data-i18n="t124"><a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Ispirato a Sparkdock</a></li>
         </ul>
       </nav>
     </div>
     <div class="signature">
       <a class="sig-author" href="https://github.com/savez" rel="noopener noreferrer" target="_blank">
         <img src="progetti/savez.jpg" alt="" width="48" height="48" loading="lazy">
-        <span><strong>@savez</strong><span>Autore e contributor principale</span></span>
+        <span><strong data-i18n="t125">@savez</strong><span data-i18n="t126">Autore e contributor principale</span></span>
       </a>
       <div class="others">
-        <p>Altri progetti di @savez</p>
+        <p data-i18n="t127">Altri progetti di @savez</p>
         <ul>
-          <li><a href="https://bacco.smzstudio.it/" rel="noopener noreferrer" target="_blank"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1c1613"/><path d="M11 6h10c0 7-2 10-5 10s-5-3-5-10Z" fill="#c9607f"/><path d="M16 16v8M11 26h10" stroke="#e0ac4a" stroke-width="2" stroke-linecap="round"/></svg><span><strong>Bacco</strong><span>Il diario di vini e birre, offline.</span></span></a></li>
-          <li><a href="https://nonabbocco.smzstudio.it/" rel="noopener noreferrer" target="_blank"><img src="progetti/nonabbocco.png" alt="" width="28" height="28" loading="lazy"><span><strong>NonAbbocco</strong><span>Ti avvisa quando un indirizzo imita un sito vero.</span></span></a></li>
-          <li><a href="https://fidality-card.smzstudio.it/" rel="noopener noreferrer" target="_blank"><img src="progetti/fidelity-card.svg" alt="" width="28" height="28" loading="lazy"><span><strong>Fidelity Card</strong><span>Le tessere fedeltà, sul telefono.</span></span></a></li>
+          <li><a href="https://bacco.smzstudio.it/" rel="noopener noreferrer" target="_blank"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1c1613"/><path d="M11 6h10c0 7-2 10-5 10s-5-3-5-10Z" fill="#c9607f"/><path d="M16 16v8M11 26h10" stroke="#e0ac4a" stroke-width="2" stroke-linecap="round"/></svg><span><strong data-i18n="t128">Bacco</strong><span data-i18n="t129">Il diario di vini e birre, offline.</span></span></a></li>
+          <li><a href="https://nonabbocco.smzstudio.it/" rel="noopener noreferrer" target="_blank"><img src="progetti/nonabbocco.png" alt="" width="28" height="28" loading="lazy"><span><strong data-i18n="t130">NonAbbocco</strong><span data-i18n="t131">Ti avvisa quando un indirizzo imita un sito vero.</span></span></a></li>
+          <li><a href="https://fidality-card.smzstudio.it/" rel="noopener noreferrer" target="_blank"><img src="progetti/fidelity-card.svg" alt="" width="28" height="28" loading="lazy"><span><strong data-i18n="t132">Fidelity Card</strong><span data-i18n="t133">Le tessere fedeltà, sul telefono.</span></span></a></li>
         </ul>
       </div>
     </div>
-    <p class="legal"><span>devbar, per macOS 14 o successivo.</span><span>Idea e codice derivati da <a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Sparkdock</a> (SparkFabrik). Fatto da <a href="https://github.com/savez" rel="noopener noreferrer" target="_blank">@savez</a>, rilasciato con licenza GPLv3</span></p>
+    <p class="legal"><span data-i18n="t134">devbar, per macOS 14 o successivo.</span><span data-i18n="t135">Idea e codice derivati da <a href="https://github.com/sparkfabrik/sparkdock" rel="noopener noreferrer" target="_blank">Sparkdock</a> (SparkFabrik). Fatto da <a href="https://github.com/savez" rel="noopener noreferrer" target="_blank">@savez</a>, rilasciato con licenza GPLv3</span></p>
   </div>
 </footer>
 
+
+<script>
+(function(){
+  var D={"en":{"t1":"Checks","t2":"Skills","t3":"Statusline","t4":"Security","t5":"Install","t6":"What's new","t8":"Download","t12":"No telemetry","t13":"A better devex, from the menu bar.","t14":"devbar is a macOS menu bar app that keeps an eye on Homebrew, vulnerabilities, recent advisories, colima or Kiri and AI tools, and checks skills before you install them. The icon changes colour when something needs fixing; one click opens the panel, no terminal needed.","t15":"Download devbar","t16":"Code on GitHub","t17":"Free, no account. A single ad-hoc signed app: the installer takes care of the macOS quarantine.","t19":"Green, amber, red: the icon tells you whether it needs your attention.","t20":"What it checks","t21":"Seven things, one icon.","t22":"Every check is a local command you can rerun whenever you like. The icon colour is the worst of them all.","t24":"How many packages are outdated, with a button to upgrade them. Cork stays within reach.","t25":"Upgrade","t27":"<code>brew vulns</code> and <code>npm audit</code> / <code>composer audit</code> on the repos you choose, once a day.","t28":"Open Details","t29":"Advisories","t30":"Critical and high advisories from the last few days, from the smzstudio.it feed, searchable by package or CVE in Details. CSIRT Italia alerts sit on a separate line and don't count toward the number.","t31":"Search in Details","t32":"colima and Kiri","t33":"Status, CPU, RAM and containers, with start and stop. If you use Kiri you manage it here, with logs and container shutdown; devbar shows whichever runtime you have installed.","t34":"Start or stop","t35":"Tokens saved","t36":"RTK, tokensave and Claude Code usage at a glance, with the minutes left on the prompt cache.","t38":"Skill scan","t39":"Pick a folder, a file or a git repo URL and devbar analyses it with NVIDIA SkillSpector before you install it. The report comes out as JSON, Markdown or SARIF.","t40":"Scan skill","t41":"AI tools","t42":"In the AI setup window you install or uninstall RTK, caveman, tokensave and TokenEconomizer on the harnesses you pick, always with a plan to confirm. Pick a project and devbar writes <code>AGENTS.md</code> and the <code>CLAUDE.md</code> symlink without losing existing content.","t43":"Set up project","t44":"Real details","t45":"Tables, not lists in the menu.","t46":"When you need the detail a window opens with sortable tables: vulnerabilities by severity, packages by version, containers by usage.","t47":"Skill scanning","t48":"Skills are code. Check them first.","t49":"A skill for your AI agent runs with a lot of implicit trust: it can read files, run commands, talk to the network. According to NVIDIA's analysis of 31,132 public skills, 26.1% contain vulnerabilities and 5.2% show likely malicious intent. Supply chain security applies to skills too, not just packages.","t50":"Folder, file or git URL","t51":"From the \"Scan skill\" button in the panel you pick a folder, a file (<code>SKILL.md</code> or zip) or paste a repo URL. devbar runs <a href=\"https://github.com/NVIDIA/SkillSpector\" rel=\"noopener noreferrer\" target=\"_blank\">NVIDIA SkillSpector</a> always without LLM analysis: no API keys.","t52":"Score and report","t53":"You immediately see the risk score from 0 to 100, the severity and the number of issues. The report is saved in the format you prefer: JSON, Markdown or SARIF, with one click to open it in Finder.","t54":"Read, never run","t55":"The skill is only analysed, never run. If SkillSpector is not installed, devbar installs it with uv after your go-ahead, showing the plan first.","t56":"Claude Code statusline","t57":"The prompt cache, at a glance.","t58":"devbar ships a Claude Code statusline that shows the minutes left before the prompt cache expires. So you know whether your next message resumes from the cache or starts over.","t59":"One click to enable it","t60":"From \"AI setup, Optimisations\" in the app: devbar shows the plan, writes to <code>settings.json</code> and keeps an undoable backup. You also find Code Mode there, Claude Code's experimental optimisation.","t61":"Stable path","t62":"The command points inside the installed app, so it doesn't break when you update devbar.","t63":"Born at SparkFabrik","t64":"The starting point is the statusline from <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a>. devbar extended it, among other things with the minutes to cache expiry.","t65":"Security","t66":"It writes to other people's files, with rules.","t67":"Installing and configuring tools means touching files that are not devbar's. That is why every step is explicit and reversible.","t68":"Nothing without confirmation","t69":"Every action that writes or installs shows the plan and asks for the go-ahead.","t70":"Everything is undoable","t71":"Every change is logged with a backup. <code>devbar undo</code> restores it as it was, without overwriting what another program changed in the meantime.","t72":"No server","t73":"No telemetry and no account: checks are local commands and data stays on your Mac. The exception is downloading the public advisory feed, sending no data.","t74":"Installation","t75":"Three steps, one zip.","t76":"To update, repeat the same steps with the new zip.","t77":"Download the zip","t78":"Grab the latest release from the assets on GitHub: <code>devbar-x.y.z.zip</code>.","t79":"Unzip","t80":"Open the terminal in the zip's folder.","t81":"Run the installer","t82":"It copies the app and removes the macOS quarantine.","t83":"<a class=\"btn btn-primary\" href=\"https://github.com/savez/devbar/releases/latest\" rel=\"noopener noreferrer\" target=\"_blank\">Go to releases</a>","t84":"What's new","t85":"What changed recently.","t86":"Every version has its own release notes, generated from commits. Here are the latest three.","t87":"Configurable tokensave savings window: it counts everything by default, but you choose the range.","t88":"Repo audit window with package details and suggested fixes.","t89":"Skill scanning with NVIDIA SkillSpector before installing: folder, file or git URL, report in JSON, Markdown or SARIF.","t90":"<a class=\"btn btn-secondary\" href=\"https://github.com/savez/devbar/blob/main/CHANGELOG.md\" rel=\"noopener noreferrer\" target=\"_blank\">Read the changelog</a> <a class=\"btn btn-secondary\" href=\"https://github.com/savez/devbar/releases\" rel=\"noopener noreferrer\" target=\"_blank\">All releases</a>","t92":"Read it, fork it, improve it.","t93":"GPLv3 licence. The code is on GitHub: PRs are welcome, ideas too. <a href=\"https://github.com/savez/devbar/blob/main/CONTRIBUTING.md\" rel=\"noopener noreferrer\" target=\"_blank\">How to contribute</a>.","t94":"Written and maintained by <a href=\"https://github.com/savez\" rel=\"noopener noreferrer\" target=\"_blank\">@savez</a>, author and main contributor.","t95":"The caveman and RTK setup and the Claude Code statusline come from <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a>, the <a href=\"https://github.com/sparkfabrik\" rel=\"noopener noreferrer\" target=\"_blank\">SparkFabrik</a> project that sparked the idea for devbar. Sparkdock is GPLv3 too, and the ported files cite their origin.","t101":"Issue","t102":"@savez's newsletter, on Substack","t103":"SMZstudio, behind the scenes.","t104":"I tell the story of how devbar and my other projects come to life, and what I learn along the way: cloud, AI and code, no frills. Subscribe and the first issue lands in your inbox.","t106":"Subscribe for free","t107":"An independent project by @savez","t108":"Buy me a beer.","t109":"devbar is free, open source and ad-free: built in spare time. If you like it, a toast helps.","t110":"Buy me a drink","t112":"No server, no telemetry. Checks are local commands and every change can be undone.","t113":"Project","t114":"<a href=\"https://github.com/savez/devbar\" rel=\"noopener noreferrer\" target=\"_blank\">Source code</a>","t115":"<a href=\"https://github.com/savez/devbar/blob/main/CHANGELOG.md\" rel=\"noopener noreferrer\" target=\"_blank\">Changelog</a>","t116":"<a href=\"https://github.com/savez/devbar/releases\" rel=\"noopener noreferrer\" target=\"_blank\">Releases</a>","t117":"<a href=\"https://github.com/savez/devbar/blob/main/CONTRIBUTING.md\" rel=\"noopener noreferrer\" target=\"_blank\">Contributing</a>","t118":"<a href=\"https://github.com/savez/devbar/issues/new/choose\" rel=\"noopener noreferrer\" target=\"_blank\">Report an issue</a>","t119":"Support","t120":"<a href=\"https://buymeacoffee.com/goeokwihgz\" rel=\"noopener noreferrer\" target=\"_blank\">Buy me a beer</a>","t121":"<a href=\"https://github.com/savez/devbar/stargazers\" rel=\"noopener noreferrer\" target=\"_blank\">Give it a star</a>","t122":"<a href=\"https://github.com/savez/devbar/blob/main/SECURITY.md\" rel=\"noopener noreferrer\" target=\"_blank\">Report a vulnerability</a>","t123":"<a href=\"https://github.com/savez/devbar/blob/main/LICENSE\" rel=\"noopener noreferrer\" target=\"_blank\">GPLv3 licence</a>","t124":"<a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Inspired by Sparkdock</a>","t126":"Author and main contributor","t127":"Other projects by @savez","t129":"The wine and beer journal, offline.","t131":"Warns you when an address imitates a real site.","t133":"Loyalty cards, on your phone.","t134":"devbar, for macOS 14 or later.","t135":"Idea and code derived from <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a> (SparkFabrik). Made by <a href=\"https://github.com/savez\" rel=\"noopener noreferrer\" target=\"_blank\">@savez</a>, released under the GPLv3 licence","title":"devbar: a better devex, from the menu bar","desc":"macOS menu bar app that keeps an eye on Homebrew, vulnerabilities, security advisories, colima or Kiri, tokens saved and AI tools, and scans skills before you install them. An icon changes colour when something needs fixing. Open source, no telemetry.","ogdesc":"An icon in the menu bar changes colour when something needs fixing. Open source, no telemetry.","a_nav":"Main","a_alt":"The Details window with the vulnerabilities table","a_lang":"Language"},"es":{"t1":"Controles","t2":"Skills","t3":"Statusline","t4":"Seguridad","t5":"Instalar","t6":"Novedades","t8":"Descargar","t12":"Sin telemetría","t13":"Una mejor devex, desde la barra de menús.","t14":"devbar es una app de barra de menús para macOS que vigila Homebrew, vulnerabilidades, avisos recientes, colima o Kiri y herramientas de IA, y revisa las skills antes de instalarlas. El icono cambia de color cuando hay algo que arreglar; un clic abre el panel, sin abrir la terminal.","t15":"Descargar devbar","t16":"Código en GitHub","t17":"Gratis, sin cuenta. Una sola app firmada ad-hoc: el instalador se ocupa de la cuarentena de macOS.","t19":"Verde, ámbar, rojo: el icono te dice si necesita tu atención.","t20":"Qué controla","t21":"Siete cosas, un solo icono.","t22":"Cada control es un comando local que puedes repetir cuando quieras. El color del icono es el peor de todos.","t24":"Cuántos paquetes hay por actualizar, con un botón para actualizarlos. Cork queda a mano.","t25":"Actualizar","t27":"<code>brew vulns</code> y <code>npm audit</code> / <code>composer audit</code> en los repos que elijas, una vez al día.","t28":"Abrir Detalles","t29":"Avisos","t30":"Los avisos críticos y altos de los últimos días del feed de smzstudio.it, con búsqueda por paquete o CVE en Detalles. Las alertas de CSIRT Italia van en una línea aparte y no cuentan en el número.","t31":"Buscar en Detalles","t32":"colima y Kiri","t33":"Estado, CPU, RAM y contenedores, con iniciar y detener. Si usas Kiri lo gestionas aquí, con logs y parada de contenedores; devbar muestra el runtime que tengas instalado.","t34":"Iniciar o detener","t35":"Tokens ahorrados","t36":"RTK, tokensave y el uso de Claude Code de un vistazo, con los minutos que quedan de la prompt cache.","t38":"Análisis de skills","t39":"Elige una carpeta, un archivo o la URL de un repo git y devbar lo analiza con NVIDIA SkillSpector antes de que lo instales. El informe sale en JSON, Markdown o SARIF.","t40":"Analizar skill","t41":"Herramientas de IA","t42":"En la ventana AI setup instalas o desinstalas RTK, caveman, tokensave y TokenEconomizer en los harness que elijas, siempre con un plan que confirmar. Elige un proyecto y devbar escribe <code>AGENTS.md</code> y el symlink <code>CLAUDE.md</code> sin perder el contenido existente.","t43":"Configurar proyecto","t44":"Detalles de verdad","t45":"Tablas, no listas en el menú.","t46":"Cuando hace falta el detalle se abre una ventana con tablas ordenables: vulnerabilidades por gravedad, paquetes por versión, contenedores por consumo.","t47":"Análisis de skills","t48":"Las skills son código. Revísalas antes.","t49":"Una skill para tu agente de IA se ejecuta con mucha confianza implícita: puede leer archivos, lanzar comandos, hablar con la red. Según el análisis de NVIDIA sobre 31.132 skills públicas, el 26,1 % contiene vulnerabilidades y el 5,2 % muestra una probable intención maliciosa. La seguridad de la cadena de suministro vale también para las skills, no solo para los paquetes.","t50":"Carpeta, archivo o URL git","t51":"Desde el botón \"Analizar skill\" del panel eliges una carpeta, un archivo (<code>SKILL.md</code> o zip) o pegas la URL de un repo. devbar ejecuta <a href=\"https://github.com/NVIDIA/SkillSpector\" rel=\"noopener noreferrer\" target=\"_blank\">NVIDIA SkillSpector</a> siempre sin análisis con LLM: sin claves de API.","t52":"Puntuación e informe","t53":"Ves al instante la puntuación de riesgo de 0 a 100, la gravedad y el número de problemas. El informe se guarda en el formato que prefieras: JSON, Markdown o SARIF, con un clic para abrirlo en Finder.","t54":"Leída, nunca ejecutada","t55":"La skill solo se analiza, no se ejecuta. Si SkillSpector no está instalado, devbar lo instala con uv tras tu visto bueno, mostrando antes el plan.","t56":"Statusline para Claude Code","t57":"La caché de prompts, a la vista.","t58":"devbar incluye una statusline para Claude Code que muestra los minutos que quedan antes de que caduque la prompt cache. Así sabes si tu próximo mensaje reutiliza la caché o empieza de cero.","t59":"Un clic para activarla","t60":"Desde \"AI setup, Optimizaciones\" en la app: devbar muestra el plan, escribe en <code>settings.json</code> y guarda una copia de seguridad reversible. Allí también encuentras Code Mode, la optimización experimental de Claude Code.","t61":"Ruta estable","t62":"El comando apunta dentro de la app instalada, así que no se rompe cuando actualizas devbar.","t63":"Nacida en SparkFabrik","t64":"El punto de partida es la statusline de <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a>. devbar la ha ampliado, entre otras cosas con los minutos hasta que caduca la caché.","t65":"Seguridad","t66":"Escribe en archivos ajenos, con reglas.","t67":"Instalar y configurar herramientas significa tocar archivos que no son de devbar. Por eso cada paso es explícito y reversible.","t68":"Nada sin confirmación","t69":"Cada acción que escribe o instala muestra el plan y pide permiso.","t70":"Todo reversible","t71":"Cada cambio queda registrado con una copia de seguridad. <code>devbar undo</code> lo deja como estaba, sin sobrescribir lo que otro programa haya cambiado entretanto.","t72":"Sin servidor","t73":"Sin telemetría y sin cuenta: los controles son comandos locales y los datos se quedan en tu Mac. La excepción es la descarga del feed público de avisos, sin enviar ningún dato.","t74":"Instalación","t75":"Tres pasos, un zip.","t76":"Para actualizar, repite los mismos pasos con el zip nuevo.","t77":"Descarga el zip","t78":"Coge la última release de los assets en GitHub: <code>devbar-x.y.z.zip</code>.","t79":"Descomprime","t80":"Abre la terminal en la carpeta del zip.","t81":"Lanza el instalador","t82":"Copia la app y quita la cuarentena de macOS.","t83":"<a class=\"btn btn-primary\" href=\"https://github.com/savez/devbar/releases/latest\" rel=\"noopener noreferrer\" target=\"_blank\">Ir a las releases</a>","t84":"Novedades","t85":"Qué ha cambiado últimamente.","t86":"Cada versión tiene sus notas de lanzamiento, generadas a partir de los commits. Aquí las tres últimas.","t87":"Ventana de ahorro de tokensave configurable: por defecto cuenta todo, pero el intervalo lo eliges tú.","t88":"Ventana Audit repo con el detalle de los paquetes y las correcciones sugeridas.","t89":"Análisis de skills con NVIDIA SkillSpector antes de instalarlas: carpeta, archivo o URL git, informe en JSON, Markdown o SARIF.","t90":"<a class=\"btn btn-secondary\" href=\"https://github.com/savez/devbar/blob/main/CHANGELOG.md\" rel=\"noopener noreferrer\" target=\"_blank\">Leer el changelog</a> <a class=\"btn btn-secondary\" href=\"https://github.com/savez/devbar/releases\" rel=\"noopener noreferrer\" target=\"_blank\">Todas las releases</a>","t92":"Léelo, haz un fork, mejóralo.","t93":"Licencia GPLv3. El código está en GitHub: las PR son bienvenidas, las ideas también. <a href=\"https://github.com/savez/devbar/blob/main/CONTRIBUTING.md\" rel=\"noopener noreferrer\" target=\"_blank\">Cómo contribuir</a>.","t94":"Escrito y mantenido por <a href=\"https://github.com/savez\" rel=\"noopener noreferrer\" target=\"_blank\">@savez</a>, autor y contributor principal.","t95":"La configuración de caveman y RTK y la statusline para Claude Code derivan de <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a>, el proyecto de <a href=\"https://github.com/sparkfabrik\" rel=\"noopener noreferrer\" target=\"_blank\">SparkFabrik</a> del que nació la idea de devbar. Sparkdock también es GPLv3, y los archivos portados citan su origen.","t101":"Número","t102":"La newsletter de @savez, en Substack","t103":"SMZstudio, entre bastidores.","t104":"Cuento cómo nacen devbar y mis otros proyectos, y lo que aprendo por el camino: cloud, IA y código, sin adornos. Suscríbete y el primer número te llega por correo.","t106":"Suscríbete gratis","t107":"Un proyecto independiente de @savez","t108":"Invítame a una cerveza.","t109":"devbar es gratis, de código abierto y sin publicidad: lo desarrollo en mi tiempo libre. Si te gusta, un brindis ayuda.","t110":"Invítame a una copa","t112":"Sin servidor, sin telemetría. Los controles son comandos locales y cada cambio se puede deshacer.","t113":"Proyecto","t114":"<a href=\"https://github.com/savez/devbar\" rel=\"noopener noreferrer\" target=\"_blank\">Código fuente</a>","t115":"<a href=\"https://github.com/savez/devbar/blob/main/CHANGELOG.md\" rel=\"noopener noreferrer\" target=\"_blank\">Changelog</a>","t116":"<a href=\"https://github.com/savez/devbar/releases\" rel=\"noopener noreferrer\" target=\"_blank\">Releases</a>","t117":"<a href=\"https://github.com/savez/devbar/blob/main/CONTRIBUTING.md\" rel=\"noopener noreferrer\" target=\"_blank\">Contribuir</a>","t118":"<a href=\"https://github.com/savez/devbar/issues/new/choose\" rel=\"noopener noreferrer\" target=\"_blank\">Informar de un problema</a>","t119":"Apoya","t120":"<a href=\"https://buymeacoffee.com/goeokwihgz\" rel=\"noopener noreferrer\" target=\"_blank\">Invítame a una cerveza</a>","t121":"<a href=\"https://github.com/savez/devbar/stargazers\" rel=\"noopener noreferrer\" target=\"_blank\">Dale una estrella</a>","t122":"<a href=\"https://github.com/savez/devbar/blob/main/SECURITY.md\" rel=\"noopener noreferrer\" target=\"_blank\">Informar de una vulnerabilidad</a>","t123":"<a href=\"https://github.com/savez/devbar/blob/main/LICENSE\" rel=\"noopener noreferrer\" target=\"_blank\">Licencia GPLv3</a>","t124":"<a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Inspirado en Sparkdock</a>","t126":"Autor y contributor principal","t127":"Otros proyectos de @savez","t129":"El diario de vinos y cervezas, sin conexión.","t131":"Te avisa cuando una dirección imita un sitio real.","t133":"Las tarjetas de fidelidad, en el móvil.","t134":"devbar, para macOS 14 o posterior.","t135":"Idea y código derivados de <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a> (SparkFabrik). Hecho por <a href=\"https://github.com/savez\" rel=\"noopener noreferrer\" target=\"_blank\">@savez</a>, publicado con licencia GPLv3","title":"devbar: una mejor devex, desde la barra de menús","desc":"App de barra de menús para macOS que vigila Homebrew, vulnerabilidades, avisos de seguridad, colima o Kiri, tokens ahorrados y herramientas de IA, y analiza las skills antes de instalarlas. Un icono cambia de color cuando hay algo que arreglar. Código abierto, sin telemetría.","ogdesc":"Un icono en la barra de menús cambia de color cuando hay algo que arreglar. Código abierto, sin telemetría.","a_nav":"Principal","a_alt":"La ventana Detalles con la tabla de vulnerabilidades","a_lang":"Idioma"},"fr":{"t1":"Contrôles","t2":"Skills","t3":"Statusline","t4":"Sécurité","t5":"Installer","t6":"Nouveautés","t8":"Télécharger","t12":"Aucune télémétrie","t13":"Une meilleure devex, depuis la barre des menus.","t14":"devbar est une app de barre des menus pour macOS qui surveille Homebrew, les vulnérabilités, les avis récents, colima ou Kiri et les outils d'IA, et vérifie les skills avant leur installation. L'icône change de couleur quand il y a quelque chose à corriger ; un clic ouvre le panneau, sans ouvrir le terminal.","t15":"Télécharger devbar","t16":"Code sur GitHub","t17":"Gratuit, sans compte. Une seule app signée ad-hoc : l'installeur s'occupe de la quarantaine de macOS.","t19":"Vert, ambre, rouge : l'icône vous dit si elle demande votre attention.","t20":"Ce qu'il surveille","t21":"Sept choses, une seule icône.","t22":"Chaque contrôle est une commande locale que vous pouvez relancer quand vous voulez. La couleur de l'icône est la pire de toutes.","t24":"Combien de paquets sont à mettre à jour, avec un bouton pour les mettre à jour. Cork reste à portée de main.","t25":"Mettre à jour","t27":"<code>brew vulns</code> et <code>npm audit</code> / <code>composer audit</code> sur les dépôts que vous choisissez, une fois par jour.","t28":"Ouvrir Détails","t29":"Avis","t30":"Les avis critiques et élevés des derniers jours, issus du flux de smzstudio.it, avec recherche par paquet ou CVE dans Détails. Les alertes CSIRT Italia ont une ligne à part et ne comptent pas dans le nombre.","t31":"Chercher dans Détails","t32":"colima et Kiri","t33":"État, CPU, RAM et conteneurs, avec démarrage et arrêt. Si vous utilisez Kiri, vous le gérez ici, avec les logs et l'arrêt des conteneurs ; devbar affiche le runtime que vous avez installé.","t34":"Démarrer ou arrêter","t35":"Tokens économisés","t36":"RTK, tokensave et l'usage de Claude Code d'un coup d'œil, avec les minutes restantes du prompt cache.","t38":"Analyse de skills","t39":"Choisissez un dossier, un fichier ou l'URL d'un dépôt git et devbar l'analyse avec NVIDIA SkillSpector avant que vous l'installiez. Le rapport sort en JSON, Markdown ou SARIF.","t40":"Analyser une skill","t41":"Outils d'IA","t42":"Dans la fenêtre AI setup, vous installez ou désinstallez RTK, caveman, tokensave et TokenEconomizer sur les harness de votre choix, toujours avec un plan à confirmer. Choisissez un projet et devbar écrit <code>AGENTS.md</code> et le symlink <code>CLAUDE.md</code> sans perdre le contenu existant.","t43":"Configurer le projet","t44":"De vrais détails","t45":"Des tableaux, pas des listes dans le menu.","t46":"Quand il faut le détail, une fenêtre s'ouvre avec des tableaux triables : vulnérabilités par gravité, paquets par version, conteneurs par consommation.","t47":"Analyse des skills","t48":"Les skills sont du code. Vérifiez-les avant.","t49":"Une skill pour votre agent d'IA s'exécute avec beaucoup de confiance implicite : elle peut lire des fichiers, lancer des commandes, parler au réseau. Selon l'analyse de NVIDIA sur 31 132 skills publiques, 26,1 % contiennent des vulnérabilités et 5,2 % montrent une probable intention malveillante. La sécurité de la chaîne d'approvisionnement vaut aussi pour les skills, pas seulement pour les paquets.","t50":"Dossier, fichier ou URL git","t51":"Depuis le bouton « Analyser une skill » du panneau, vous choisissez un dossier, un fichier (<code>SKILL.md</code> ou zip) ou collez l'URL d'un dépôt. devbar lance <a href=\"https://github.com/NVIDIA/SkillSpector\" rel=\"noopener noreferrer\" target=\"_blank\">NVIDIA SkillSpector</a> toujours sans analyse LLM : pas de clés d'API.","t52":"Score et rapport","t53":"Vous voyez tout de suite le score de risque de 0 à 100, la gravité et le nombre de problèmes. Le rapport est enregistré dans le format de votre choix : JSON, Markdown ou SARIF, avec un clic pour l'ouvrir dans le Finder.","t54":"Lue, jamais exécutée","t55":"La skill est seulement analysée, jamais exécutée. Si SkillSpector n'est pas installé, devbar l'installe avec uv après votre accord, en montrant d'abord le plan.","t56":"Statusline pour Claude Code","t57":"Le cache des prompts, à vue.","t58":"devbar fournit une statusline pour Claude Code qui affiche les minutes restantes avant l'expiration du prompt cache. Vous savez ainsi si votre prochain message repart du cache ou recommence de zéro.","t59":"Un clic pour l'activer","t60":"Depuis « AI setup, Optimisations » dans l'app : devbar montre le plan, écrit dans <code>settings.json</code> et garde une sauvegarde annulable. Vous y trouvez aussi Code Mode, l'optimisation expérimentale de Claude Code.","t61":"Chemin stable","t62":"La commande pointe à l'intérieur de l'app installée, donc elle ne casse pas quand vous mettez devbar à jour.","t63":"Née chez SparkFabrik","t64":"Le point de départ est la statusline de <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a>. devbar l'a étendue, entre autres avec les minutes avant l'expiration du cache.","t65":"Sécurité","t66":"Il écrit dans les fichiers des autres, avec des règles.","t67":"Installer et configurer des outils, c'est toucher des fichiers qui ne sont pas à devbar. C'est pourquoi chaque étape est explicite et réversible.","t68":"Rien sans confirmation","t69":"Chaque action qui écrit ou installe montre le plan et demande le feu vert.","t70":"Tout est annulable","t71":"Chaque modification est enregistrée avec une sauvegarde. <code>devbar undo</code> la remet comme avant, sans écraser ce qu'un autre programme a changé entre-temps.","t72":"Aucun serveur","t73":"Aucune télémétrie et aucun compte : les contrôles sont des commandes locales et les données restent sur votre Mac. L'exception est le téléchargement du flux public d'avis, sans envoyer aucune donnée.","t74":"Installation","t75":"Trois étapes, un zip.","t76":"Pour mettre à jour, répétez les mêmes étapes avec le nouveau zip.","t77":"Téléchargez le zip","t78":"Prenez la dernière release dans les assets sur GitHub : <code>devbar-x.y.z.zip</code>.","t79":"Décompressez","t80":"Ouvrez le terminal dans le dossier du zip.","t81":"Lancez l'installeur","t82":"Il copie l'app et retire la quarantaine de macOS.","t83":"<a class=\"btn btn-primary\" href=\"https://github.com/savez/devbar/releases/latest\" rel=\"noopener noreferrer\" target=\"_blank\">Aller aux releases</a>","t84":"Nouveautés","t85":"Ce qui a changé récemment.","t86":"Chaque version a ses notes de version, générées à partir des commits. Voici les trois dernières.","t87":"Fenêtre d'économie tokensave configurable : par défaut elle compte tout, mais vous choisissez la période.","t88":"Fenêtre Audit repo avec le détail des paquets et les corrections suggérées.","t89":"Analyse des skills avec NVIDIA SkillSpector avant de les installer : dossier, fichier ou URL git, rapport en JSON, Markdown ou SARIF.","t90":"<a class=\"btn btn-secondary\" href=\"https://github.com/savez/devbar/blob/main/CHANGELOG.md\" rel=\"noopener noreferrer\" target=\"_blank\">Lire le changelog</a> <a class=\"btn btn-secondary\" href=\"https://github.com/savez/devbar/releases\" rel=\"noopener noreferrer\" target=\"_blank\">Toutes les releases</a>","t92":"Lisez-le, forkez-le, améliorez-le.","t93":"Licence GPLv3. Le code est sur GitHub : les PR sont les bienvenues, les idées aussi. <a href=\"https://github.com/savez/devbar/blob/main/CONTRIBUTING.md\" rel=\"noopener noreferrer\" target=\"_blank\">Comment contribuer</a>.","t94":"Écrit et maintenu par <a href=\"https://github.com/savez\" rel=\"noopener noreferrer\" target=\"_blank\">@savez</a>, auteur et contributor principal.","t95":"La configuration de caveman et RTK et la statusline pour Claude Code viennent de <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a>, le projet de <a href=\"https://github.com/sparkfabrik\" rel=\"noopener noreferrer\" target=\"_blank\">SparkFabrik</a> d'où est née l'idée de devbar. Sparkdock est aussi sous GPLv3, et les fichiers portés citent leur origine.","t101":"Numéro","t102":"La newsletter de @savez, sur Substack","t103":"SMZstudio, dans les coulisses.","t104":"Je raconte comment naissent devbar et mes autres projets, et ce que j'apprends en chemin : cloud, IA et code, sans fioritures. Abonnez-vous et le premier numéro arrive dans votre boîte mail.","t106":"S'abonner gratuitement","t107":"Un projet indépendant de @savez","t108":"Offrez-moi une bière.","t109":"devbar est gratuit, open source et sans publicité : développé sur mon temps libre. Si vous l'aimez, un toast aide.","t110":"Offrez-moi un verre","t112":"Aucun serveur, aucune télémétrie. Les contrôles sont des commandes locales et chaque modification est annulable.","t113":"Projet","t114":"<a href=\"https://github.com/savez/devbar\" rel=\"noopener noreferrer\" target=\"_blank\">Code source</a>","t115":"<a href=\"https://github.com/savez/devbar/blob/main/CHANGELOG.md\" rel=\"noopener noreferrer\" target=\"_blank\">Changelog</a>","t116":"<a href=\"https://github.com/savez/devbar/releases\" rel=\"noopener noreferrer\" target=\"_blank\">Releases</a>","t117":"<a href=\"https://github.com/savez/devbar/blob/main/CONTRIBUTING.md\" rel=\"noopener noreferrer\" target=\"_blank\">Contribuer</a>","t118":"<a href=\"https://github.com/savez/devbar/issues/new/choose\" rel=\"noopener noreferrer\" target=\"_blank\">Signaler un problème</a>","t119":"Soutenir","t120":"<a href=\"https://buymeacoffee.com/goeokwihgz\" rel=\"noopener noreferrer\" target=\"_blank\">Offrez-moi une bière</a>","t121":"<a href=\"https://github.com/savez/devbar/stargazers\" rel=\"noopener noreferrer\" target=\"_blank\">Mettre une étoile</a>","t122":"<a href=\"https://github.com/savez/devbar/blob/main/SECURITY.md\" rel=\"noopener noreferrer\" target=\"_blank\">Signaler une vulnérabilité</a>","t123":"<a href=\"https://github.com/savez/devbar/blob/main/LICENSE\" rel=\"noopener noreferrer\" target=\"_blank\">Licence GPLv3</a>","t124":"<a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Inspiré de Sparkdock</a>","t126":"Auteur et contributor principal","t127":"Autres projets de @savez","t129":"Le journal des vins et des bières, hors ligne.","t131":"Vous prévient quand une adresse imite un vrai site.","t133":"Les cartes de fidélité, sur le téléphone.","t134":"devbar, pour macOS 14 ou ultérieur.","t135":"Idée et code dérivés de <a href=\"https://github.com/sparkfabrik/sparkdock\" rel=\"noopener noreferrer\" target=\"_blank\">Sparkdock</a> (SparkFabrik). Fait par <a href=\"https://github.com/savez\" rel=\"noopener noreferrer\" target=\"_blank\">@savez</a>, publié sous licence GPLv3","title":"devbar : une meilleure devex, depuis la barre des menus","desc":"App de barre des menus pour macOS qui surveille Homebrew, les vulnérabilités, les avis de sécurité, colima ou Kiri, les tokens économisés et les outils d'IA, et analyse les skills avant leur installation. Une icône change de couleur quand il y a quelque chose à corriger. Open source, sans télémétrie.","ogdesc":"Une icône dans la barre des menus change de couleur quand il y a quelque chose à corriger. Open source, sans télémétrie.","a_nav":"Principal","a_alt":"La fenêtre Détails avec le tableau des vulnérabilités","a_lang":"Langue"}};
+  var LANGS=['it','en','es','fr'];
+  var root=document.documentElement, sel=document.getElementById('lang');
+  var meta=function(s){return document.querySelector(s)};
+  // l'italiano è il testo già presente nella pagina: lo salvo per poterlo ripristinare
+  var it={title:document.title,desc:meta('meta[name=description]').content,ogdesc:meta('meta[property="og:description"]').content};
+  document.querySelectorAll('[data-i18n]').forEach(function(e){it[e.dataset.i18n]=e.innerHTML});
+  document.querySelectorAll('[data-i18n-aria]').forEach(function(e){it[e.dataset.i18nAria]=e.getAttribute('aria-label')});
+  document.querySelectorAll('[data-i18n-alt]').forEach(function(e){it[e.dataset.i18nAlt]=e.getAttribute('alt')});
+  function t(l,k){return (D[l]&&D[l][k])||it[k]}
+  function apply(l){
+    root.lang=l;
+    document.querySelectorAll('[data-i18n]').forEach(function(e){e.innerHTML=t(l,e.dataset.i18n)});
+    document.querySelectorAll('[data-i18n-aria]').forEach(function(e){e.setAttribute('aria-label',t(l,e.dataset.i18nAria))});
+    document.querySelectorAll('[data-i18n-alt]').forEach(function(e){e.setAttribute('alt',t(l,e.dataset.i18nAlt))});
+    document.title=t(l,'title');
+    meta('meta[name=description]').content=t(l,'desc');
+    meta('meta[property="og:title"]').content=t(l,'title');
+    meta('meta[property="og:description"]').content=t(l,'ogdesc');
+    sel.value=l;
+  }
+  function saved(){try{return localStorage.getItem('lang')}catch(e){return null}}
+  var q=new URLSearchParams(location.search).get('lang');
+  var l=LANGS.indexOf(q)>-1?q:(LANGS.indexOf(saved())>-1?saved():'it');
+  if(l!=='it')apply(l);
+  sel.addEventListener('change',function(){
+    var v=sel.value;
+    apply(v);
+    try{localStorage.setItem('lang',v)}catch(e){}
+    var u=new URL(location.href);
+    if(v==='it')u.searchParams.delete('lang');else u.searchParams.set('lang',v);
+    history.replaceState(null,'',u);
+  });
+})();
+</script>
 </body>
 </html>
