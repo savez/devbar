@@ -15,9 +15,13 @@ struct PanelView: View {
         let open = DetailsOpener(actions: actions, openWindow: openWindow)
         VStack(alignment: .leading, spacing: 0) {
             if store.results.isEmpty {
-                Text(store.isRefreshing ? "Controllo in corso…" : "Nessun dato")
-                    .font(Typo.title).foregroundStyle(.secondary)
-                    .padding(.vertical, 10)
+                if store.isRefreshing {
+                    RefreshingBadge(large: true).padding(.vertical, 10)
+                } else {
+                    Text("Nessun dato")
+                        .font(Typo.title).foregroundStyle(.secondary)
+                        .padding(.vertical, 10)
+                }
             } else {
                 rows(model, open: open)
             }

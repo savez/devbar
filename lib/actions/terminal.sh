@@ -4,12 +4,18 @@
 # open_in_terminal <cmd> [args...]: ogni parola è quotata con printf %q.
 open_in_terminal() {
   local cmd term esc
+  term="$(config_get .terminal)"
+  # iTerm e Ghostty lanciano il comando come processo della finestra, con l'ambiente di devbar
+  # (avviato da launchd, PATH minimo): senza shell di login `brew` e gli altri non si trovano.
+  case "$term" in
+    iTerm | iTerm2 | Ghostty)
+      set -- "${SHELL:-/bin/zsh}" -lc 'export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"; exec "$@"' _ "$@" ;;
+  esac
   cmd="$(printf '%q ' "$@")"
   cmd="${cmd% }"
   # escape per una stringa AppleScript tra doppi apici
   esc="${cmd//\\/\\\\}"
   esc="${esc//\"/\\\"}"
-  term="$(config_get .terminal)"
   case "$term" in
     iTerm | iTerm2)
       osascript -e 'tell application "iTerm" to activate' \
