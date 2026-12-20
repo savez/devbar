@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/savez/devbar/compare/v0.16.0...v0.16.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **app:** controllo in corso più visibile, PATH nel terminale iTerm/Ghostty ([#56](https://github.com/savez/devbar/issues/56)) ([e08acb5](https://github.com/savez/devbar/commit/e08acb56b0454aa6331b90caefd3937d76b5cd42))
+
 ## [0.16.0](https://github.com/savez/devbar/compare/v0.15.0...v0.16.0) (2026-12-11)
 
 
