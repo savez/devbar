@@ -356,10 +356,6 @@ _rec_setup() {
 }
 
 @test "reale: TokenEconomizer da claude plugin list --json" {
-  local clone="$BATS_TEST_TMPDIR/te-clone"
-  mkdir -p "$clone/plugin/scripts" "$HOME/.claude/plugins"
-  printf '#!/bin/sh\n' >"$clone/plugin/scripts/te"; chmod +x "$clone/plugin/scripts/te"
-  jq -nc --arg p "$clone" '{tokeneconomizer:{source:{source:"directory",path:$p}}}' >"$HOME/.claude/plugins/known_marketplaces.json"
   export STUB_CLAUDE_PLUGIN_FIXTURE="$(latest claude-plugin-list)"
   run --separate-stderr "$DEVBAR" run ai-status tokeneconomizer
   [ "$status" -eq 0 ]

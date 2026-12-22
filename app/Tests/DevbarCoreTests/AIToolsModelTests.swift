@@ -63,14 +63,14 @@ struct AIToolsModelTests {
         #expect(f.calls.filter { $0 == ["run", "ai-status", "tokensave"] }.count == 2)   // load + dopo la conferma
     }
 
-    @Test func toggleOnWithMissingBinaryPlansToolInstall() async {
+    @Test func tokenEconomizerCannotBeTurnedOn() async {
         let f = fake(all)
-        f.responses["run tool-install tokeneconomizer"] = (0, "{\"plan\":true,\"commands\":[\"git clone x\"]}")
         let m = AIToolsModel(runner: f, configStore: store(harnesses: ["claude"]))
         await m.load()
+        let before = f.calls.count
         await m.requestToggle("tokeneconomizer", on: true)
-        #expect(f.calls.last == ["run", "tool-install", "tokeneconomizer"])
-        #expect(m.confirmation.dialogShown)
+        #expect(f.calls.count == before)
+        #expect(!m.confirmation.dialogShown)
     }
 
     @Test func cavemanSwitchOffAndMissingPluginPlanNothing() async {

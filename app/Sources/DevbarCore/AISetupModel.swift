@@ -9,7 +9,7 @@ public enum AISetup {
     /// Strumenti noti, nome per la CLI.
     public static let tools = ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"]
     /// Strumenti il cui binario si può installare con `tool-install`.
-    public static let binaryInstallable: Set<String> = ["rtk", "tokensave", "tokeneconomizer"]
+    public static let binaryInstallable: Set<String> = ["rtk", "tokensave"]
 
     /// "RTK" -> "rtk": il pannello mostra i nomi, la CLI vuole il minuscolo.
     public static func cliName(_ display: String) -> String { display.lowercased() }
@@ -57,7 +57,7 @@ public enum AISetup {
                                              statuses: [AIStatus]) -> [ConfirmableAction] {
         let others = Set(otherManaged).subtracting([new])
         return statuses.compactMap { s in
-            guard s.installed,
+            guard s.installed, s.tool != "tokeneconomizer",
                   let mine = s.harnesses.first(where: { $0.id == new })?.state,
                   mine == "missing" || mine == "outdated",
                   s.harnesses.contains(where: { others.contains($0.id) && $0.state == "installed" })

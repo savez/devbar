@@ -27,7 +27,7 @@ struct AISetupView: View {
                     Text("Scegli almeno un harness qui sotto: gli interruttori agiscono solo su quelli.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                ForEach(tools.rows.filter { $0.id != "statusline" }) { row in
+                ForEach(visibleRows(tools.rows)) { row in
                     if row.id == "caveman" {
                         CavemanToolRow(row: row, tools: tools, control: actions.caveman, panel: panel)
                     } else {
@@ -101,6 +101,15 @@ struct AISetupView: View {
     }
 }
 
+/// Senza la statusline; TokenEconomizer solo se già presente (non si installa più).
+private func visibleRows(_ rows: [ToolRow]) -> [ToolRow] {
+    rows.filter { row in
+        if row.id == "statusline" { return false }
+        if row.id == AIToolsModel.removalOnly { return !row.binaryMissing }
+        return true
+    }
+}
+
 private func label(_ s: SwitchState) -> String {
     switch s {
     case .on: "acceso"
@@ -122,7 +131,10 @@ private struct ToolSwitchRow: View {
                 .disabled(row.state == .unavailable || tools.confirmation.busy)
             Spacer()
             if row.binaryMissing { Text("non installato").font(.caption).foregroundStyle(.orange) }
-            if row.state == .partial {
+            if row.id == AIToolsModel.removalOnly {
+                Text("rimozione consigliata").font(.caption).foregroundStyle(.orange)
+            }
+            if row.state == .partial && row.id != AIToolsModel.removalOnly {
                 Button("Completa") { Task { await tools.requestToggle(row.id, on: true) } }
                     .controlSize(.small).disabled(tools.confirmation.busy)
             }

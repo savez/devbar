@@ -326,12 +326,12 @@ public struct TokensaveGain: Decodable, Equatable, Sendable {
 
 public struct TokenEconomizerStatus: Decodable, Equatable, Sendable {
     public var result: CheckResult
-    /// Plugin su almeno un harness scelto e `enabled` non falso nella config di te.
-    public var active: Bool
+    /// Plugin presente in almeno un harness: devbar non lo installa più e ne consiglia la rimozione.
+    public var installed: Bool
     public init(from decoder: Decoder) throws {
         result = try CheckResult(from: decoder)
         let c = try top(decoder)
-        active = c.opt("active") ?? false
+        installed = c.opt("installed") ?? false
     }
 }
 

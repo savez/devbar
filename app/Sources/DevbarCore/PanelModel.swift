@@ -166,10 +166,9 @@ public struct PanelModel: Equatable, Sendable {
     public var caveman: CavemanPanel?
     public var cavemanMode: String? { caveman?.mode.rawValue }
     public var cavemanVersion: String? { caveman?.version }
-    public var tokenEconomizerState: SectionKind
-    public var tokenEconomizerActive: Bool
-    public var tokenEconomizerSummary: String
-    /// Una riga per strumento, nell'ordine RTK, tokensave, TokenEconomizer, caveman.
+    /// TokenEconomizer è ancora installato: il pannello consiglia di rimuoverlo (non si installa più).
+    public var tokenEconomizerInstalled: Bool
+    /// Una riga per strumento, nell'ordine RTK, tokensave, caveman.
     public var tokenRows: [TokenToolRow]
     /// Somma dei token risparmiati da RTK e tokensave; nil se nessuno dei due ha dati.
     public var tokenTotal: Int?
@@ -180,7 +179,7 @@ public struct PanelModel: Equatable, Sendable {
     public var usageWeekReset: String?
     public var usageNote: String?
     public var showsTokenSection: Bool {
-        rtkState != .hidden || tokensaveState != .hidden || tokenEconomizerState != .hidden
+        rtkState != .hidden || tokensaveState != .hidden || tokenEconomizerInstalled
     }
     /// "Limiti di Claude": sezione a parte, non fa parte dei risparmi.
     public var showsLimits: Bool { usageState != .hidden }
@@ -239,11 +238,9 @@ public struct PanelModel: Equatable, Sendable {
         tokensaveLine = ts.map { "tokensave \(Fmt.tokens($0.saved)) risparmiati, \($0.missedTurns) occasioni perse" }
             ?? (all.rows["tokensave"]?.summary ?? "")
 
-        // TokenEconomizer: informativo, solo attivo / non attivo
+        // TokenEconomizer: nessuna riga tra i risparmi, solo il consiglio di rimozione se installato
         let te = all.typed(TokenEconomizerStatus.self, "tokeneconomizer")
-        tokenEconomizerState = SectionKind.of(all.rows["tokeneconomizer"]?.state, hasRow: all.rows["tokeneconomizer"] != nil)
-        tokenEconomizerActive = te?.active ?? false
-        tokenEconomizerSummary = all.rows["tokeneconomizer"]?.summary ?? ""
+        tokenEconomizerInstalled = te?.installed ?? false
 
         // caveman: solo se installato
         if let cv = all.typed(CavemanStatus.self, "caveman"), cv.result.state != .unconfigured {
@@ -263,11 +260,6 @@ public struct PanelModel: Equatable, Sendable {
             trs.append(TokenToolRow(id: "tokensave", title: "tokensave", value: Fmt.tokens(ts.saved),
                                     detail: "\(ts.missedTurns) volte l'agente ha letto file invece di usare tokensave",
                                     active: nil, daily: []))
-        }
-        if tokenEconomizerState == .shown {
-            trs.append(TokenToolRow(id: "tokeneconomizer", title: "TokenEconomizer", value: nil,
-                                    detail: tokenEconomizerActive ? "attivo" : tokenEconomizerSummary,
-                                    active: tokenEconomizerActive, daily: []))
         }
         if let cv = caveman {
             trs.append(TokenToolRow(id: "caveman", title: "caveman", value: nil,

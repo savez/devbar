@@ -7,10 +7,6 @@ setup() {
   make_stub claude codex copilot git
   DEVBAR="$DEVBAR_REPO/bin/devbar"
   export CLAUDE_CONFIG_DIR="$HOME/.claude"
-  export DEVBAR_TE_DIR="$BATS_TEST_TMPDIR/clone"
-  mkdir -p "$DEVBAR_TE_DIR/plugin/scripts"
-  printf '#!/bin/sh\n' >"$DEVBAR_TE_DIR/plugin/scripts/te"
-  chmod +x "$DEVBAR_TE_DIR/plugin/scripts/te"
 }
 
 @test "ai-uninstall tokeneconomizer senza --yes: piano e avviso, non esegue" {
