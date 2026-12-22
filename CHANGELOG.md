@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/savez/devbar/compare/v0.16.1...v0.17.0) (2026-12-22)
+
+
+### Features
+
+* **app:** TokenEconomizer non si installa più, badge per rimuoverlo ([#58](https://github.com/savez/devbar/issues/58)) ([b65263e](https://github.com/savez/devbar/commit/b65263e14c588a43270fadbeb5da8b8ad8cb53f9))
+
 ## [0.16.1](https://github.com/savez/devbar/compare/v0.16.0...v0.16.1) (2026-12-20)
 
 
