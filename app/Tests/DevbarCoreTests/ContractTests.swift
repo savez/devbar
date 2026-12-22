@@ -132,10 +132,8 @@ struct ContractTests {
 
     @Test func tokeneconomizer() throws {
         let t = try decode(TokenEconomizerStatus.self, "tokeneconomizer")
-        expectKeys(["active"], in: try object("tokeneconomizer"), "tokeneconomizer")
-        #expect(t.active == false)
-        let on = try decode(TokenEconomizerStatus.self, "tokeneconomizer.active")
-        #expect(on.active == true && !on.result.summary.isEmpty)
+        expectKeys(["installed"], in: try object("tokeneconomizer"), "tokeneconomizer")
+        #expect(t.installed && !t.result.summary.isEmpty)
     }
 
     @Test func caveman() throws {
@@ -230,7 +228,7 @@ struct ContractTests {
     @Test func projectStatus() throws {
         let p = try decode(ProjectStatus.self, "project-status")
         #expect(!p.path.isEmpty)
-        #expect(p.checks.map(\.tool) == ["rtk", "caveman", "tokensave", "tokeneconomizer", "agents"])
+        #expect(p.checks.map(\.tool) == ["rtk", "caveman", "tokensave", "agents"])
         for c in p.checks { #expect(!c.detail.isEmpty) }
         #expect(p.checks.contains { !$0.willWrite.isEmpty })
         expectKeys(["tool", "ok", "detail", "willWrite"], in: try nested("project-status", "checks"), "project-status check")

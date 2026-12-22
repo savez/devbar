@@ -1,8 +1,8 @@
 {
   "status": "ok",
   "count": 0,
-  "summary": "TokenEconomizer non installato negli harness scelti",
+  "summary": "TokenEconomizer installato: se ne consiglia la rimozione",
   "items": [],
   "checkedAt": "2026-01-01T00:00:00Z",
-  "active": false
+  "installed": true
 }

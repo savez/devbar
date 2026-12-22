@@ -80,7 +80,7 @@ neg() {
 @test "negativo: kiri" { neg kiri 'del(.engine)'; neg kiri 'del(.containers)'; neg kiri 'del(.engine.state)'; neg kiri '.containers[0].id = 7'; }
 @test "negativo: rtk" { neg rtk 'del(.daily)'; neg rtk 'del(.saved)'; neg rtk '.pct = "18"'; neg rtk 'del(.daily[0].date)'; }
 @test "negativo: tokensave" { neg tokensave 'del(.missedTurns)'; neg tokensave 'del(.usd)'; neg tokensave '.calls = null'; }
-@test "negativo: tokeneconomizer" { neg tokeneconomizer 'del(.active)'; neg tokeneconomizer '.active = "true"'; }
+@test "negativo: tokeneconomizer" { neg tokeneconomizer 'del(.installed)'; neg tokeneconomizer '.installed = "true"'; }
 @test "negativo: caveman" { neg caveman 'del(.pluginEnabled)'; neg caveman 'del(.mode)'; neg caveman '.mode = "ultra"'; neg caveman '.lastMode = "off"'; neg caveman '.active = "true"'; }
 @test "negativo: claude-usage (auth è una stringa, non un booleano)" {
   neg claude-usage 'del(.usage)'

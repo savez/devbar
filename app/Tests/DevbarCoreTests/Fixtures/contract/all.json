@@ -199,10 +199,10 @@
   "tokeneconomizer": {
     "status": "ok",
     "count": 0,
-    "summary": "TokenEconomizer non installato negli harness scelti",
+    "summary": "TokenEconomizer installato: se ne consiglia la rimozione",
     "items": [],
     "checkedAt": "2026-01-01T00:00:00Z",
-    "active": false,
+    "installed": true,
     "rc": 1
   },
   "caveman": {
@@ -248,8 +248,8 @@
   },
   "advisories": {
     "status": "action",
-    "count": 2,
-    "summary": "2 advisory gravi negli ultimi 7 giorni",
+    "count": 1,
+    "summary": "1 advisory grave negli ultimi 7 giorni",
     "items": [
       {
         "id": "CVE-2026-4444",

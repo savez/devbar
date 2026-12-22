@@ -90,6 +90,7 @@ action_ai_install() {
     if [ "$h" = "--yes" ]; then yes=true; else harnesses+=("$h"); fi
   done
   _ai_tool_valid "$tool" || { _ai_error "tool sconosciuto: $tool"; return 2; }
+  _ai_fn "$tool" install_cmds >/dev/null || { _ai_error "installazione non disponibile per: $tool"; return 2; }
   [ ${#harnesses[@]} -gt 0 ] || { _ai_error "uso: devbar run ai-install <tool> <harness>... [--yes]"; return 2; }
   for h in "${harnesses[@]}"; do
     _ai_harness_valid "$h" || { _ai_error "harness non valido: $h"; return 2; }
@@ -133,7 +134,6 @@ action_ai_uninstall() {
     jq -nc --arg t "$tool" --argjson c "$plan" '{tool:$t,plan:true,commands:$c}'
     return 0
   fi
-  # niente controllo `installed`: per TokenEconomizer vuol dire "clone presente", che per togliere il plugin non serve
   "$(_ai_fn "$tool" uninstall)" "${harnesses[@]}" >&2 || rc=$?
   [ "$rc" -eq 0 ] || { _ai_error "disinstallazione $tool fallita (rc $rc)"; return 2; }
   action_ai_status "$tool"

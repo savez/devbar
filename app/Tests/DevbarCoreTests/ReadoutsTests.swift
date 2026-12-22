@@ -214,12 +214,11 @@ struct DetailsTests {
 
     // MARK: - Card "Token risparmiati": una riga per strumento
 
-    func withTokenEconomizer(_ all: AllChecks, state: String = "ok", active: Bool? = true) throws -> AllChecks {
+    func withTokenEconomizer(_ all: AllChecks, state: String = "ok", installed: Bool? = true) throws -> AllChecks {
         var a = all
-        let activeJSON = active.map { #","active":\#($0)"# } ?? ""
-        let summary = state == "unconfigured" ? "TokenEconomizer non installato"
-            : (active == true ? "TokenEconomizer attivo" : "TokenEconomizer spento")
-        let json = #"{"status":"\#(state)","rc":\#(state == "unconfigured" ? 3 : 1),"count":0,"summary":"\#(summary)","items":[],"checkedAt":"2026-11-24T09:25:26Z"\#(activeJSON)}"#
+        let extra = installed.map { #","installed":\#($0)"# } ?? ""
+        let summary = state == "unconfigured" ? "TokenEconomizer non installato" : "TokenEconomizer installato: se ne consiglia la rimozione"
+        let json = #"{"status":"\#(state)","rc":\#(state == "unconfigured" ? 3 : 1),"count":0,"summary":"\#(summary)","items":[],"checkedAt":"2026-11-24T09:25:26Z"\#(extra)}"#
         a.raw["tokeneconomizer"] = try JSONDecoder().decode(JSONValue.self, from: Data(json.utf8))
         a.rows["tokeneconomizer"] = try JSONDecoder().decode(CheckResult.self, from: Data(json.utf8))
         return a
@@ -232,7 +231,7 @@ struct DetailsTests {
 
     @Test func tokenRowsOnePerTool() throws {
         let m = PanelModel(all: try withTokenEconomizer(try baseAll()))
-        #expect(m.tokenRows.map(\.id) == ["rtk", "tokensave", "tokeneconomizer", "caveman"])
+        #expect(m.tokenRows.map(\.id) == ["rtk", "tokensave", "caveman"])
         let rtk = try #require(m.tokenRows.first { $0.id == "rtk" })
         #expect(rtk.title == "RTK" && rtk.value == "194K")
         #expect(rtk.detail == "output dei comandi ridotto del 18%")
@@ -243,19 +242,13 @@ struct DetailsTests {
         #expect(ts.daily.isEmpty)
     }
 
-    @Test func tokenRowTokenEconomizerShowsOnlyActiveOrNot() throws {
-        let on = PanelModel(all: try withTokenEconomizer(try baseAll(), active: true))
-        let r1 = try #require(on.tokenRows.first { $0.id == "tokeneconomizer" })
-        #expect(r1.value == nil && r1.active == true && r1.detail == "attivo")
-        let off = PanelModel(all: try withTokenEconomizer(try baseAll(), active: false))
-        let r2 = try #require(off.tokenRows.first { $0.id == "tokeneconomizer" })
-        #expect(r2.value == nil && r2.active == false && r2.detail == "TokenEconomizer spento")
-    }
-
-    @Test func tokenEconomizerNotInstalledHasNoRowButInitButton() throws {
-        let m = PanelModel(all: try withTokenEconomizer(try baseAll(), state: "unconfigured", active: nil))
-        #expect(!m.tokenRows.contains { $0.id == "tokeneconomizer" })
-        #expect(m.tokenEconomizerState == .initOnly)
+    @Test func tokenEconomizerInstalledOnlyAdvisesRemoval() throws {
+        let on = PanelModel(all: try withTokenEconomizer(try baseAll()))
+        #expect(on.tokenEconomizerInstalled)
+        #expect(!on.tokenRows.contains { $0.id == "tokeneconomizer" })
+        let off = PanelModel(all: try withTokenEconomizer(try baseAll(), state: "unconfigured", installed: nil))
+        #expect(!off.tokenEconomizerInstalled)
+        #expect(!off.tokenRows.contains { $0.id == "tokeneconomizer" })
     }
 
     @Test func tokenRowCavemanHasStateNoNumber() throws {
@@ -286,6 +279,6 @@ struct DetailsTests {
     @Test func tokenEconomizerIsAKnownAISetupTool() {
         #expect(AISetup.tools.contains("tokeneconomizer"))
         #expect(AISetup.cliName("TokenEconomizer") == "tokeneconomizer")
-        #expect(AISetup.binaryInstallable.contains("tokeneconomizer"))
+        #expect(!AISetup.binaryInstallable.contains("tokeneconomizer"))
     }
 }

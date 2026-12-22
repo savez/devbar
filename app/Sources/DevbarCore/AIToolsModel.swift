@@ -20,6 +20,8 @@ public final class AIToolsModel {
 
     public static let tools = ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"]
     /// Strumenti che devbar non disinstalla: caveman cambia modalità, la statusline resta installata.
+    /// Strumento che devbar non installa più: si mostra solo se già presente, per consigliarne la rimozione.
+    nonisolated public static let removalOnly = "tokeneconomizer"
     static let neverUninstalled: Set = ["caveman", "statusline"]
     static let displayNames = ["rtk": "RTK", "caveman": "caveman", "tokensave": "tokensave",
                                "tokeneconomizer": "TokenEconomizer", "statusline": "statusline"]
@@ -69,6 +71,8 @@ public final class AIToolsModel {
     /// si spegne dal cambio di modalità (`caveman-mode`) e la statusline non si disinstalla.
     public func requestToggle(_ tool: String, on: Bool) async {
         guard hasManagedHarness, let s = statuses[tool], !confirmation.busy else { return }
+        // TokenEconomizer non si installa più da devbar: l'interruttore può solo toglierlo.
+        if on && tool == Self.removalOnly { return }
         if on && !s.installed {
             guard AISetup.binaryInstallable.contains(tool) else { return }
             await confirmation.request(title: "Conferma installazione",

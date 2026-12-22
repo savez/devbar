@@ -44,12 +44,7 @@ write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[]}"
 mkdir -p "$HOME/.config/caveman" "$HOME/.claude/plugins/cache/caveman/caveman/4.10.0"
 echo '{"defaultMode":"ultracave"}' >"$HOME/.config/caveman/config.json"
 echo '{"enabledPlugins":{"caveman@caveman":true}}' >"$HOME/.claude/settings.json"
-# TokenEconomizer: clone finto nel marketplace locale di Claude Code, plugin abilitato.
-mkdir -p "$TMP/te-clone/plugin/scripts" "$HOME/.claude/plugins"
-printf '#!/bin/sh\n' >"$TMP/te-clone/plugin/scripts/te"
-chmod +x "$TMP/te-clone/plugin/scripts/te"
-jq -nc --arg p "$TMP/te-clone" '{tokeneconomizer:{source:{source:"directory",path:$p}}}' \
-  >"$HOME/.claude/plugins/known_marketplaces.json"
+# TokenEconomizer: plugin abilitato in Claude Code (il check lo segnala come installato).
 export STUB_CLAUDE_PLUGIN_FIXTURE=plugins-te-enabled.json
 mkdir -p "$TMP/Applications/Cork.app"
 export DEVBAR_APPLICATIONS_DIR="$TMP/Applications"
@@ -115,9 +110,6 @@ fixture kiri check kiri
 fixture rtk check rtk
 fixture tokensave check tokensave
 fixture tokeneconomizer check tokeneconomizer
-write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[\"claude\"]}"
-fixture tokeneconomizer.active check tokeneconomizer
-write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[]}"
 fixture caveman check caveman
 fixture claude-usage check claude-usage
 fixture harnesses check harnesses

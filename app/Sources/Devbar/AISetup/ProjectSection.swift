@@ -2,7 +2,7 @@ import SwiftUI
 import DevbarCore
 
 /// Area "Progetto" di AI setup: si sceglie un repo, si vede cosa non è a posto per il risparmio
-/// token (RTK, caveman, tokensave, TokenEconomizer, AGENTS.md e CLAUDE.md) e "Correggi" lo scrive,
+/// token (RTK, caveman, tokensave, AGENTS.md e CLAUDE.md) e "Correggi" lo scrive,
 /// dopo la conferma con l'elenco dei file.
 struct ProjectSection: View {
     let model: ProjectInitModel
@@ -51,7 +51,6 @@ struct ProjectSection: View {
     static func title(_ tool: String) -> String {
         switch tool {
         case "rtk": "RTK"
-        case "tokeneconomizer": "TokenEconomizer"
         case "agents": "AGENTS.md e CLAUDE.md"
         default: tool
         }
