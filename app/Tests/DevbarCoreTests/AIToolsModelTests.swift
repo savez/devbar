@@ -63,6 +63,18 @@ struct AIToolsModelTests {
         #expect(f.calls.filter { $0 == ["run", "ai-status", "tokensave"] }.count == 2)   // load + dopo la conferma
     }
 
+    @Test func tokenEconomizerRemovalCoversUnmanagedHarnesses() async {
+        var s = all
+        s["tokeneconomizer"] = statusJSON("tokeneconomizer", installed: true, [("claude", "missing"), ("copilot", "installed"), ("opencode", "unsupported")])
+        let f = fake(s)
+        f.responses["run ai-uninstall tokeneconomizer copilot"] = (0, "{\"plan\":true,\"commands\":[\"copilot plugin uninstall x\"]}")
+        let m = AIToolsModel(runner: f, configStore: store(harnesses: ["claude"]))
+        await m.load()
+        #expect(m.rows.first { $0.id == "tokeneconomizer" }?.state == .partial)
+        await m.requestToggle("tokeneconomizer", on: false)
+        #expect(f.calls.last == ["run", "ai-uninstall", "tokeneconomizer", "copilot"])
+    }
+
     @Test func tokenEconomizerCannotBeTurnedOn() async {
         let f = fake(all)
         let m = AIToolsModel(runner: f, configStore: store(harnesses: ["claude"]))
