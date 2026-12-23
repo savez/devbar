@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.18.0](https://github.com/savez/devbar/compare/v0.17.0...v0.18.0) (2026-12-23)
+
+
+### Features
+
+* **app:** tolta la riga caveman dal pannello ([#61](https://github.com/savez/devbar/issues/61)) ([1bab318](https://github.com/savez/devbar/commit/1bab318b6d141ed24d73f2504a4facd72195becb))
+
+
+### Bug Fixes
+
+* **app:** rimozione di TokenEconomizer anche dagli harness non gestiti ([#60](https://github.com/savez/devbar/issues/60)) ([246d4ac](https://github.com/savez/devbar/commit/246d4ac57f518fa7e87ff74f9a63bf9c122626c8))
+
 ## [0.17.0](https://github.com/savez/devbar/compare/v0.16.1...v0.17.0) (2026-12-22)
 
 
