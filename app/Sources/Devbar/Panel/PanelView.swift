@@ -44,7 +44,7 @@ struct PanelView: View {
     /// mai sopra la prima.
     @ViewBuilder private func rows(_ model: PanelModel, open: DetailsOpener) -> some View {
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
-                     actions.kiri.readout != nil, model.showsTokenSection, model.showsLimits, model.caveman != nil]
+                     actions.kiri.readout != nil, model.showsTokenSection, model.showsLimits]
         let line = { (i: Int) in shown[..<i].contains(true) }
         if shown[0] {
             BrewRow(model: model, actions: actions, open: open)
@@ -76,10 +76,6 @@ struct PanelView: View {
         if shown[5] {
             if line(5) { Divider() }
             LimitsRow(model: model, actions: actions)
-        }
-        if shown[6], let cv = model.caveman {
-            if line(6) { Divider() }
-            CavemanRow(panel: cv)
         }
     }
 }
@@ -245,22 +241,6 @@ struct LimitsRow: View {
                 }
             }
         }
-    }
-}
-
-/// caveman: stato e modalità di default, sola lettura. Si cambia da AI setup (Impostazioni).
-struct CavemanRow: View {
-    let panel: CavemanPanel
-
-    var body: some View {
-        ReadoutRow(title: "caveman", subtitle: CavemanPanel.note, content: {
-            HStack(spacing: 8) {
-                Circle().fill(panel.tone.color).frame(width: 8, height: 8)
-                Text(panel.statusText).font(Typo.note).foregroundStyle(.secondary).fixedSize()
-                Spacer(minLength: 8)
-                Text(panel.mode.label).font(Typo.note).foregroundStyle(.secondary)
-            }
-        })
     }
 }
 
