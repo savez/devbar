@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/savez/devbar/compare/v0.19.0...v0.20.0) (2026-12-26)
+
+
+### Features
+
+* **app:** segnala le nuove versioni di Strata ([#66](https://github.com/savez/devbar/issues/66)) ([049c4a0](https://github.com/savez/devbar/commit/049c4a04a1ef1d176fbcdabd41cc6c8fcf2cf21f))
+
 ## [0.19.0](https://github.com/savez/devbar/compare/v0.18.0...v0.19.0) (2026-12-26)
 
 
