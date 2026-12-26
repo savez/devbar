@@ -44,6 +44,8 @@ struct AISetupView: View {
                 OptimizationsSection(tools: tools, codeMode: actions.codeMode)
             }
 
+            EnginesSection(model: actions.engines)
+
             Section("Harness gestiti") {
                 ForEach(settings.harnessRows, id: \.id) { h in
                     Toggle(isOn: Binding(get: { h.checked },
@@ -61,6 +63,7 @@ struct AISetupView: View {
         .formStyle(.grouped)
         .frame(minWidth: 520, minHeight: 560)
         .task { await settings.load(); await tools.load(); await actions.codeMode.load(); await actions.projectInit.loadRepos() }
+        .task { await actions.engines.poll() }
         .confirmationDialog(tools.confirmation.title, isPresented: Bindable(tools.confirmation).dialogShown,
                             titleVisibility: .visible) {
             Button("Conferma") { Task { await tools.confirm() } }

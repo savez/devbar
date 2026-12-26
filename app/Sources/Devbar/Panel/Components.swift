@@ -29,6 +29,18 @@ enum WindowID {
     static let skillspector = "skillspector"
 }
 
+/// Etichetta piccola a capsula.
+struct CapsuleBadge: View {
+    let text: String
+    let color: Color
+
+    var body: some View {
+        Text(text).font(Typo.note).foregroundStyle(color).fixedSize()
+            .padding(.horizontal, 7).padding(.vertical, 1)
+            .overlay(Capsule().stroke(color, lineWidth: 1))
+    }
+}
+
 // MARK: - Riga del pannello
 
 /// Riga unica per tutte le sezioni: titolo e sottotitolo a sinistra, eventuale contenuto sotto,

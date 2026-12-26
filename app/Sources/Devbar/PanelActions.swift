@@ -38,6 +38,8 @@ final class PanelActions {
     let journal: JournalModel
     /// Finestra SkillSpector: scansione di skill e repository.
     let skillspector: SkillSpectorModel
+    /// Motori di inferenza locali: riga del pannello e sezione di AI setup.
+    let engines: EnginesModel
     /// Riga caveman del pannello: scrive la modalità di default (esecuzione diretta).
     let caveman: CavemanControl
     /// Aree come moduli a sé (logica e stato propri): colima e kiri.
@@ -56,6 +58,7 @@ final class PanelActions {
         settings = SettingsModel(configStore: configStore, runner: store, login: LaunchAgentManager(), locks: locks)
         journal = JournalModel(runner: store, locks: locks)
         skillspector = SkillSpectorModel(runner: store, locks: locks)
+        engines = EnginesModel(runner: store, locks: locks)
         updateFeatures(AllChecks(rows: store.results, raw: store.raw))
         store.onResults = { [weak self] all in self?.updateFeatures(all) }
         aiTools.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }

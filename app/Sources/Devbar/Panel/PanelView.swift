@@ -37,6 +37,10 @@ struct PanelView: View {
             await actions.loadDetect()
             await store.panelOpened()
         }
+        .task {
+            guard loadsOnAppear else { return }
+            await actions.engines.poll()
+        }
         .modifier(ConfirmationHost(actions: actions, origin: .panel))
     }
 
@@ -44,7 +48,7 @@ struct PanelView: View {
     /// mai sopra la prima.
     @ViewBuilder private func rows(_ model: PanelModel, open: DetailsOpener) -> some View {
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
-                     actions.kiri.readout != nil, model.showsTokenSection, model.showsLimits]
+                     actions.kiri.readout != nil, !actions.engines.running.isEmpty, model.showsTokenSection, model.showsLimits]
         let line = { (i: Int) in shown[..<i].contains(true) }
         if shown[0] {
             BrewRow(model: model, actions: actions, open: open)
@@ -71,10 +75,17 @@ struct PanelView: View {
         }
         if shown[4] {
             if line(4) { Divider() }
-            TokensRow(model: model, actions: actions, open: open)
+            ForEach(actions.engines.running) { e in
+                if e.id != actions.engines.running.first?.id { Divider() }
+                EngineRow(engine: e)
+            }
         }
         if shown[5] {
             if line(5) { Divider() }
+            TokensRow(model: model, actions: actions, open: open)
+        }
+        if shown[6] {
+            if line(6) { Divider() }
             LimitsRow(model: model, actions: actions)
         }
     }

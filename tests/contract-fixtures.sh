@@ -119,6 +119,16 @@ fixture detect detect
 fixture repos repos
 fixture check-timeouts check-timeouts
 fixture skillspector-status run skillspector-status
+# Motori di inferenza: Strata assente, oMLX (formula finta) attivo.
+(
+  mkdir -p "$TMP/Cellar/omlx/1/bin"
+  cp "$REPO/tests/stubs/_stub" "$TMP/Cellar/omlx/1/bin/omlx"
+  ln -s "$TMP/Cellar/omlx/1/bin/omlx" "$TMP/stubs/omlx"
+  cp "$REPO/tests/fixtures/engines/omlx-health.json" "$TMP/fx-all/curl/omlx-health.json"
+  export STUB_CURL_FIXTURE=omlx-health.json
+  fixture engines-status run engines-status
+  rm "$TMP/stubs/omlx"
+)
 # Scansione: il nome del report porta data e ora (normalize non le conosce): le fisso.
 fixture skillspector-scan run skillspector-scan "$ROOT/web" markdown
 sed -i '' -E 's/[0-9]{8}-[0-9]{6}/20260101-000000/' "$OUT/skillspector-scan.json"

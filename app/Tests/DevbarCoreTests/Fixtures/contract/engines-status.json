@@ -1,0 +1,32 @@
+{
+  "engines": [
+    {
+      "id": "strata",
+      "name": "Strata",
+      "installed": false,
+      "removable": false,
+      "state": "stopped",
+      "detail": null,
+      "dashboard": null,
+      "models": {
+        "paths": [],
+        "bytes": 0,
+        "external": []
+      }
+    },
+    {
+      "id": "omlx",
+      "name": "oMLX",
+      "installed": true,
+      "removable": true,
+      "state": "ready",
+      "detail": "1 modello in memoria",
+      "dashboard": "http://127.0.0.1:8000/admin/dashboard",
+      "models": {
+        "paths": [],
+        "bytes": 0,
+        "external": []
+      }
+    }
+  ]
+}
