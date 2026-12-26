@@ -113,6 +113,12 @@ neg() {
   neg caveman-mode.plan '.value = "commit"'
 }
 @test "negativo: tool-install" { neg tool-install 'del(.terminal)'; neg tool-install '.terminal = false'; }
+@test "negativo: engines-status" {
+  neg engines-status 'del(.engines[0].state)'
+  neg engines-status '.engines[1].state = "running"'
+  neg engines-status '.engines[1].dashboard = "file:///x"'
+  neg engines-status 'del(.engines[1].models.bytes)'
+}
 @test "negativo: skillspector" {
   neg skillspector-status 'del(.installed)'
   neg skillspector-status 'del(.uv)'

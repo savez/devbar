@@ -52,7 +52,7 @@ Azioni (`devbar run ...`): `ai-status <tool>`, `ai-install <tool> <id...>`, `ai-
 
 SkillSpector (finestra "Scansiona skill"): `skillspector-status`, `skillspector-install` (piano senza `--yes`) e `skillspector-scan <input> <json|markdown|sarif>`, sempre con `--no-llm`; il report va in `~/Library/Application Support/devbar/skillspector/`.
 
-Le azioni che scrivono o installano senza `--yes` stampano solo il piano. Non esiste nessuna azione "rimuovi".
+Le azioni che scrivono o installano senza `--yes` stampano solo il piano. I motori di inferenza sono l'unico caso con azioni di rimozione: `engines-status`, `engine-install <strata|omlx>`, `engine-remove <strata|omlx>` (i modelli restano) e `engine-models-remove <strata|omlx>` (cancella solo le cartelle predefinite, a motore spento; non si annulla con `undo`).
 
 ## Registro delle modifiche e undo
 

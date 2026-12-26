@@ -7,10 +7,12 @@ import DevbarCore
 private struct FixtureRunner: CLIRunning {
     let all: Data
     let detect: Data
+    let engines: Data
     func run(_ args: [String], timeout: TimeInterval) async -> (rc: Int32, stdout: Data, stderr: String) {
         switch args.first {
         case "check": return (0, all, "")
         case "detect": return (0, detect, "")
+        case "run" where args.last == "engines-status": return (0, engines, "")
         default: return (1, Data(), "")
         }
     }
@@ -34,16 +36,19 @@ enum Snapshots {
                 FileHandle.standardError.write(Data("fixture mancante: \(all)/\(detect)\n".utf8))
                 continue
             }
-            let store = StatusStore(runner: FixtureRunner(all: a, detect: d), now: { checkedAt },
+            let engines = (try? Data(contentsOf: fix.appendingPathComponent("contract/engines-status.json"))) ?? Data()
+            let store = StatusStore(runner: FixtureRunner(all: a, detect: d, engines: engines), now: { checkedAt },
                                     configStore: ConfigStore(url: out.appendingPathComponent("none.json")))
             let actions = PanelActions(store: store,
                                        configStore: ConfigStore(url: out.appendingPathComponent("none.json")))
-            wait { await store.refresh(force: false); await actions.loadDetect() }
+            wait { await store.refresh(force: false); await actions.loadDetect(); await actions.engines.load() }
             for dark in [false, true] {
                 let suffix = "\(name)-\(dark ? "dark" : "light")"
                 render(PanelView(store: store, actions: actions, loadsOnAppear: false)
                         .background(Color(nsColor: .windowBackgroundColor)),
                        width: 380, height: nil, dark: dark, to: out.appendingPathComponent("panel-\(suffix).png"))
+                render(Form { EnginesSection(model: actions.engines) }.formStyle(.grouped), width: 560, height: nil, dark: dark,
+                       to: out.appendingPathComponent("engines-\(suffix).png"))
                 for area in Area.detailsAreas {
                     actions.detailsArea = area
                     render(DetailsView(store: store, actions: actions), width: 760, height: 480, dark: dark,

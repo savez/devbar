@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "run engines-status",
+  "description": "Uscita di `run engines-status` (lib/actions/engines.sh): i motori di inferenza locali, sempre nell'ordine strata, omlx. removable: devbar sa toglierlo. dashboard c'è solo con state ready. models: cartelle predefinite non vuote (paths), spazio occupato e cartelle scelte dall'utente (external), che devbar non tocca.",
+  "type": "object",
+  "required": [
+    "engines"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "engines": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "installed",
+          "removable",
+          "state",
+          "detail",
+          "dashboard",
+          "models"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "strata",
+              "omlx"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "installed": {
+            "type": "boolean"
+          },
+          "removable": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "stopped",
+              "starting",
+              "ready"
+            ]
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dashboard": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https?://"
+          },
+          "models": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "paths",
+              "bytes",
+              "external"
+            ],
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "external": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
