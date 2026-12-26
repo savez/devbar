@@ -3,7 +3,7 @@
   "title": "check-timeouts",
   "description": "Timeout in secondi di ogni check di `check all` (lib/detect.sh cmd_check_timeouts). L'app ne somma i valori (StatusStore.checkTimeouts).",
   "type": "object",
-  "required": ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk", "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories"],
+  "required": ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk", "tokensave", "tokeneconomizer", "caveman", "claude-usage", "harnesses", "advisories", "strata"],
   "properties": {
     "brew-outdated": { "$ref": "#/$defs/secs" },
     "brew-vulns": { "$ref": "#/$defs/secs" },
@@ -17,7 +17,8 @@
     "caveman": { "$ref": "#/$defs/secs" },
     "claude-usage": { "$ref": "#/$defs/secs" },
     "harnesses": { "$ref": "#/$defs/secs" },
-    "advisories": { "$ref": "#/$defs/secs" }
+    "advisories": { "$ref": "#/$defs/secs" },
+    "strata": { "$ref": "#/$defs/secs" }
   },
   "additionalProperties": false,
   "$defs": { "secs": { "type": "integer", "minimum": 1 } }

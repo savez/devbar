@@ -298,5 +298,15 @@
     ],
     "checkedAt": "2026-01-01T00:00:00Z",
     "rc": 0
+  },
+  "strata": {
+    "status": "action",
+    "count": 1,
+    "summary": "Strata: nuova versione 0.1.97",
+    "items": [],
+    "checkedAt": "2026-01-01T00:00:00Z",
+    "installed": "0.1.96",
+    "latest": "0.1.97",
+    "rc": 0
   }
 }

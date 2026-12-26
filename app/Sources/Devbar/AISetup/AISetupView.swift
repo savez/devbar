@@ -44,7 +44,7 @@ struct AISetupView: View {
                 OptimizationsSection(tools: tools, codeMode: actions.codeMode)
             }
 
-            EnginesSection(model: actions.engines)
+            EnginesSection(model: actions.engines, update: AllChecks(rows: store.results, raw: store.raw).strataUpdate)
 
             Section("Harness gestiti") {
                 ForEach(settings.harnessRows, id: \.id) { h in

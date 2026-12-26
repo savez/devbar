@@ -4,10 +4,11 @@ import DevbarCore
 /// Motori di inferenza locali: installa, rimuovi il motore, rimuovi i modelli (sempre con piano).
 struct EnginesSection: View {
     let model: EnginesModel
+    let update: StrataRelease?
 
     var body: some View {
         Section("Motori di inferenza locali") {
-            ForEach(model.engines) { EngineSetupRow(engine: $0, model: model) }
+            ForEach(model.engines) { EngineSetupRow(engine: $0, model: model, update: $0.id == "strata" ? update : nil) }
             if model.loadFailed { Text("stato non disponibile").foregroundStyle(.red) }
             if let e = model.confirmation.error { Text(e).font(.caption).foregroundStyle(.red) }
             Text("Installazione e rimozione si aprono nel terminale, dopo la conferma del piano. Rimuovere il motore non cancella i modelli; quelli nella cache di Hugging Face restano sempre.")
@@ -27,6 +28,7 @@ struct EnginesSection: View {
 private struct EngineSetupRow: View {
     let engine: InferenceEngine
     let model: EnginesModel
+    let update: StrataRelease?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -50,6 +52,7 @@ private struct EngineSetupRow: View {
             .controlSize(.small)
             .disabled(model.confirmation.busy)
             Text(engine.advantages).font(.caption).foregroundStyle(.secondary)
+            if let update { Text(update.note).font(.caption).foregroundStyle(.orange) }
             if engine.hasModels {
                 Text("Modelli: \(Fmt.gb(engine.models.bytes))").font(.caption).foregroundStyle(.secondary)
             }

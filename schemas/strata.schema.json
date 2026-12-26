@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "check strata",
+  "description": "Nuova versione di Strata (lib/checks/strata.sh). action con count 1 se latest è più recente di installed. unconfigured se Strata non è installato.",
+  "allOf": [
+    {
+      "$ref": "defs.schema.json#/$defs/checkEnvelope"
+    },
+    {
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ok",
+              "action"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "installed",
+          "latest"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "installed": {
+      "$ref": "#/$defs/version"
+    },
+    "latest": {
+      "$ref": "#/$defs/version"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)+$"
+    }
+  }
+}

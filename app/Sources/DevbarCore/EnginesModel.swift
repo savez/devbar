@@ -58,6 +58,22 @@ public struct InferenceEngine: Decodable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// Versioni di Strata, dal check `strata` (oMLX viene da Homebrew ed è già tra i suoi pacchetti).
+public struct StrataRelease: Decodable, Equatable, Sendable {
+    public var installed: String
+    public var latest: String
+
+    /// L'aggiornamento lo fa Strata: chiede lui cosa fare se un modello è in esecuzione.
+    public var note: String { "nuova versione \(latest): strata update" }
+}
+
+public extension AllChecks {
+    /// nil se Strata è aggiornato, assente o non controllato.
+    var strataUpdate: StrataRelease? {
+        rows["strata"]?.state == .action ? typed(StrataRelease.self, "strata") : nil
+    }
+}
+
 /// Motori di inferenza locali: stato per il pannello, installazione e rimozione in AI setup.
 /// Fuori da `check all`: lo stato si rilegge spesso, ma solo con una finestra aperta (`poll`).
 @Observable @MainActor
@@ -76,6 +92,11 @@ public final class EnginesModel {
     }
 
     public var running: [InferenceEngine] { engines.filter(\.running) }
+
+    /// Righe del pannello: motori accesi, e Strata anche da spento se c'è una versione nuova.
+    public func panelRows(strataUpdate: StrataRelease?) -> [InferenceEngine] {
+        engines.filter { $0.running || ($0.id == "strata" && strataUpdate != nil) }
+    }
 
     public func load() async {
         struct Status: Decodable { var engines: [InferenceEngine] }

@@ -16,6 +16,8 @@ struct EnginesModelTests {
         let m = try await loaded(FakeActions())
         #expect(m.engines.map(\.id) == ["strata", "omlx"])
         #expect(m.running.map(\.id) == ["omlx"])
+        #expect(m.panelRows(strataUpdate: nil).map(\.id) == ["omlx"])
+        #expect(m.panelRows(strataUpdate: StrataRelease(installed: "0.1.96", latest: "0.1.97")).map(\.id) == ["strata", "omlx"])
         #expect(m.running.first?.dashboardURL?.absoluteString == "http://127.0.0.1:8000/admin/dashboard")
         #expect(m.engines.allSatisfy { !$0.badge.isEmpty && !$0.advantages.isEmpty })
     }
