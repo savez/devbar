@@ -37,13 +37,6 @@ check_tokensave() {
   emit ok 0 "tokensave: $missed turni sostituibili" "[]" "$extra"
 }
 
-# check_tokeneconomizer: devbar non lo installa più. Riga solo se il plugin c'è in un harness
-# (su qualsiasi harness supportato, scelto o no): serve a consigliarne la rimozione.
-check_tokeneconomizer() {
-  ai_tokeneconomizer_installed || emit unconfigured 0 "TokenEconomizer non installato"
-  emit ok 0 "TokenEconomizer installato: se ne consiglia la rimozione" "[]" '{"installed":true}'
-}
-
 # _caveman_canonical_mode <valore>: modalità canonica del plugin (valori legacy mappati).
 # Vuoto o sconosciuto: "caveman", come il default del plugin.
 _caveman_canonical_mode() {

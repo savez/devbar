@@ -19,7 +19,6 @@ struct AIToolsModelTests {
         "rtk": statusJSON("rtk", [("claude", "installed"), ("opencode", "installed")]),
         "caveman": statusJSON("caveman", [("claude", "installed"), ("opencode", "missing")]),
         "tokensave": statusJSON("tokensave", [("claude", "installed"), ("opencode", "missing")]),
-        "tokeneconomizer": statusJSON("tokeneconomizer", installed: false, [("claude", "missing"), ("opencode", "unsupported")]),
         "statusline": statusJSON("statusline", [("claude", "missing"), ("opencode", "unsupported")]),
     ]
 
@@ -31,10 +30,10 @@ struct AIToolsModelTests {
         let m = AIToolsModel(runner: fake(all), configStore: store(harnesses: ["claude", "opencode"]))
         await m.load()
         #expect(m.phase == .ready && m.hasManagedHarness)
-        #expect(m.rows.map(\.id) == ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"])
-        #expect(m.rows.map(\.display) == ["RTK", "caveman", "tokensave", "TokenEconomizer", "statusline"])
-        #expect(m.rows.map(\.state) == [.on, .partial, .partial, .off, .off])
-        #expect(m.rows.map(\.binaryMissing) == [false, false, false, true, false])
+        #expect(m.rows.map(\.id) == ["rtk", "caveman", "tokensave", "statusline"])
+        #expect(m.rows.map(\.display) == ["RTK", "caveman", "tokensave", "statusline"])
+        #expect(m.rows.map(\.state) == [.on, .partial, .partial, .off])
+        #expect(m.rows.map(\.binaryMissing) == [false, false, false, false])
     }
 
     @Test func toggleOffPlansUninstallForInstalledManagedHarnesses() async {
@@ -61,28 +60,6 @@ struct AIToolsModelTests {
         #expect(f.confirmed == [["run", "ai-uninstall", "tokensave", "claude", "--yes"]])
         #expect(applied == 1)
         #expect(f.calls.filter { $0 == ["run", "ai-status", "tokensave"] }.count == 2)   // load + dopo la conferma
-    }
-
-    @Test func tokenEconomizerRemovalCoversUnmanagedHarnesses() async {
-        var s = all
-        s["tokeneconomizer"] = statusJSON("tokeneconomizer", installed: true, [("claude", "missing"), ("copilot", "installed"), ("opencode", "unsupported")])
-        let f = fake(s)
-        f.responses["run ai-uninstall tokeneconomizer copilot"] = (0, "{\"plan\":true,\"commands\":[\"copilot plugin uninstall x\"]}")
-        let m = AIToolsModel(runner: f, configStore: store(harnesses: ["claude"]))
-        await m.load()
-        #expect(m.rows.first { $0.id == "tokeneconomizer" }?.state == .partial)
-        await m.requestToggle("tokeneconomizer", on: false)
-        #expect(f.calls.last == ["run", "ai-uninstall", "tokeneconomizer", "copilot"])
-    }
-
-    @Test func tokenEconomizerCannotBeTurnedOn() async {
-        let f = fake(all)
-        let m = AIToolsModel(runner: f, configStore: store(harnesses: ["claude"]))
-        await m.load()
-        let before = f.calls.count
-        await m.requestToggle("tokeneconomizer", on: true)
-        #expect(f.calls.count == before)
-        #expect(!m.confirmation.dialogShown)
     }
 
     @Test func cavemanSwitchOffAndMissingPluginPlanNothing() async {

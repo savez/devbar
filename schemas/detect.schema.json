@@ -38,12 +38,11 @@
     },
     "aiTools": {
       "type": "object",
-      "required": ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"],
+      "required": ["rtk", "caveman", "tokensave", "statusline"],
       "properties": {
         "rtk": { "type": "boolean" },
         "caveman": { "type": "boolean" },
         "tokensave": { "type": "boolean" },
-        "tokeneconomizer": { "type": "boolean" },
         "statusline": { "type": "boolean" }
       },
       "additionalProperties": false

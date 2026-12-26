@@ -208,28 +208,3 @@ absent() { # absent <tool> <check>
   absent claude-usage claude-usage
   [ "$status" -eq 3 ]
 }
-
-# --- tokeneconomizer: solo rilevamento, per consigliarne la rimozione ---
-
-@test "tokeneconomizer: plugin assente -> rc 3, unconfigured" {
-  make_stub claude
-  export STUB_CLAUDE_PLUGIN_FIXTURE=plugins-none.json
-  run --separate-stderr "$DEVBAR" check tokeneconomizer
-  [ "$status" -eq 3 ]
-  [ "$(jq -r .status <<<"$output")" = unconfigured ]
-}
-
-@test "tokeneconomizer: plugin abilitato in claude -> installed true, anche senza harness scelti" {
-  make_stub claude
-  export STUB_CLAUDE_PLUGIN_FIXTURE=plugins-te-enabled.json
-  run --separate-stderr "$DEVBAR" check tokeneconomizer
-  [ "$status" -eq 1 ]
-  [ "$(jq -r .installed <<<"$output")" = true ]
-}
-
-@test "tokeneconomizer: plugin disabilitato -> non installato" {
-  make_stub claude
-  export STUB_CLAUDE_PLUGIN_FIXTURE=plugins-te-disabled.json
-  run --separate-stderr "$DEVBAR" check tokeneconomizer
-  [ "$status" -eq 3 ]
-}

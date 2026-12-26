@@ -44,8 +44,6 @@ write_config "{\"repoRoots\":[\"$ROOT\"],\"scanDepth\":4,\"harnesses\":[]}"
 mkdir -p "$HOME/.config/caveman" "$HOME/.claude/plugins/cache/caveman/caveman/4.10.0"
 echo '{"defaultMode":"ultracave"}' >"$HOME/.config/caveman/config.json"
 echo '{"enabledPlugins":{"caveman@caveman":true}}' >"$HOME/.claude/settings.json"
-# TokenEconomizer: plugin abilitato in Claude Code (il check lo segnala come installato).
-export STUB_CLAUDE_PLUGIN_FIXTURE=plugins-te-enabled.json
 mkdir -p "$TMP/Applications/Cork.app"
 export DEVBAR_APPLICATIONS_DIR="$TMP/Applications"
 
@@ -116,7 +114,6 @@ fixture colima check colima
 fixture kiri check kiri
 fixture rtk check rtk
 fixture tokensave check tokensave
-fixture tokeneconomizer check tokeneconomizer
 fixture caveman check caveman
 fixture claude-usage check claude-usage
 fixture harnesses check harnesses

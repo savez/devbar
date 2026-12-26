@@ -125,7 +125,6 @@ record tokensave-discover tokensave --version -- tokensave discover --json --sin
 record colima-list colima version -- colima list --json || FAIL=1
 record docker-stats docker --version -- docker stats --no-stream --format json || FAIL=1
 record claude-usage-status claude-usage --version -- claude-usage --status || FAIL=1
-record claude-plugin-list claude --version -- claude plugin list --json || FAIL=1
 
 if [ -d "$SAMPLE" ]; then
   # gli audit girano nella cartella di esempio (sottoshell: nessun effetto sulla cartella corrente)

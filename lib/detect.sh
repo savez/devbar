@@ -60,7 +60,7 @@ cmd_detect() {
 }
 
 # Strumenti dell'AI setup mostrati nel pannello (ordine dei pulsanti).
-DEVBAR_AI_TOOLS="rtk caveman tokensave tokeneconomizer statusline"
+DEVBAR_AI_TOOLS="rtk caveman tokensave statusline"
 
 # detect_ai_tools: {"<tool>":bool}: true se almeno un harness installato è supportato.
 detect_ai_tools() {
@@ -92,7 +92,7 @@ check_harnesses() {
   emit ok 0 "nessun nuovo harness" "[]"
 }
 
-DEVBAR_ALL_CHECKS="brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave tokeneconomizer caveman claude-usage harnesses advisories strata"
+DEVBAR_ALL_CHECKS="brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave caveman claude-usage harnesses advisories strata"
 
 # Timeout di ogni check dentro check all (secondi). npm/composer audit scorrono
 # tutti i repo, uno dopo l'altro, e brew-outdated può lanciare `brew update`: più tempo. DEVBAR_CHECK_TIMEOUT (intero > 0)

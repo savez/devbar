@@ -166,8 +166,6 @@ public struct PanelModel: Equatable, Sendable {
     public var caveman: CavemanPanel?
     public var cavemanMode: String? { caveman?.mode.rawValue }
     public var cavemanVersion: String? { caveman?.version }
-    /// TokenEconomizer è ancora installato: il pannello consiglia di rimuoverlo (non si installa più).
-    public var tokenEconomizerInstalled: Bool
     /// Una riga per strumento, nell'ordine RTK, tokensave, caveman.
     public var tokenRows: [TokenToolRow]
     /// Somma dei token risparmiati da RTK e tokensave; nil se nessuno dei due ha dati.
@@ -179,7 +177,7 @@ public struct PanelModel: Equatable, Sendable {
     public var usageWeekReset: String?
     public var usageNote: String?
     public var showsTokenSection: Bool {
-        rtkState != .hidden || tokensaveState != .hidden || tokenEconomizerInstalled
+        rtkState != .hidden || tokensaveState != .hidden
     }
     /// "Limiti di Claude": sezione a parte, non fa parte dei risparmi.
     public var showsLimits: Bool { usageState != .hidden }
@@ -237,10 +235,6 @@ public struct PanelModel: Equatable, Sendable {
         tokensave = tokensaveState == .shown ? ts : nil
         tokensaveLine = ts.map { "tokensave \(Fmt.tokens($0.saved)) risparmiati, \($0.missedTurns) occasioni perse" }
             ?? (all.rows["tokensave"]?.summary ?? "")
-
-        // TokenEconomizer: nessuna riga tra i risparmi, solo il consiglio di rimozione se installato
-        let te = all.typed(TokenEconomizerStatus.self, "tokeneconomizer")
-        tokenEconomizerInstalled = te?.installed ?? false
 
         // caveman: solo se installato
         if let cv = all.typed(CavemanStatus.self, "caveman"), cv.result.state != .unconfigured {

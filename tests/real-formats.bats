@@ -354,11 +354,3 @@ _rec_setup() {
   run bash -c "source <(sed -n '/^ro_allowed()/,/^have()/p' '$DEVBAR_REPO/scripts/record-fixtures.sh' | sed '\$d'); ro_allowed brew install wget || echo rifiutato; ro_allowed brew upgrade || echo rifiutato; ro_allowed docker rm x || echo rifiutato"
   [ "$(grep -c rifiutato <<<"$output")" = 3 ]
 }
-
-@test "reale: TokenEconomizer da claude plugin list --json" {
-  export STUB_CLAUDE_PLUGIN_FIXTURE="$(latest claude-plugin-list)"
-  run --separate-stderr "$DEVBAR" run ai-status tokeneconomizer
-  [ "$status" -eq 0 ]
-  [ "$(jq -r '.harnesses[] | select(.id=="claude").state' <<<"$output")" = installed ]
-  schema_ok ai-status "$output"
-}
