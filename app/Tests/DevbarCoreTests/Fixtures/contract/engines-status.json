@@ -3,8 +3,8 @@
     {
       "id": "strata",
       "name": "Strata",
-      "installed": false,
-      "removable": false,
+      "installed": true,
+      "removable": true,
       "state": "stopped",
       "detail": null,
       "dashboard": null,

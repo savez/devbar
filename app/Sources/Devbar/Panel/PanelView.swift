@@ -47,8 +47,10 @@ struct PanelView: View {
     /// Righe nell'ordine del pannello; la linea di separazione va tra una riga e la successiva,
     /// mai sopra la prima.
     @ViewBuilder private func rows(_ model: PanelModel, open: DetailsOpener) -> some View {
+        let update = AllChecks(rows: store.results, raw: store.raw).strataUpdate
+        let engines = actions.engines.panelRows(strataUpdate: update)
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
-                     actions.kiri.readout != nil, !actions.engines.running.isEmpty, model.showsTokenSection, model.showsLimits]
+                     actions.kiri.readout != nil, !engines.isEmpty, model.showsTokenSection, model.showsLimits]
         let line = { (i: Int) in shown[..<i].contains(true) }
         if shown[0] {
             BrewRow(model: model, actions: actions, open: open)
@@ -75,9 +77,9 @@ struct PanelView: View {
         }
         if shown[4] {
             if line(4) { Divider() }
-            ForEach(actions.engines.running) { e in
-                if e.id != actions.engines.running.first?.id { Divider() }
-                EngineRow(engine: e)
+            ForEach(engines) { e in
+                if e.id != engines.first?.id { Divider() }
+                EngineRow(engine: e, update: update)
             }
         }
         if shown[5] {

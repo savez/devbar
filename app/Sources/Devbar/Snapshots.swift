@@ -47,7 +47,7 @@ enum Snapshots {
                 render(PanelView(store: store, actions: actions, loadsOnAppear: false)
                         .background(Color(nsColor: .windowBackgroundColor)),
                        width: 380, height: nil, dark: dark, to: out.appendingPathComponent("panel-\(suffix).png"))
-                render(Form { EnginesSection(model: actions.engines) }.formStyle(.grouped), width: 560, height: nil, dark: dark,
+                render(Form { EnginesSection(model: actions.engines, update: AllChecks(rows: store.results, raw: store.raw).strataUpdate) }.formStyle(.grouped), width: 560, height: nil, dark: dark,
                        to: out.appendingPathComponent("engines-\(suffix).png"))
                 for area in Area.detailsAreas {
                     actions.detailsArea = area
