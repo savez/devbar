@@ -238,6 +238,33 @@ struct StatusStoreTests {
         #expect(await runner.count("check all") == 2)
     }
 
+    /// I limiti di Claude non aspettano `check all`: con un controllo lento in corso il pannello
+    /// mostrerebbe la finestra di 5 ore già azzerata.
+    @Test func testPanelOpenedUpdatesUsageDuringSlowCheckAll() async {
+        func usage(_ pct: Int, _ at: String) -> String {
+            row("ok", rc: 1, extra: #","checkedAt":"\#(at)","usage":{"c_pct":\#(pct),"auth":"valid"}"#)
+        }
+        func shown(_ s: StatusStore) -> Double? {
+            PanelModel(all: AllChecks(rows: s.results, raw: s.raw)).usageFiveHour
+        }
+        let old = allJSON(rows(["claude-usage": usage(100, "2026-12-26T18:50:00Z")]))
+        let runner = FakeRunner(["check all": .init(rc: 1, stdout: old)])
+        let store = makeStore(runner)
+        await store.refresh(force: false)
+        #expect(shown(store) == 100)
+
+        await runner.set("check all", .init(rc: 1, stdout: old, delay: 0.5))
+        await runner.set("check claude-usage", .init(rc: 1, stdout: usage(2, "2026-12-26T19:22:00Z")))
+        let slow = Task { await store.refresh(force: true) }
+        while !store.isRefreshing { await Task.yield() }
+        await store.panelOpened()
+        #expect(store.isRefreshing)
+        #expect(shown(store) == 2)
+        // La riga più vecchia di check all non sovrascrive quella appena letta.
+        await slow.value
+        #expect(shown(store) == 2)
+    }
+
     @Test func testConcurrentRefreshRunsOnce() async {
         let runner = FakeRunner(["check all": .init(rc: 1, stdout: allJSON(quietRows), delay: 0.05)])
         let store = makeStore(runner)

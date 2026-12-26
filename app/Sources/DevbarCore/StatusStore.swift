@@ -20,7 +20,7 @@ public final class StatusStore {
     }
     /// Azioni lunghe in background (colima start/stop, ai-install e project-apply con --yes).
     public nonisolated static let defaultLongActionTimeout: TimeInterval = 600
-    /// `panelOpened()` rilancia solo se l'ultimo refresh è più vecchio di così.
+    /// `panelOpened()` rilancia `check all` solo se l'ultimo refresh è più vecchio di così.
     public static let panelThrottle: TimeInterval = 5 * 60
 
     public private(set) var results: [String: CheckResult] = [:]
@@ -125,14 +125,35 @@ public final class StatusStore {
         }
         engineBusy = false
         refreshError = nil
+        let usage = Self.usageCheck
+        // Limiti letti da `refreshUsage()` mentre `check all` girava: vince il dato più recente.
+        let newerUsage = (results[usage]?.checkedAt ?? "") > (all.rows[usage]?.checkedAt ?? "")
+            ? (results[usage], raw[usage]) : nil
         results = all.rows
         raw = all.raw
+        if let newerUsage { (results[usage], raw[usage]) = newerUsage }
         lastRefresh = now()
         onResults?(all)
     }
 
-    /// Apertura del pannello: rilancia solo se l'ultimo refresh ha più di 5 minuti.
+    private nonisolated static let usageCheck = "claude-usage"
+
+    /// Solo i limiti di Claude, anche durante un `check all` (che può durare minuti).
+    /// Prima del primo `check all` non fa nulla; output non valido: dato precedente mantenuto.
+    private func refreshUsage() async {
+        let name = Self.usageCheck
+        guard results[name] != nil else { return }
+        let r = await runner.run(["check", name], timeout: Self.checkTimeouts[name] ?? 60)
+        guard let row = try? JSONDecoder().decode(CheckResult.self, from: r.stdout),
+              let json = try? JSONDecoder().decode(JSONValue.self, from: r.stdout) else { return }
+        results[name] = row
+        raw[name] = json
+    }
+
+    /// Apertura del pannello: aggiorna sempre i limiti di Claude; il resto solo se l'ultimo
+    /// refresh ha più di 5 minuti.
     public func panelOpened() async {
+        await refreshUsage()
         if let last = lastRefresh, now().timeIntervalSince(last) < Self.panelThrottle { return }
         await refresh(force: false)
     }
