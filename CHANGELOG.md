@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/savez/devbar/compare/v0.18.0...v0.19.0) (2026-12-26)
+
+
+### Features
+
+* **app:** motori di inferenza locali Strata e oMLX in AI setup e nel pannello ([#65](https://github.com/savez/devbar/issues/65)) ([1f7f50f](https://github.com/savez/devbar/commit/1f7f50f724c78dcaad8aede3422252fc6780d7ef))
+
+
+### Bug Fixes
+
+* **app:** limiti di Claude aggiornati all'apertura del pannello ([#63](https://github.com/savez/devbar/issues/63)) ([2fd2e7a](https://github.com/savez/devbar/commit/2fd2e7a60fac6d80ea538b2b5a946740f8f6b8bd))
+
 ## [0.18.0](https://github.com/savez/devbar/compare/v0.17.0...v0.18.0) (2026-12-23)
 
 
