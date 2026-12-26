@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/savez/devbar/compare/v0.20.0...v0.21.0) (2026-12-26)
+
+
+### Features
+
+* **app:** tolto TokenEconomizer da devbar ([#68](https://github.com/savez/devbar/issues/68)) ([c97eff5](https://github.com/savez/devbar/commit/c97eff54d7313a66ac23376ffb8bf5d227d19bca))
+
 ## [0.20.0](https://github.com/savez/devbar/compare/v0.19.0...v0.20.0) (2026-12-26)
 
 
