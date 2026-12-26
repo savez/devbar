@@ -40,7 +40,7 @@ with a number and a colour, and gives you a button to fix each one.
 | **Recent advisories** | Critical and high advisories from the last few days, from the [smzstudio.it/advisories](https://smzstudio.it/advisories/) feed, searchable by package or CVE in Details. CSIRT Italia alerts sit on a separate line and don't count toward the number. |
 | **colima** | Status, CPU, RAM and containers; start and stop. |
 | **Tokens saved** | RTK, tokensave and Claude Code usage at a glance. |
-| **AI tools** | In Settings → AI setup: global switches that install or uninstall (with a confirmation plan) RTK, caveman, tokensave, [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) and the statusline on the harnesses you pick; with Claude Code enabled you also get the statusline and Code Mode (experimental optimisation, with a link to the docs) (Claude Code, OpenCode, Copilot…). In the same window you pick a project, see what is missing (RTK, caveman, tokensave, TokenEconomizer, `AGENTS.md`) and fix it: it writes the tokensave rules into `AGENTS.md` and, for Claude Code, the `CLAUDE.md -> AGENTS.md` symlink, without losing existing content. |
+| **AI tools** | In Settings → AI setup: global switches that install or uninstall (with a confirmation plan) RTK, caveman, tokensave and the statusline on the harnesses you pick; with Claude Code enabled you also get the statusline and Code Mode (experimental optimisation, with a link to the docs) (Claude Code, OpenCode, Copilot…). In the same window you pick a project, see what is missing (RTK, caveman, tokensave, `AGENTS.md`) and fix it: it writes the tokensave rules into `AGENTS.md` and, for Claude Code, the `CLAUDE.md -> AGENTS.md` symlink, without losing existing content. |
 | **Local inference engines** | In AI setup you install [Strata](https://github.com/Niko1221/Strata) (`curl`) or [oMLX](https://github.com/jundot/omlx) (Homebrew) and remove engine and models separately. When either is starting or running it shows in the panel, with a link to its dashboard. A new Strata version is flagged too; oMLX is covered by the Homebrew packages. |
 | **SkillSpector** | The "Scan skill" button in the panel opens a window: pick a folder, a file or a git URL and get a score, severity and findings; the report (JSON, Markdown or SARIF) lives in `~/Library/Application Support/devbar/skillspector/`. Always without an LLM. If it is missing, devbar offers to install it (with a confirmation plan). |
 | **Claude Code statusline** | Including the minutes left on the prompt cache. |
@@ -57,7 +57,7 @@ You need macOS 14 or later and [Homebrew](https://brew.sh) with `jq` (`brew inst
 Download `devbar-x.y.z.zip` from the [latest release](https://github.com/savez/devbar/releases/latest), then:
 
 ```bash
-unzip devbar-*.zip -d devbar && cd devbar
+cd "$(mktemp -d)" && unzip ~/Downloads/devbar-X.Y.Z.zip
 ./install.sh
 ```
 
@@ -65,7 +65,7 @@ The icon appears in the menu bar and devbar starts by itself at every login. Wit
 you can download and install in one go:
 
 ```bash
-gh release download --repo savez/devbar --pattern 'devbar-*.zip' && unzip devbar-*.zip -d devbar && cd devbar && ./install.sh
+cd "$(mktemp -d)" && gh release download --repo savez/devbar --pattern 'devbar-*.zip' && unzip -q devbar-*.zip && ./install.sh
 ```
 
 **Updating**: same steps with the new version's zip. The configuration in

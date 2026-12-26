@@ -104,14 +104,8 @@ struct AISetupView: View {
     }
 }
 
-/// Senza la statusline; TokenEconomizer solo se già presente (non si installa più).
-private func visibleRows(_ rows: [ToolRow]) -> [ToolRow] {
-    rows.filter { row in
-        if row.id == "statusline" { return false }
-        if row.id == AIToolsModel.removalOnly { return !row.binaryMissing }
-        return true
-    }
-}
+/// Senza la statusline, che sta tra le ottimizzazioni.
+private func visibleRows(_ rows: [ToolRow]) -> [ToolRow] { rows.filter { $0.id != "statusline" } }
 
 private func label(_ s: SwitchState) -> String {
     switch s {
@@ -122,7 +116,7 @@ private func label(_ s: SwitchState) -> String {
     }
 }
 
-/// RTK, tokensave, TokenEconomizer: l'interruttore installa o disinstalla (sempre con piano).
+/// RTK, tokensave: l'interruttore installa o disinstalla (sempre con piano).
 private struct ToolSwitchRow: View {
     let row: ToolRow
     let tools: AIToolsModel
@@ -134,10 +128,7 @@ private struct ToolSwitchRow: View {
                 .disabled(row.state == .unavailable || tools.confirmation.busy)
             Spacer()
             if row.binaryMissing { Text("non installato").font(.caption).foregroundStyle(.orange) }
-            if row.id == AIToolsModel.removalOnly {
-                Text("rimozione consigliata").font(.caption).foregroundStyle(.orange)
-            }
-            if row.state == .partial && row.id != AIToolsModel.removalOnly {
+            if row.state == .partial {
                 Button("Completa") { Task { await tools.requestToggle(row.id, on: true) } }
                     .controlSize(.small).disabled(tools.confirmation.busy)
             }

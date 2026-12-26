@@ -151,7 +151,6 @@ struct CertAlertsRow: View {
 /// Una riga per strumento: colore, nome, numero (o stato) e una frase su cosa misura.
 /// Il grafico a barre sta nella riga di RTK, perché è di RTK.
 struct TokensRow: View {
-    @Environment(\.openWindow) private var openWindow
     let model: PanelModel
     let actions: PanelActions
     let open: DetailsOpener
@@ -162,17 +161,6 @@ struct TokensRow: View {
                    busy: actions.isRunning("tokens"), onDetails: { open(.tokens) }) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(model.tokenRows) { row in TokenToolLine(row: row) }
-                if model.tokenEconomizerInstalled {
-                    HStack(spacing: 8) {
-                        Text("Rimuovi TokenEconomizer").font(Typo.note).foregroundStyle(.orange).fixedSize()
-                            .padding(.horizontal, 7).padding(.vertical, 1)
-                            .overlay(Capsule().stroke(Color.orange, lineWidth: 1))
-                        Text("Non dà vantaggi misurabili: si può togliere da AI setup.")
-                            .font(Typo.note).foregroundStyle(.secondary).lineLimit(2)
-                        Spacer(minLength: 4)
-                        Button("AI setup") { openWindow(id: WindowID.aiSetup) }.controlSize(.small)
-                    }
-                }
                 let inits = initTools
                 if !inits.isEmpty {
                     HStack(spacing: 6) {

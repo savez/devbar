@@ -324,17 +324,6 @@ public struct TokensaveGain: Decodable, Equatable, Sendable {
     }
 }
 
-public struct TokenEconomizerStatus: Decodable, Equatable, Sendable {
-    public var result: CheckResult
-    /// Plugin presente in almeno un harness: devbar non lo installa più e ne consiglia la rimozione.
-    public var installed: Bool
-    public init(from decoder: Decoder) throws {
-        result = try CheckResult(from: decoder)
-        let c = try top(decoder)
-        installed = c.opt("installed") ?? false
-    }
-}
-
 public struct CavemanStatus: Decodable, Equatable, Sendable {
     public var result: CheckResult
     /// Modalità canonica (valori legacy già mappati dal motore). nil se assente o "".

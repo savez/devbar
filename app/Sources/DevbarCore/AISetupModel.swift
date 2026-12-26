@@ -7,7 +7,7 @@ public enum SwitchState: Equatable, Sendable { case on, partial, off, unavailabl
 /// Logica pura dell'AI setup. Nessuna scelta sta nelle viste.
 public enum AISetup {
     /// Strumenti noti, nome per la CLI.
-    public static let tools = ["rtk", "caveman", "tokensave", "tokeneconomizer", "statusline"]
+    public static let tools = ["rtk", "caveman", "tokensave", "statusline"]
     /// Strumenti il cui binario si può installare con `tool-install`.
     public static let binaryInstallable: Set<String> = ["rtk", "tokensave"]
 
@@ -57,7 +57,7 @@ public enum AISetup {
                                              statuses: [AIStatus]) -> [ConfirmableAction] {
         let others = Set(otherManaged).subtracting([new])
         return statuses.compactMap { s in
-            guard s.installed, s.tool != "tokeneconomizer",
+            guard s.installed,
                   let mine = s.harnesses.first(where: { $0.id == new })?.state,
                   mine == "missing" || mine == "outdated",
                   s.harnesses.contains(where: { others.contains($0.id) && $0.state == "installed" })
