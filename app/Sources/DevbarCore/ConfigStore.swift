@@ -19,6 +19,9 @@ public struct DevbarConfig: Codable, Equatable, Sendable {
     /// Finestra del risparmio tokensave: "all", "30d", "7d" o "today".
     public var tokensaveRange: String = "all"
 
+    /// Installa da solo le nuove release di devbar; spento: solo notifica.
+    public var autoUpdate: Bool = false
+
     public static let tokensaveRangeValues = ["all", "30d", "7d", "today"]
     public static let vulnCheckValues = ["12h", "1d", "1w"]
     public static let brewCheckValues = [1, 3, 6, 12, 24]
@@ -26,7 +29,7 @@ public struct DevbarConfig: Codable, Equatable, Sendable {
     public init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case repoRoots, scanDepth, dailyCheckTime, harnesses, brewExclude, terminal, launchAtLogin, vulnCheckEvery, brewCheckHours, advisoriesDays, tokensaveRange
+        case repoRoots, scanDepth, dailyCheckTime, harnesses, brewExclude, terminal, launchAtLogin, vulnCheckEvery, brewCheckHours, advisoriesDays, tokensaveRange, autoUpdate
     }
 
     /// Tollerante: chiavi mancanti o di tipo errato tornano al default.
@@ -40,6 +43,7 @@ public struct DevbarConfig: Codable, Equatable, Sendable {
         brewExclude = (try? c.decodeIfPresent([String].self, forKey: .brewExclude)) ?? d.brewExclude
         terminal = (try? c.decodeIfPresent(String.self, forKey: .terminal)) ?? d.terminal
         launchAtLogin = (try? c.decodeIfPresent(Bool.self, forKey: .launchAtLogin)) ?? d.launchAtLogin
+        autoUpdate = (try? c.decodeIfPresent(Bool.self, forKey: .autoUpdate)) ?? d.autoUpdate
         // Valori fuori elenco: default, come fa il motore.
         let v = (try? c.decodeIfPresent(String.self, forKey: .vulnCheckEvery)) ?? d.vulnCheckEvery
         vulnCheckEvery = Self.vulnCheckValues.contains(v) ? v : d.vulnCheckEvery

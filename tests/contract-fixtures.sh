@@ -105,6 +105,9 @@ ln -s "$HOME/.local/share/strata/terminal/0.1.96" "$HOME/.local/share/strata/ter
 printf '#!/bin/sh\n' >"$HOME/.local/share/strata/terminal/0.1.96/bin/strata"
 chmod +x "$HOME/.local/share/strata/terminal/0.1.96/bin/strata"
 echo '{"latest":"0.1.97"}' >"$DEVBAR_CACHE_DIR/strata-latest.json"
+export DEVBAR_INFO_PLIST="$TMP/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string 0.22.0" "$DEVBAR_INFO_PLIST" >/dev/null
+echo '{"latest":"0.23.0"}' >"$DEVBAR_CACHE_DIR/devbar-release.json"
 
 fixture brew-outdated check brew-outdated
 fixture brew-vulns check brew-vulns
@@ -119,6 +122,7 @@ fixture claude-usage check claude-usage
 fixture harnesses check harnesses
 fixture advisories check advisories
 fixture strata check strata
+fixture devbar check devbar
 fixture all check all
 fixture detect detect
 fixture repos repos

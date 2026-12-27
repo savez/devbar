@@ -43,7 +43,7 @@ public struct FeatureActionSpec: Sendable, Equatable {
 /// migrate restano scritte lì finché non diventano moduli.
 public enum FeatureRegistry {
     public static let actionSpecs: [FeatureActionSpec] = [ColimaFeature.actions, KiriFeature.actions, SkillSpectorModel.actions,
-                                                        EnginesModel.actions]
+                                                        EnginesModel.actions, UpdatesModel.actions]
 
     static func spec(forVerb verb: String) -> FeatureActionSpec? { actionSpecs.first { $0.owns(verb) } }
 }

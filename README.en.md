@@ -44,6 +44,7 @@ with a number and a colour, and gives you a button to fix each one.
 | **Local inference engines** | In AI setup you install [Strata](https://github.com/Niko1221/Strata) (`curl`) or [oMLX](https://github.com/jundot/omlx) (Homebrew) and remove engine and models separately. Installed ones show in the panel: start them, stop them and, when running, open their dashboard. A new Strata version is flagged too; oMLX is covered by the Homebrew packages. |
 | **SkillSpector** | The "Scan skill" button in the panel opens a window: pick a folder, a file or a git URL and get a score, severity and findings; the report (JSON, Markdown or SARIF) lives in `~/Library/Application Support/devbar/skillspector/`. Always without an LLM. If it is missing, devbar offers to install it (with a confirmation plan). |
 | **Claude Code statusline** | Including the minutes left on the prompt cache. |
+| **devbar updates** | A new release triggers a notification with the changelog and an Update button. In Settings you can have new versions install themselves (off by default). |
 | **Details** | Sortable tables in a window, not lists that expand inside the menu. |
 
 <p align="center">
@@ -68,7 +69,7 @@ you can download and install in one go:
 cd "$(mktemp -d)" && gh release download --repo savez/devbar --pattern 'devbar-*.zip' && unzip -q devbar-*.zip && ./install.sh
 ```
 
-**Updating**: same steps with the new version's zip. The configuration in
+**Updating**: use the Update button in the notification or panel, or the same steps with the new version's zip. The configuration in
 `~/.config/devbar` is left untouched. **Uninstalling**: `./install.sh uninstall` (the configuration stays).
 
 The app is ad-hoc signed, with no Developer ID and no notarisation: `install.sh` removes the
@@ -89,9 +90,9 @@ To install from source see [docs/SVILUPPO.md](docs/SVILUPPO.md) (in Italian).
 
 devbar writes to files that are not its own, so it follows rules:
 
-- **Nothing without confirmation**: every action that writes or installs shows the plan and asks for the go-ahead.
+- **Nothing without confirmation**: every action that writes or installs shows the plan and asks for the go-ahead. The one exception, if you turn it on: automatic devbar updates.
 - **Everything is undoable**: each change to other programs' files is logged with a backup. `devbar undo` restores it as it was, without overwriting what another program changed in the meantime.
-- **No server, no telemetry**: checks are local commands. The only network call devbar makes itself is downloading the public advisory feed from smzstudio.it, sending no data (`brew`, `npm` and `composer` make their own).
+- **No server, no telemetry**: checks are local commands. On its own devbar downloads the public advisory feed from smzstudio.it and reads the latest devbar and Strata releases from GitHub, sending no data (`brew`, `npm` and `composer` make their own).
 
 To report a vulnerability see [SECURITY.md](SECURITY.md).
 

@@ -67,7 +67,7 @@ neg() {
 
 @test "negativo: busta dei check senza status/count/summary/items/checkedAt" {
   local c k
-  for c in brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave caveman claude-usage harnesses advisories strata; do
+  for c in brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave caveman claude-usage harnesses advisories strata devbar; do
     for k in status count summary items checkedAt; do neg "$c" "del(.$k)"; done
   done
 }
@@ -92,7 +92,7 @@ neg() {
 @test "negativo: harnesses" { neg harnesses '.items[0] = 5'; neg harnesses '.items[0] = "vim"'; }
 @test "negativo: check all" {
   local c
-  for c in brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave caveman claude-usage harnesses advisories strata; do neg all "del(.[\"$c\"])"; done
+  for c in brew-outdated brew-vulns npm-audit composer-audit colima kiri rtk tokensave caveman claude-usage harnesses advisories strata devbar; do neg all "del(.[\"$c\"])"; done
   neg all 'del(.colima.profiles)'
   neg all 'del(.rtk.rc)'
   neg all '.caveman.active = 1'
@@ -112,6 +112,8 @@ neg() {
   neg caveman-mode.plan '.value = "commit"'
 }
 @test "negativo: tool-install" { neg tool-install 'del(.terminal)'; neg tool-install '.terminal = false'; }
+@test "negativo: devbar" { neg devbar 'del(.latest)'; }
+
 @test "negativo: strata" { neg strata 'del(.latest)'; neg strata '.installed = "v1"'; }
 @test "negativo: engines-status" {
   neg engines-status 'del(.engines[0].state)'

@@ -33,7 +33,7 @@ struct ContractTests {
 
     @Test func checkEnvelopeOfEveryCheck() throws {
         for name in ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk",
-                     "tokensave", "caveman", "claude-usage", "harnesses", "advisories", "strata"] {
+                     "tokensave", "caveman", "claude-usage", "harnesses", "advisories", "strata", "devbar"] {
             let o = try object(name)
             expectKeys(envelope, in: o, name)
             let r = try decode(CheckResult.self, name)
@@ -163,7 +163,7 @@ struct ContractTests {
     @Test func checkAll() throws {
         let all = try AllChecks.decode(data("all"))
         let names = ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk",
-                     "tokensave", "caveman", "claude-usage", "harnesses", "advisories", "strata"]
+                     "tokensave", "caveman", "claude-usage", "harnesses", "advisories", "strata", "devbar"]
         #expect(Set(all.rows.keys) == Set(names))
         for n in names {
             let o = try #require(all.raw[n])
@@ -250,6 +250,7 @@ struct ContractTests {
     @Test func strata() throws {
         let all = try AllChecks.decode(data("all"))
         #expect(all.strataUpdate == StrataRelease(installed: "0.1.96", latest: "0.1.97"))
+        #expect(all.devbarUpdate == DevbarRelease(installed: "0.22.0", latest: "0.23.0"))
     }
 
     @Test func skillspector() throws {

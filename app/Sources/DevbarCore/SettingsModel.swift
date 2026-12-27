@@ -162,6 +162,11 @@ public final class SettingsModel {
         persist { $0.tokensaveRange = id }
     }
 
+    public func setAutoUpdate(_ on: Bool) {
+        guard on != config.autoUpdate else { return }
+        persist { $0.autoUpdate = on }
+    }
+
     /// L'orario conta solo per "ogni giorno": ogni 12 ore e ogni settimana seguono la cache del motore.
     public var showsDailyTime: Bool { config.vulnCheckEvery == "1d" }
 
