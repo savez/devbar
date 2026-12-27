@@ -1,9 +1,10 @@
 import SwiftUI
 import DevbarCore
 
-/// Motore di inferenza in avvio o attivo, con il link alla sua dashboard; Strata anche se da aggiornare.
+/// Motore di inferenza installato: stato, Avvia/Ferma e, se attivo, il link alla sua dashboard.
 struct EngineRow: View {
     let engine: InferenceEngine
+    let model: EnginesModel
     let update: StrataRelease?
     @Environment(\.openURL) private var openURL
 
@@ -16,14 +17,22 @@ struct EngineRow: View {
     }
 
     var body: some View {
+        let error = model.toggleErrors[engine.id]
         ReadoutRow(title: engine.name, subtitle: engine.detail ?? "motore di inferenza",
-                   note: engine.id == "strata" ? update?.note : nil, content: { EmptyView() }, accessory: {
+                   note: error ?? (engine.id == "strata" ? update?.note : nil),
+                   busy: model.toggling == engine.id, content: { EmptyView() }, accessory: {
             HStack(spacing: 6) {
-                CapsuleBadge(text: engine.stateLabel, color: color)
+                if model.toggling != engine.id || engine.state == .starting {
+                    CapsuleBadge(text: engine.stateLabel, color: color)
+                }
                 if let url = engine.dashboardURL {
                     Button("Dashboard") { openURL(url) }.controlSize(.small)
                 }
+                Button(engine.toggleTitle) { Task { await model.toggle(engine) } }
+                    .controlSize(.small).disabled(model.busy)
             }
+            .fixedSize()
         })
+        .help(error ?? "")
     }
 }

@@ -115,7 +115,7 @@ engine() { jq -c --arg i "$1" ".engines[] | select(.id == \$i) | $2" <<<"$output
 @test "engine-remove omlx: stop e brew uninstall; app non Homebrew rifiutata" {
   run --separate-stderr "$DEVBAR" run engine-remove omlx --yes --here
   [ "$status" -eq 0 ]
-  grep -qx "stop" "$BATS_TEST_TMPDIR/omlx.calls"
+  grep -qx "services stop jundot/omlx/omlx" "$BATS_TEST_TMPDIR/brew.calls"
   grep -qx "uninstall --formula jundot/omlx/omlx" "$BATS_TEST_TMPDIR/brew.calls"
   make_stub omlx
   run --separate-stderr "$DEVBAR" run engine-remove omlx
@@ -141,4 +141,66 @@ engine() { jq -c --arg i "$1" ".engines[] | select(.id == \$i) | $2" <<<"$output
   run --separate-stderr "$DEVBAR" run engine-models-remove omlx --yes --here
   [ "$status" -eq 2 ]
   [ -f "$HOME/altrove/a" ]
+}
+
+# strata finto con preset: $1 = GB da scaricare, $2 = risposta dell'avvio, $3 = rc dell'avvio.
+strata_presets() {
+  cat >"$ROOT/terminal/0.1/bin/strata" <<STUB
+#!/bin/sh
+echo "\$*" >>"$BATS_TEST_TMPDIR/strata.calls"
+case "\$*" in
+  *--list-presets*) echo '{"presets":[{"name":"nuovo uno","last_used":"2026-12-26"},{"name":"vecchio","last_used":"2026-12-01"},{"name":"mai","last_used":null}]}' ;;
+  *--plan*) echo '{"plan":{"download":{"gb":$1,"engine_missing":false}}}' ;;
+  *--yes*) echo '$2'; exit $3 ;;
+esac
+STUB
+}
+
+@test "engine-start strata: ultimo preset usato, senza terminale" {
+  fake_strata '{"running":[]}'
+  strata_presets 0 '{"ok":true,"name":"nuovo uno"}' 0
+  run --separate-stderr "$DEVBAR" run engine-start strata
+  [ "$status" -eq 0 ]
+  grep -qx -- "launch --preset nuovo uno --yes --no-tui --output json" "$BATS_TEST_TMPDIR/strata.calls"
+  [ ! -e "$BATS_TEST_TMPDIR/osascript.calls" ]
+}
+
+@test "engine-start strata: file da scaricare o nessun preset -> procedura guidata nel terminale" {
+  fake_strata '{"running":[]}'
+  run --separate-stderr "$DEVBAR" run engine-start strata
+  [ "$(jq -r .terminal <<<"$output")" = true ]
+  strata_presets 40 '{"ok":true}' 0
+  run --separate-stderr "$DEVBAR" run engine-start strata
+  [ "$(jq -r .terminal <<<"$output")" = true ]
+  ! grep -q -- "--yes" "$BATS_TEST_TMPDIR/strata.calls"
+  [ "$(grep -c "do script" "$BATS_TEST_TMPDIR/osascript.calls")" = 2 ]
+}
+
+@test "engine-start strata: l'errore di Strata arriva all'app" {
+  fake_strata '{"running":[]}'
+  strata_presets 0 '{"ok":false,"error":{"code":5,"message":"memoria insufficiente"}}' 5
+  run --separate-stderr "$DEVBAR" run engine-start strata
+  [ "$status" -eq 2 ]
+  [ "$(jq -r .error <<<"$output")" = "memoria insufficiente" ]
+}
+
+@test "engine-start omlx: services run (non all'avvio del Mac), aspetta che risponda" {
+  fake_curl http://127.0.0.1:8000/health "$(cat "$DEVBAR_REPO/tests/fixtures/engines/omlx-health.json")"
+  run --separate-stderr "$DEVBAR" run engine-start omlx
+  [ "$status" -eq 0 ]
+  [ "$(cat "$BATS_TEST_TMPDIR/brew.calls")" = "services run jundot/omlx/omlx" ]
+  printf '#!/bin/sh\nexit 7\n' >"$BATS_TEST_TMPDIR/stubs/curl"
+  DEVBAR_ENGINE_WAIT=1 run --separate-stderr "$DEVBAR" run engine-start omlx
+  [ "$status" -eq 2 ]
+}
+
+@test "engine-stop: ferma; se resta acceso è un errore; motore assente rc 2" {
+  run --separate-stderr "$DEVBAR" run engine-stop omlx
+  [ "$status" -eq 0 ]
+  [ "$(cat "$BATS_TEST_TMPDIR/brew.calls")" = "services stop jundot/omlx/omlx" ]
+  run --separate-stderr "$DEVBAR" run engine-stop strata
+  [ "$status" -eq 2 ]
+  fake_strata '{"running":[{"state":"ready","url":"http://127.0.0.1:9090"}]}'
+  run --separate-stderr "$DEVBAR" run engine-stop strata
+  [ "$status" -eq 2 ]
 }

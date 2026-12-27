@@ -48,7 +48,7 @@ struct PanelView: View {
     /// mai sopra la prima.
     @ViewBuilder private func rows(_ model: PanelModel, open: DetailsOpener) -> some View {
         let update = AllChecks(rows: store.results, raw: store.raw).strataUpdate
-        let engines = actions.engines.panelRows(strataUpdate: update)
+        let engines = actions.engines.panelRows
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
                      actions.kiri.readout != nil, !engines.isEmpty, model.showsTokenSection, model.showsLimits]
         let line = { (i: Int) in shown[..<i].contains(true) }
@@ -79,7 +79,7 @@ struct PanelView: View {
             if line(4) { Divider() }
             ForEach(engines) { e in
                 if e.id != engines.first?.id { Divider() }
-                EngineRow(engine: e, update: update)
+                EngineRow(engine: e, model: actions.engines, update: update)
             }
         }
         if shown[5] {

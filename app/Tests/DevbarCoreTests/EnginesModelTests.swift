@@ -12,12 +12,12 @@ struct EnginesModelTests {
         return m
     }
 
-    @Test func panelShowsOnlyRunningEngines() async throws {
+    @Test func panelShowsInstalledEngines() async throws {
         let m = try await loaded(FakeActions())
         #expect(m.engines.map(\.id) == ["strata", "omlx"])
         #expect(m.running.map(\.id) == ["omlx"])
-        #expect(m.panelRows(strataUpdate: nil).map(\.id) == ["omlx"])
-        #expect(m.panelRows(strataUpdate: StrataRelease(installed: "0.1.96", latest: "0.1.97")).map(\.id) == ["strata", "omlx"])
+        #expect(m.panelRows.map(\.id) == ["strata", "omlx"])   // strata è installato ma spento
+        #expect(m.panelRows.map(\.toggleTitle) == ["Avvia", "Ferma"])
         #expect(m.running.first?.dashboardURL?.absoluteString == "http://127.0.0.1:8000/admin/dashboard")
         #expect(m.engines.allSatisfy { !$0.badge.isEmpty && !$0.advantages.isEmpty })
     }
@@ -36,6 +36,18 @@ struct EnginesModelTests {
         #expect(e.dashboardURL == nil)
         e.models.bytes = 4096
         #expect(!e.hasModels)
+    }
+
+    @Test func toggleStartsOrStopsAndKeepsTheError() async throws {
+        let f = FakeActions()
+        let m = try await loaded(f)
+        await m.toggle(m.engines[1])
+        #expect(f.calls.contains(["run", "engine-stop", "omlx"]))
+        #expect(m.toggling == nil && m.toggleErrors.isEmpty && !m.busy)
+        f.responses["run engine-start strata"] = (2, #"{"error":"memoria insufficiente"}"#)
+        await m.toggle(m.engines[0])
+        #expect(m.toggleErrors == ["strata": "memoria insufficiente"])
+        #expect(ActionTimeout.isLong(["run", "engine-start", "strata"]))
     }
 
     @Test func removingModelsAsksBeforeRunning() async throws {
