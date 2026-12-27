@@ -228,6 +228,81 @@ _engine_do_install() {
   return "$rc"
 }
 
+# action_engine_start <strata|omlx>: avvia il motore in background (diretto, come colima-start).
+action_engine_start() {
+  local id="${1:-}" bin
+  _engine_valid "$id" || { _engine_error "motore sconosciuto: $id"; return 2; }
+  bin="$(_engine_bin "$id")" || { _engine_error "$(_engine_name "$id") non installato"; return 2; }
+  "_engine_start_$id" "$bin"
+}
+
+# _engine_start_strata <bin>: riparte l'ultimo preset usato. Senza preset, o se mancano file da
+# scaricare (decine di GB), si apre la procedura guidata nel terminale: sceglie l'utente.
+_engine_start_strata() {
+  local bin="$1" preset plan out rc=0 msg
+  preset="$("$bin" launch --list-presets --output json 2>/dev/null </dev/null |
+    jq -r '[.presets[]?] | sort_by(.last_used // "") | last | .name // empty' 2>/dev/null)" || preset=""
+  if [ -n "$preset" ]; then
+    plan="$("$bin" launch --preset "$preset" --plan --output json 2>/dev/null </dev/null)" || plan=""
+  fi
+  if [ -z "$preset" ] || ! jq -e '.plan.download | .gb == 0 and (.engine_missing | not)' <<<"$plan" >/dev/null 2>&1; then
+    open_in_terminal "$bin" launch >/dev/null || { _engine_error "apertura del terminale fallita"; return 2; }
+    jq -nc '{tool:"strata",terminal:true}'
+    return 0
+  fi
+  # Su file, non in una pipe: il server che resta acceso non deve tenere aperto il nostro output.
+  out="$(mktemp "${TMPDIR:-/tmp}/devbar-strata.XXXXXX")" || return 2
+  "$bin" launch --preset "$preset" --yes --no-tui --output json >"$out" 2>/dev/null </dev/null || rc=$?
+  msg="$(jq -rs 'last | if type != "object" then empty elif .ok == false then .error.message elif .serving == false then .message else empty end // empty' "$out" 2>/dev/null)" || msg=""
+  rm -f "$out"
+  if [ "$rc" -ne 0 ] || [ -n "$msg" ]; then
+    _engine_error "${msg:-avvio di Strata fallito (rc $rc)}"
+    return 2
+  fi
+  jq -nc '{tool:"strata",done:true}'
+}
+
+# _engine_start_omlx <bin>: con Homebrew `services run`, non `start` (né `omlx start`, che lo
+# chiama): start lo registrerebbe anche all'avvio del Mac.
+_engine_start_omlx() {
+  local i=0 rc=0
+  if _engine_removable omlx; then
+    brew services run "$ENGINE_OMLX_FORMULA" >&2 || rc=$?
+  else
+    "$1" start >&2 || rc=$?
+  fi
+  [ "$rc" -eq 0 ] || { _engine_error "avvio di oMLX fallito (rc $rc)"; return 2; }
+  # il servizio parte subito, il server risponde dopo qualche secondo
+  while [ "$(_engine_state omlx | jq -r .state)" = stopped ]; do
+    i=$((i + 1))
+    [ "$i" -le "${DEVBAR_ENGINE_WAIT:-60}" ] || { _engine_error "oMLX avviato ma non risponde: vedi ~/.omlx/logs/server.log"; return 2; }
+    sleep 1
+  done
+  jq -nc '{tool:"omlx",done:true}'
+}
+
+# action_engine_stop <strata|omlx>: ferma il motore.
+action_engine_stop() {
+  local id="${1:-}" bin
+  _engine_valid "$id" || { _engine_error "motore sconosciuto: $id"; return 2; }
+  bin="$(_engine_bin "$id")" || { _engine_error "$(_engine_name "$id") non installato"; return 2; }
+  _engine_stop "$id" "$bin" >&2
+  _engine_require_stopped "$id" 2>/dev/null ||
+    { _engine_error "$(_engine_name "$id") è ancora in esecuzione: forse è stato avviato in altro modo"; return 2; }
+  jq -nc --arg t "$id" '{tool:$t,done:true}'
+}
+
+# _engine_stop <id> <bin>: l'esito lo dice lo stato, non l'rc.
+_engine_stop() {
+  if [ "$1" = strata ]; then
+    "$2" launch --stop || true
+  elif _engine_removable omlx; then
+    brew services stop "$ENGINE_OMLX_FORMULA" || true
+  else
+    "$2" stop || true
+  fi
+}
+
 # action_engine_remove <strata|omlx> [--yes [--here]]: ferma e toglie il motore; modelli e
 # impostazioni restano.
 action_engine_remove() {
@@ -242,8 +317,7 @@ rm -rf $root/terminal
 rm -rf $root/components
 rm $HOME/.local/bin/strata"
   else
-    plan="omlx stop
-brew services stop $ENGINE_OMLX_FORMULA
+    plan="brew services stop $ENGINE_OMLX_FORMULA
 brew uninstall --formula $ENGINE_OMLX_FORMULA"
   fi
   _engine_flow engine-remove "$id" "$plan
@@ -253,12 +327,7 @@ I modelli scaricati restano sul disco." _engine_do_remove "$@"
 _engine_do_remove() {
   local bin root link="$HOME/.local/bin/strata"
   bin="$(_engine_bin "$1")" || return
-  if [ "$1" = strata ]; then
-    "$bin" launch --stop || true
-  else
-    "$bin" stop || true
-    brew services stop "$ENGINE_OMLX_FORMULA" || true
-  fi
+  _engine_stop "$1" "$bin"
   _engine_require_stopped "$1" || return
   if [ "$1" = omlx ]; then
     brew uninstall --formula "$ENGINE_OMLX_FORMULA"
