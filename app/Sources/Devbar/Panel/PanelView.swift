@@ -52,6 +52,10 @@ struct PanelView: View {
         let shown = [model.brewState == .shown, model.showsVulns || model.advisoryState == .shown, actions.colima.readout != nil,
                      actions.kiri.readout != nil, !engines.isEmpty, model.showsTokenSection, model.showsLimits]
         let line = { (i: Int) in shown[..<i].contains(true) }
+        if let r = actions.updates.release {
+            UpdateRow(release: r, model: actions.updates)
+            Divider()
+        }
         if shown[0] {
             BrewRow(model: model, actions: actions, open: open)
         }

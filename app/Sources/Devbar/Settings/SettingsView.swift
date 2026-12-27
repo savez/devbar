@@ -51,6 +51,8 @@ struct SettingsView: View {
                 }
             }
 
+            UpdatesSection(model: model)
+
             Section("AI setup") {
                 Button("Apri AI setup…") {
                     NSApp.activate(ignoringOtherApps: true)

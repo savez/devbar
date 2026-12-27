@@ -30,6 +30,7 @@ Ogni check stampa un solo oggetto JSON su stdout (`status`, `count`, `summary`, 
 | `brewExclude` | `[]` | pacchetti Homebrew da ignorare |
 | `terminal` | `"Terminal"` | terminale per "apri": `Terminal`, `iTerm`, `Ghostty` |
 | `launchAtLogin` | `true` | avvio al login |
+| `autoUpdate` | `false` | installa da solo le nuove release di devbar; `false`: solo notifica |
 
 Cache in `~/.cache/devbar/` (override `DEVBAR_CACHE_DIR`): le vulnerabilità (`brew vulns`, `npm audit`, `composer audit`) durano quanto dice `vulnCheckEvery`, `brew update` si rifà ogni `brewCheckHours` ore; le advisory (feed di `smzstudio.it/advisories`, che si rigenera ogni 6 ore) durano 6 ore; `--force` salta la cache. I valori non validi tornano al default. Un solo `devbar check all` alla volta.
 
@@ -46,13 +47,15 @@ devbar undo [<id>] [--yes] [--force]
 devbar version
 ```
 
-Check: `brew-outdated`, `brew-vulns`, `npm-audit`, `composer-audit`, `colima`, `rtk`, `tokensave`, `caveman`, `claude-usage`, `harnesses`, `advisories`, `strata` (nuova versione di Strata, con la cadenza di `brewCheckHours`; oMLX è già in `brew-outdated`).
+Check: `brew-outdated`, `brew-vulns`, `npm-audit`, `composer-audit`, `colima`, `rtk`, `tokensave`, `caveman`, `claude-usage`, `harnesses`, `advisories`, `strata` (nuova versione di Strata, con la cadenza di `brewCheckHours`; oMLX è già in `brew-outdated`), `devbar` (nuova release di devbar su GitHub, ogni ora).
 
 Azioni (`devbar run ...`): `ai-status <tool>`, `ai-install <tool> <id...>`, `ai-uninstall <tool> <id...>` (piano senza `--yes`; RTK, tokensave; caveman no), `tool-install <tool>`, `code-mode <status|on|off> [--yes]` (variabile `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` in `env` di `~/.claude/settings.json`; solo globale), `project-status <dir>` (quattro check: rtk, caveman, tokensave, agents), `project-apply <dir>` (senza `--yes` il piano; con `--yes` scrive anche `AGENTS.md` e il symlink `CLAUDE.md` se `claude` è tra gli harness), `brew-upgrade [pkg]`, `brew-exclude <pkg>`, `cork-open`, `cork-install`, `colima-start|colima-stop [profilo]`, `colima-install`, `colima-logs <id>`, `container-stop <id>`, `open-terminal <dir>`, `tokensave-monitor`.
 
 SkillSpector (finestra "Scansiona skill"): `skillspector-status`, `skillspector-install` (piano senza `--yes`) e `skillspector-scan <input> <json|markdown|sarif>`, sempre con `--no-llm`; il report va in `~/Library/Application Support/devbar/skillspector/`.
 
 Le azioni che scrivono o installano senza `--yes` stampano solo il piano. I motori di inferenza sono l'unico caso con azioni di rimozione: `engines-status`, `engine-start|engine-stop <strata|omlx>` (Strata: ultimo preset usato; oMLX: `brew services run`, non all'avvio del Mac), `engine-install <strata|omlx>`, `engine-remove <strata|omlx>` (i modelli restano) e `engine-models-remove <strata|omlx>` (cancella solo le cartelle predefinite, a motore spento; non si annulla con `undo`).
+
+`self-update` aggiorna devbar dall'ultima release: senza `--yes` il piano, con `--yes` scarica lo zip, ne verifica lo SHA-256 pubblicato da GitHub e la versione, poi lancia `install.sh` (chiude e riapre l'app). Se l'installazione fallisce riapre la versione di prima; log in `~/.cache/devbar/self-update.log`. Le build locali non si aggiornano da sole.
 
 ## Registro delle modifiche e undo
 

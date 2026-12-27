@@ -44,6 +44,7 @@ per ognuna ti dà il pulsante per sistemarla.
 | **Strumenti AI** | In Impostazioni → AI setup: interruttori globali che installano o disinstallano (con piano di conferma) RTK, caveman, tokensave e la statusline sugli harness che scegli; con Claude Code attivi anche la statusline e Code Mode (ottimizzazione sperimentale, con link alla documentazione) (Claude Code, OpenCode, Copilot…). Nella stessa finestra scegli un progetto, vedi cosa non è a posto (RTK, caveman, tokensave, `AGENTS.md`) e lo correggi: scrive le regole tokensave in `AGENTS.md` e, per Claude Code, il symlink `CLAUDE.md -> AGENTS.md`, senza perdere il contenuto esistente. |
 | **Motori di inferenza locali** | In AI setup installi [Strata](https://github.com/Niko1221/Strata) (`curl`) o [oMLX](https://github.com/jundot/omlx) (Homebrew) e rimuovi, separatamente, motore e modelli. Quelli installati compaiono nel pannello: li avvii, li fermi e, se attivi, apri la loro dashboard. Se esce una nuova versione di Strata lo segnala; oMLX è tra i pacchetti Homebrew. |
 | **SkillSpector** | Il tasto "Scansiona skill" nel pannello apre una finestra: scegli una cartella, un file o un URL git e ottieni punteggio, severità e finding; il report (JSON, Markdown o SARIF) è in `~/Library/Application Support/devbar/skillspector/`. Sempre senza LLM. Se manca, propone di installarlo (con piano di conferma). |
+| **Aggiornamenti di devbar** | Quando esce una release arriva una notifica con changelog e pulsante Aggiorna. In Impostazioni puoi far installare le nuove versioni da sole (spento di default). |
 | **Statusline per Claude Code** | Con i minuti che restano alla prompt cache. |
 | **Dettagli** | Tabelle ordinabili in una finestra, non liste che si espandono nel menu. |
 
@@ -69,7 +70,7 @@ scarichi e installi in un colpo:
 cd "$(mktemp -d)" && gh release download --repo savez/devbar --pattern 'devbar-*.zip' && unzip -q devbar-*.zip && ./install.sh
 ```
 
-**Aggiornare**: stessi passi con lo zip della versione nuova. La configurazione in
+**Aggiornare**: dal pulsante Aggiorna nella notifica o nel pannello, oppure stessi passi con lo zip della versione nuova. La configurazione in
 `~/.config/devbar` non si tocca. **Disinstallare**: `./install.sh uninstall` (la configurazione resta).
 
 L'app è firmata ad-hoc, senza Developer ID né notarizzazione: `install.sh` toglie la
@@ -90,9 +91,9 @@ Per installare da sorgente vedi [docs/SVILUPPO.md](docs/SVILUPPO.md).
 
 devbar scrive in file che non sono suoi, quindi lo fa con delle regole:
 
-- **Niente senza conferma**: ogni azione che scrive o installa mostra il piano e chiede il via.
+- **Niente senza conferma**: ogni azione che scrive o installa mostra il piano e chiede il via. Unica eccezione, se la accendi tu: l'aggiornamento automatico di devbar.
 - **Tutto annullabile**: ogni modifica ai file di altri programmi è registrata con un backup. `devbar undo` la riporta com'era, senza sovrascrivere ciò che nel frattempo ha cambiato un altro programma.
-- **Nessun server, nessuna telemetria**: i controlli sono comandi locali. L'unica chiamata di rete fatta da devbar stesso è il download del feed pubblico delle advisory da smzstudio.it, senza inviare nessun dato (`brew`, `npm` e `composer` fanno le loro).
+- **Nessun server, nessuna telemetria**: i controlli sono comandi locali. Da solo devbar scarica il feed pubblico delle advisory da smzstudio.it e legge da GitHub le ultime release di devbar e Strata, senza inviare nessun dato (`brew`, `npm` e `composer` fanno le loro).
 
 Per segnalare una vulnerabilità vedi [SECURITY.md](SECURITY.md).
 

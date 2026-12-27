@@ -5,7 +5,7 @@
   "oneOf": [
     {
       "type": "object",
-      "required": ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk", "tokensave", "caveman", "claude-usage", "harnesses", "advisories", "strata"],
+      "required": ["brew-outdated", "brew-vulns", "npm-audit", "composer-audit", "colima", "kiri", "rtk", "tokensave", "caveman", "claude-usage", "harnesses", "advisories", "strata", "devbar"],
       "properties": {
         "brew-outdated": { "$ref": "#/$defs/row/brew-outdated" },
         "brew-vulns": { "$ref": "#/$defs/row/brew-vulns" },
@@ -19,7 +19,8 @@
         "claude-usage": { "$ref": "#/$defs/row/claude-usage" },
         "harnesses": { "$ref": "#/$defs/row/harnesses" },
         "advisories": { "$ref": "#/$defs/row/advisories" },
-        "strata": { "$ref": "#/$defs/row/strata" }
+        "strata": { "$ref": "#/$defs/row/strata" },
+        "devbar": { "$ref": "#/$defs/row/devbar" }
       },
       "additionalProperties": false
     },
@@ -39,7 +40,8 @@
       "claude-usage": { "anyOf": [{ "allOf": [{ "$ref": "claude-usage.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "harnesses": { "anyOf": [{ "allOf": [{ "$ref": "harnesses.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
       "advisories": { "anyOf": [{ "allOf": [{ "$ref": "advisories.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
-      "strata": { "anyOf": [{ "allOf": [{ "$ref": "strata.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] }
+      "strata": { "anyOf": [{ "allOf": [{ "$ref": "strata.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] },
+      "devbar": { "anyOf": [{ "allOf": [{ "$ref": "devbar.schema.json" }, { "required": ["rc"] }] }, { "$ref": "defs.schema.json#/$defs/checkFailureRow" }] }
     }
   }
 }

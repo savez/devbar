@@ -50,6 +50,7 @@ struct DevbarApp: App {
         let s = StatusStore()
         store = s
         actions = PanelActions(store: s)
+        actions.startUpdates()
         s.startObserving()
     }
 

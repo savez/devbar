@@ -3,6 +3,8 @@ import Foundation
 /// Riferimenti dell'app mostrati nelle impostazioni.
 public enum AppInfo {
     public static let repositoryURL = URL(string: "https://github.com/savez/devbar")!
+    /// Pagina della release, con il changelog.
+    public static func releaseURL(_ version: String) -> URL { repositoryURL.appendingPathComponent("releases/tag/v\(version)") }
     public static let issuesURL = URL(string: "https://github.com/savez/devbar/issues")!
     public static let licenseURL = URL(string: "https://github.com/savez/devbar/blob/main/LICENSE")!
     public static let sponsorURL = URL(string: "https://github.com/sponsors/savez")!

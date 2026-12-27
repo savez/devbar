@@ -40,6 +40,9 @@ final class PanelActions {
     let skillspector: SkillSpectorModel
     /// Motori di inferenza locali: riga del pannello e sezione di AI setup.
     let engines: EnginesModel
+    /// Nuove release di devbar: notifica, riga del pannello e installazione.
+    let updates: UpdatesModel
+    @ObservationIgnored private var notifier: Notifier?
     /// Riga caveman del pannello: scrive la modalità di default (esecuzione diretta).
     let caveman: CavemanControl
     /// Aree come moduli a sé (logica e stato propri): colima e kiri.
@@ -59,14 +62,28 @@ final class PanelActions {
         journal = JournalModel(runner: store, locks: locks)
         skillspector = SkillSpectorModel(runner: store, locks: locks)
         engines = EnginesModel(runner: store, locks: locks)
+        updates = UpdatesModel(runner: store, locks: locks)
         updateFeatures(AllChecks(rows: store.results, raw: store.raw))
-        store.onResults = { [weak self] all in self?.updateFeatures(all) }
+        store.onResults = { [weak self] all in
+            self?.updateFeatures(all)
+            Task { [weak self] in
+                guard let self else { return }
+                await self.updates.handle(all, autoUpdate: self.store.config.autoUpdate)
+            }
+        }
         aiTools.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         codeMode.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         caveman.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         journal.onApplied = { [weak self] in await self?.refreshAfterChange(force: true) }
         settings.onSaved = { [store] in store.reloadConfig() }
         settings.onApplied = { [weak self] in await self?.refreshAfterChange(force: false) }
+    }
+
+    /// Solo dall'app vera (non dalle istantanee): notifiche e, se scelto, auto update.
+    func startUpdates() {
+        notifier = Notifier { [weak self] in Task { await self?.updates.update() } }
+        updates.notifier = notifier
+        updates.started(version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
     }
 
     private func refreshAfterChange(force: Bool) async {

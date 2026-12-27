@@ -299,5 +299,15 @@
     "installed": "0.1.96",
     "latest": "0.1.97",
     "rc": 0
+  },
+  "devbar": {
+    "status": "action",
+    "count": 1,
+    "summary": "devbar: nuova versione 0.23.0",
+    "items": [],
+    "checkedAt": "2026-01-01T00:00:00Z",
+    "installed": "0.22.0",
+    "latest": "0.23.0",
+    "rc": 0
   }
 }
