@@ -84,6 +84,10 @@ check_claude_usage() {
   local args=(--status) raw usage
   if [ "${1:-}" = "--force" ]; then args+=(--force-poll); fi
   raw="$(claude-usage "${args[@]}" 2>/dev/null | extract_json || true)"
+  # --status da solo può ridare la cache vecchia senza interrogare Claude: se è scaduta si forza.
+  if [ "${1:-}" != "--force" ] && jq -e '.stale == true and .auth == "valid"' <<<"$raw" >/dev/null 2>&1; then
+    raw="$(claude-usage --status --force-poll 2>/dev/null | extract_json || true)"
+  fi
   usage="$(jq -c 'select(type == "object" and (has("c_pct") or has("w_pct") or has("auth") or has("error"))) |
     {c_pct, c_reset, w_pct, w_reset, stale, auth, error}' <<<"$raw" 2>/dev/null)" || usage=""
   [ -n "$usage" ] || format_error claude-usage claude-usage --version

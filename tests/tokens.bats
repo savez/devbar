@@ -198,6 +198,22 @@ absent() { # absent <tool> <check>
   grep -qx -- "--status --force-poll" "$BATS_TEST_TMPDIR/claude-usage.calls"
 }
 
+@test "claude-usage: dato scaduto -> riletto con --force-poll" {
+  local stub
+  stub="$(command -v claude-usage)"
+  rm -f "$stub"   # è un link allo stub comune
+  cat >"$stub" <<'STUB'
+#!/bin/sh
+case "$*" in
+  *--force-poll*) echo '{"c_pct":1,"w_pct":1,"stale":false,"auth":"valid"}' ;;
+  *) echo '{"c_pct":80,"w_pct":80,"stale":true,"auth":"valid"}' ;;
+esac
+STUB
+  chmod +x "$stub"
+  run --separate-stderr "$DEVBAR" check claude-usage
+  [ "$(jq -c '[.usage.c_pct, .usage.stale]' <<<"$output")" = "[1,false]" ]
+}
+
 @test "claude-usage: output rotto -> rc 2" {
   export STUB_CLAUDE_USAGE_FIXTURE=broken.txt
   run --separate-stderr "$DEVBAR" check claude-usage
