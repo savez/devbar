@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/savez/devbar/compare/v0.22.0...v0.23.0) (2026-12-27)
+
+
+### Features
+
+* **app:** notifica delle nuove release di devbar e aggiornamento automatico ([#72](https://github.com/savez/devbar/issues/72)) ([10f970d](https://github.com/savez/devbar/commit/10f970d28a3b3dff14acf196cafd9b770a81f69e))
+
 ## [0.22.0](https://github.com/savez/devbar/compare/v0.21.0...v0.22.0) (2026-12-27)
 
 
