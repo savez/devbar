@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.22.0](https://github.com/savez/devbar/compare/v0.21.0...v0.22.0) (2026-12-27)
+
+
+### Features
+
+* **app:** Strata e oMLX sempre nel pannello, con Avvia e Ferma ([#70](https://github.com/savez/devbar/issues/70)) ([c11497f](https://github.com/savez/devbar/commit/c11497f045829c3daed09c91074c8fc33426d98e))
+
+
+### Bug Fixes
+
+* **engine:** limiti di Claude riletti quando il dato è scaduto ([c11497f](https://github.com/savez/devbar/commit/c11497f045829c3daed09c91074c8fc33426d98e))
+
 ## [0.21.0](https://github.com/savez/devbar/compare/v0.20.0...v0.21.0) (2026-12-26)
 
 
