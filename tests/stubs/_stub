@@ -6,7 +6,9 @@ tool="$(basename "$0")"
 norm() { printf '%s' "$1" | tr '[:lower:]' '[:upper:]' | sed 's/[^A-Z0-9]/_/g'; }
 T="$(norm "$tool")"
 S=""
-if [ $# -gt 0 ]; then S="$(norm "$1")"; fi
+# `docker -H <host> <subcmd>`: il sottocomando viene dopo l'host.
+if [ "${1:-}" = "-H" ] && [ $# -gt 2 ]; then S="$(norm "$3")"
+elif [ $# -gt 0 ]; then S="$(norm "$1")"; fi
 
 if [ -n "${BATS_TEST_TMPDIR:-}" ]; then
   printf '%s\n' "$*" >>"$BATS_TEST_TMPDIR/$tool.calls"

@@ -45,6 +45,33 @@
       },
       "additionalProperties": false
     },
+    "container": {
+      "description": "Container docker, anche spento (docker_containers in lib/checks/containers.sh).",
+      "type": "object",
+      "required": ["id", "name", "state", "health", "project", "service", "image", "ports", "cpuPercent", "memoryBytes"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "state": { "type": "string", "description": "running, exited, created, paused, restarting o dead." },
+        "health": { "enum": ["", "healthy", "unhealthy", "starting"] },
+        "project": { "type": "string", "description": "Progetto compose; vuoto se avviato a mano." },
+        "service": { "type": "string" },
+        "image": { "type": "string" },
+        "ports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["host", "container"],
+            "properties": { "host": { "type": "integer" }, "container": { "type": "integer" } },
+            "additionalProperties": false
+          }
+        },
+        "cpuPercent": { "type": "number", "minimum": 0, "description": "100 = un core." },
+        "memoryBytes": { "type": "integer", "minimum": 0 },
+        "profile": { "type": "string", "description": "Solo colima: profilo del container." }
+      },
+      "additionalProperties": false
+    },
     "planBase": {
       "description": "Forma comune del piano senza --yes: {plan:true,commands:[righe]}. L'app le mostra e basta (ActionPlan.parse). `tool` lo aggiunge ai-install; altre azioni aggiungono campi propri.",
       "type": "object",

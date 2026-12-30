@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "check kiri",
-  "description": "Motore e container di Kiri (lib/checks/kiri.sh). count = 1 se il motore non è spento, altrimenti 0; items è sempre vuoto. engine.state: awake, asleep (VM in pausa, i container non vengono elencati per non svegliarla) o stopped. Con ok o action engine e containers ci sono sempre.",
+  "description": "Motore e container di Kiri (lib/checks/kiri.sh). count = 1 se il motore non è spento, altrimenti 0; items è sempre vuoto. engine.state: awake, asleep (VM in pausa, i container si elencano solo se ce n'è uno acceso, per non svegliarla) o stopped. Con ok o action engine e containers ci sono sempre.",
   "allOf": [
     {
       "$ref": "defs.schema.json#/$defs/checkEnvelope"
@@ -40,7 +40,8 @@
         "version",
         "cpus",
         "memoryBytes",
-        "containersRunning"
+        "containersRunning",
+        "containersStopped"
       ],
       "properties": {
         "state": {
@@ -60,39 +61,15 @@
         "containersRunning": {
           "type": "integer",
           "minimum": 0
+        },
+        "containersStopped": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
     },
-    "containers": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "cpu",
-          "mem"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "cpu": {
-            "type": "string",
-            "description": "Testo di docker stats, es. 0.15%."
-          },
-          "mem": {
-            "type": "string",
-            "description": "Testo di docker stats, es. 50.2MiB."
-          }
-        },
-        "additionalProperties": false
-      }
-    }
+    "containers": { "type": "array", "items": { "$ref": "defs.schema.json#/$defs/container" } }
   },
   "unevaluatedProperties": false
 }

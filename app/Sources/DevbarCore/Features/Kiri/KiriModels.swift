@@ -9,6 +9,7 @@ public struct KiriEngine: Decodable, Equatable, Sendable {
     public var cpus: Int
     public var memoryBytes: Int
     public var containersRunning: Int
+    public var containersStopped: Int
     public var isRunning: Bool { state != "stopped" }
     public init(from decoder: Decoder) throws {
         let c = try top(decoder)
@@ -17,13 +18,14 @@ public struct KiriEngine: Decodable, Equatable, Sendable {
         cpus = c.opt("cpus") ?? 0
         memoryBytes = c.opt("memoryBytes") ?? 0
         containersRunning = c.opt("containersRunning") ?? 0
+        containersStopped = c.opt("containersStopped") ?? 0
     }
 }
 
 public struct KiriStatus: Decodable, Equatable, Sendable {
     public var result: CheckResult
     public var engine: KiriEngine?
-    public var containers: [ColimaContainer]
+    public var containers: [ContainerInfo]
     public var running: Bool { engine?.isRunning ?? false }
     public init(from decoder: Decoder) throws {
         result = try CheckResult(from: decoder)
@@ -41,9 +43,11 @@ public struct KiriPanel: Equatable, Sendable {
     public var summary: String
     public var running: Bool
     public var engine: KiriEngine?
-    public var containers: [ColimaContainer]
+    public var containers: [ContainerInfo]
 
-    public init(all: AllChecks) {
+    /// - Parameter previous: senza container accesi il motore non chiama docker (terrebbe sveglia
+    ///   la VM): si tengono quelli già letti, spenti, se il numero torna.
+    public init(all: AllChecks, previous: KiriPanel? = nil) {
         let k = all.typed(KiriStatus.self, "kiri")
         // Non installato: nascosta (l'Init resta a colima).
         let k0 = SectionKind.of(all.rows["kiri"]?.state, hasRow: all.rows["kiri"] != nil)
@@ -51,6 +55,10 @@ public struct KiriPanel: Equatable, Sendable {
         running = k?.running ?? false
         engine = k?.engine
         containers = k?.containers ?? []
+        if containers.isEmpty, let e = k?.engine, e.isRunning, e.containersRunning == 0,
+           let old = previous?.containers, !old.isEmpty, old.count == e.containersStopped {
+            containers = old.map { $0.stopped() }
+        }
         if let e = k?.engine {
             switch e.state {
             case "stopped": summary = "spento"
@@ -65,21 +73,14 @@ public struct KiriPanel: Equatable, Sendable {
     /// "Avvia" se spento, "Ferma" se acceso (anche in pausa).
     public var toggleTitle: String { running ? "Ferma" : "Avvia" }
 
-    /// Container in esecuzione (dal motore: non sveglia la VM in pausa) e stato.
-    public var readout: Readout {
-        switch kind {
-        case .hidden: return Readout()
-        case .initOnly: return Readout()
-        case .shown:
-            let n = engine?.containersRunning ?? 0
-            return Readout(value: running && n > 0 ? "\(n)" : nil, tone: .info, subtitle: summary,
-                           note: running && n > 0 ? (n == 1 ? "container attivo" : "container attivi") : nil)
-        }
+    public var containerEngine: ContainerEngine {
+        let state: ContainerEngine.State = !running ? .stopped : engine?.state == "asleep" ? .paused : .running
+        return ContainerEngine(id: "kiri", title: "Kiri", state: state, cpus: engine?.cpus ?? 0,
+                               memoryBytes: engine?.memoryBytes ?? 0, containers: running ? containers : [],
+                               reportedRunning: engine?.containersRunning ?? 0, reportedStopped: engine?.containersStopped ?? 0)
     }
 
-    public var containerRows: [ContainerRow] {
-        containers.map { ContainerRow(id: $0.id, name: $0.name, cpu: $0.cpu, mem: $0.mem) }
-    }
+    public var readout: Readout { kind == .shown ? ContainerEngine.readout([containerEngine]) : Readout() }
 
     /// `run kiri-start|kiri-stop`.
     static func toggleArgs(running: Bool) -> [String] { ["run", running ? "kiri-stop" : "kiri-start"] }

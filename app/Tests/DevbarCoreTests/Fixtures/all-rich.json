@@ -889,14 +889,33 @@
       {
         "id": "a1b2c3",
         "name": "postgres",
-        "cpu": "0.4%",
-        "mem": "38MiB"
+        "state": "running",
+        "health": "",
+        "project": "",
+        "service": "",
+        "image": "postgres:17",
+        "ports": [
+          {
+            "host": 5433,
+            "container": 5432
+          }
+        ],
+        "cpuPercent": 0.4,
+        "memoryBytes": 39845888,
+        "profile": "default"
       },
       {
         "id": "d4e5f6",
         "name": "redis",
-        "cpu": "0.1%",
-        "mem": "9MiB"
+        "state": "running",
+        "health": "",
+        "project": "",
+        "service": "",
+        "image": "redis:8",
+        "ports": [],
+        "cpuPercent": 0.1,
+        "memoryBytes": 9437184,
+        "profile": "default"
       }
     ],
     "rc": 1
@@ -1038,5 +1057,126 @@
         "source": "CSIRT Italia"
       }
     ]
+  },
+  "kiri": {
+    "status": "ok",
+    "count": 1,
+    "summary": "Kiri attivo, 4 container",
+    "items": [],
+    "checkedAt": "2026-11-24T09:25:26Z",
+    "engine": {
+      "state": "awake",
+      "version": "0.3.4",
+      "cpus": 4,
+      "memoryBytes": 8589934592,
+      "containersRunning": 4,
+      "containersStopped": 3
+    },
+    "containers": [
+      {
+        "id": "01",
+        "name": "negozio-web-1",
+        "state": "running",
+        "health": "healthy",
+        "project": "negozio",
+        "service": "web",
+        "image": "negozio-web",
+        "ports": [
+          {
+            "host": 5173,
+            "container": 5173
+          },
+          {
+            "host": 8443,
+            "container": 443
+          }
+        ],
+        "cpuPercent": 12.4,
+        "memoryBytes": 432013312
+      },
+      {
+        "id": "02",
+        "name": "negozio-api-1",
+        "state": "running",
+        "health": "unhealthy",
+        "project": "negozio",
+        "service": "api",
+        "image": "negozio-api",
+        "ports": [
+          {
+            "host": 8080,
+            "container": 80
+          }
+        ],
+        "cpuPercent": 31.8,
+        "memoryBytes": 686817280
+      },
+      {
+        "id": "03",
+        "name": "negozio-db-1",
+        "state": "running",
+        "health": "healthy",
+        "project": "negozio",
+        "service": "db",
+        "image": "postgres:17",
+        "ports": [
+          {
+            "host": 5432,
+            "container": 5432
+          }
+        ],
+        "cpuPercent": 0.8,
+        "memoryBytes": 74448896
+      },
+      {
+        "id": "04",
+        "name": "negozio-migrazioni-1",
+        "state": "exited",
+        "health": "",
+        "project": "negozio",
+        "service": "migrazioni",
+        "image": "negozio-api",
+        "ports": [],
+        "cpuPercent": 0,
+        "memoryBytes": 0
+      },
+      {
+        "id": "05",
+        "name": "buildx_buildkit_kiri0",
+        "state": "running",
+        "health": "",
+        "project": "",
+        "service": "",
+        "image": "moby/buildkit",
+        "ports": [],
+        "cpuPercent": 0,
+        "memoryBytes": 288358400
+      },
+      {
+        "id": "06",
+        "name": "blog-web-1",
+        "state": "exited",
+        "health": "",
+        "project": "blog",
+        "service": "web",
+        "image": "",
+        "ports": [],
+        "cpuPercent": 0,
+        "memoryBytes": 0
+      },
+      {
+        "id": "07",
+        "name": "blog-db-1",
+        "state": "exited",
+        "health": "",
+        "project": "blog",
+        "service": "db",
+        "image": "",
+        "ports": [],
+        "cpuPercent": 0,
+        "memoryBytes": 0
+      }
+    ],
+    "rc": 1
   }
 }

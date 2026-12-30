@@ -18,6 +18,12 @@ action_kiri_container_stop() {
   _kiri stop "$1"
 }
 
+# action_kiri_container_start <id>
+action_kiri_container_start() {
+  _colima_valid_id "${1:-}" || { echo "uso: devbar run kiri-container-start <id>" >&2; return 2; }
+  _kiri container start "$1"
+}
+
 # action_kiri_logs <id>: `kiri logs -f <id>` nel terminale.
 action_kiri_logs() {
   local bin

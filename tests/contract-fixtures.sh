@@ -83,7 +83,7 @@ fixture() {
 # Una sola scelta di stub per tutti i check (anche dentro `check all`).
 export STUB_BREW_OUTDATED_FIXTURE=outdated.json STUB_BREW_VULNS_FIXTURE=vulns-two.json
 export STUB_NPM_FIXTURE=audit-critical.json STUB_COMPOSER_FIXTURE=audit-high.json
-export STUB_COLIMA_FIXTURE=list-running.json STUB_DOCKER_FIXTURE=stats-two.json
+export STUB_COLIMA_FIXTURE=list-running.json STUB_DOCKER_PS_FIXTURE=ps-three.json STUB_DOCKER_STATS_FIXTURE=stats-two.json
 export STUB_KIRI_ENGINE_FIXTURE=status-awake.json
 export STUB_RTK_GAIN_FIXTURE=gain-10days.json
 export STUB_TOKENSAVE_GAIN_FIXTURE=gain.json STUB_TOKENSAVE_DISCOVER_FIXTURE=discover-empty.json

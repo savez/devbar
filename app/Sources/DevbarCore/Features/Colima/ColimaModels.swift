@@ -19,24 +19,10 @@ public struct ColimaProfile: Decodable, Equatable, Sendable {
     }
 }
 
-public struct ColimaContainer: Decodable, Equatable, Sendable {
-    public var id: String
-    public var name: String
-    public var cpu: String
-    public var mem: String
-    public init(from decoder: Decoder) throws {
-        let c = try top(decoder)
-        id = c.opt("id") ?? ""
-        name = c.opt("name") ?? ""
-        cpu = c.opt("cpu") ?? ""
-        mem = c.opt("mem") ?? ""
-    }
-}
-
 public struct ColimaStatus: Decodable, Equatable, Sendable {
     public var result: CheckResult
     public var profiles: [ColimaProfile]
-    public var containers: [ColimaContainer]
+    public var containers: [ContainerInfo]
     /// Il JSON non ha una chiave `running`: si deriva dai profili.
     public var running: Bool { profiles.contains { $0.isRunning } }
     public init(from decoder: Decoder) throws {
@@ -45,25 +31,6 @@ public struct ColimaStatus: Decodable, Equatable, Sendable {
         profiles = c.list("profiles")
         containers = c.list("containers")
     }
-}
-
-// MARK: - Righe della finestra Dettagli
-
-public struct ColimaProfileRow: Equatable, Sendable, Identifiable {
-    public var id: String { name }
-    public var name: String
-    public var status: String
-    public var cpus: Int
-    public var memory: String
-    public var disk: String
-    public var running: Bool
-}
-
-public struct ContainerRow: Equatable, Sendable, Identifiable {
-    public var id: String
-    public var name: String
-    public var cpu: String
-    public var mem: String
 }
 
 // MARK: - Stato dell'area
@@ -76,7 +43,7 @@ public struct ColimaPanel: Equatable, Sendable {
     /// Profilo attivo (o il primo): quello che Avvia/Ferma del pannello comanda.
     public var profile: String?
     public var profiles: [ColimaProfile]
-    public var containers: [ColimaContainer]
+    public var containers: [ContainerInfo]
 
     public init(all: AllChecks) {
         let col = all.typed(ColimaStatus.self, "colima")
@@ -98,27 +65,27 @@ public struct ColimaPanel: Equatable, Sendable {
     /// "Avvia" se spento, "Ferma" se acceso.
     public var toggleTitle: String { running ? "Ferma" : "Avvia" }
 
-    /// Stato e risorse; container attivi come numero.
+    /// Un motore per profilo, quelli accesi prima.
+    public var engines: [ContainerEngine] {
+        guard kind == .shown else { return [] }
+        let all = profiles.map { p in
+            ContainerEngine(id: "colima/\(p.name)", title: p.name == "default" ? "colima" : "colima \(p.name)",
+                            state: p.isRunning ? .running : .stopped, cpus: p.cpus, memoryBytes: p.memoryBytes,
+                            containers: containers.filter { ($0.profile ?? "default") == p.name })
+        }
+        // Mai avviato: nessun profilo, ma "Avvia" lo crea.
+        guard !all.isEmpty else {
+            return [ContainerEngine(id: "colima/default", title: "colima", state: .stopped, cpus: 0, memoryBytes: 0, containers: [])]
+        }
+        return all.filter(\.isOn) + all.filter { !$0.isOn }
+    }
+
     public var readout: Readout {
         switch kind {
-        case .hidden: return Readout()
-        case .initOnly: return Readout(tone: .info, subtitle: "non installato")
-        case .shown:
-            let n = containers.count
-            return Readout(value: running && n > 0 ? "\(n)" : nil, tone: .info, subtitle: summary,
-                           note: running && n > 0 ? (n == 1 ? "container attivo" : "container attivi") : nil)
+        case .hidden: Readout()
+        case .initOnly: Readout(tone: .info, subtitle: "non installato")
+        case .shown: ContainerEngine.readout(engines)
         }
-    }
-
-    public var profileRows: [ColimaProfileRow] {
-        profiles.map {
-            ColimaProfileRow(name: $0.name, status: $0.isRunning ? "attivo" : "spento", cpus: $0.cpus,
-                             memory: Fmt.gb($0.memoryBytes), disk: Fmt.gb($0.diskBytes), running: $0.isRunning)
-        }
-    }
-
-    public var containerRows: [ContainerRow] {
-        containers.map { ContainerRow(id: $0.id, name: $0.name, cpu: $0.cpu, mem: $0.mem) }
     }
 
     /// `run colima-start|colima-stop [profilo]`: il profilo "default" non si nomina.
