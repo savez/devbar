@@ -41,6 +41,10 @@ struct PanelView: View {
             guard loadsOnAppear else { return }
             await actions.engines.poll()
         }
+        .task {
+            guard loadsOnAppear else { return }
+            await actions.refreshContainers()
+        }
         .modifier(ConfirmationHost(actions: actions, origin: .panel))
     }
 

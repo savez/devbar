@@ -126,23 +126,24 @@ public final class StatusStore {
         }
         engineBusy = false
         refreshError = nil
-        let usage = Self.usageCheck
-        // Limiti letti da `refreshUsage()` mentre `check all` girava: vince il dato più recente.
-        let newerUsage = (results[usage]?.checkedAt ?? "") > (all.rows[usage]?.checkedAt ?? "")
-            ? (results[usage], raw[usage]) : nil
+        // Righe rilette da sole mentre `check all` girava: vince il dato più recente.
+        let newer = Self.liveChecks.compactMap { n in
+            (results[n]?.checkedAt ?? "") > (all.rows[n]?.checkedAt ?? "") ? (n, results[n], raw[n]) : nil
+        }
         results = all.rows
         raw = all.raw
-        if let newerUsage { (results[usage], raw[usage]) = newerUsage }
+        for (n, row, json) in newer { (results[n], raw[n]) = (row, json) }
         lastRefresh = now()
-        onResults?(all)
+        onResults?(AllChecks(rows: results, raw: raw))
     }
 
     private nonisolated static let usageCheck = "claude-usage"
+    public nonisolated static let containerChecks = ["colima", "kiri"]
+    private nonisolated static let liveChecks = [usageCheck] + containerChecks
 
-    /// Solo i limiti di Claude, anche durante un `check all` (che può durare minuti).
+    /// Rilancia un solo check, anche durante un `check all` (che può durare minuti).
     /// Prima del primo `check all` non fa nulla; output non valido: dato precedente mantenuto.
-    private func refreshUsage() async {
-        let name = Self.usageCheck
+    public func refresh(check name: String) async {
         guard results[name] != nil else { return }
         let r = await runner.run(["check", name], timeout: Self.checkTimeouts[name] ?? 60)
         guard let row = try? JSONDecoder().decode(CheckResult.self, from: r.stdout),
@@ -154,7 +155,7 @@ public final class StatusStore {
     /// Apertura del pannello: aggiorna sempre i limiti di Claude; il resto solo se l'ultimo
     /// refresh ha più di 5 minuti.
     public func panelOpened() async {
-        await refreshUsage()
+        await refresh(check: Self.usageCheck)
         if let last = lastRefresh, now().timeIntervalSince(last) < Self.panelThrottle { return }
         await refresh(force: false)
     }

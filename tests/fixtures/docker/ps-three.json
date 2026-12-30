@@ -1,0 +1,3 @@
+{"ID": "abc123def456", "Names": "shop-web-1", "State": "running", "Status": "Up 2 hours (healthy)", "Image": "shop-web", "Labels": "com.docker.compose.project=shop,com.docker.compose.project.working_dir=/tmp/a,b,com.docker.compose.service=web", "Ports": "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp"}
+{"ID": "fff000aaa111", "Names": "db_1", "State": "running", "Status": "Up 2 hours", "Image": "postgres:17", "Labels": "", "Ports": "127.0.0.1:5432->5432/tcp"}
+{"ID": "0123456789ab", "Names": "shop-job-1", "State": "exited", "Status": "Exited (0) 3 hours ago", "Image": "shop-job", "Labels": "com.docker.compose.project=shop,com.docker.compose.project.working_dir=/tmp/a,b,com.docker.compose.service=job", "Ports": ""}

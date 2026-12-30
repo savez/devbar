@@ -10,7 +10,7 @@ private struct FixtureRunner: CLIRunning {
     let engines: Data
     func run(_ args: [String], timeout: TimeInterval) async -> (rc: Int32, stdout: Data, stderr: String) {
         switch args.first {
-        case "check": return (0, all, "")
+        case "check" where args.last == "all": return (0, all, "")
         case "detect": return (0, detect, "")
         case "run" where args.last == "engines-status": return (0, engines, "")
         default: return (1, Data(), "")

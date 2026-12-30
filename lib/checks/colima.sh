@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # devbar: check colima (profili e container). Informativo: rc 1 se installato.
 
+# colima_socket <profilo>: socket docker del profilo (cartella dati di colima: COLIMA_HOME, ~/.colima o XDG).
+colima_socket() {
+  local base="${COLIMA_HOME:-$HOME/.colima}"
+  if [ -z "${COLIMA_HOME:-}" ] && [ ! -d "$base" ] && [ -n "${XDG_CONFIG_HOME:-}" ]; then base="$XDG_CONFIG_HOME/colima"; fi
+  echo "$base/$1/docker.sock"
+}
+
 # check_colima: profili da `colima list --json` (una riga JSON per profilo);
-# container da `docker stats` solo se un profilo è Running.
+# container da docker, per ogni profilo Running.
 check_colima() {
   require_tool colima
-  local raw profiles running containers stats
+  local raw profiles running containers name list
   raw="$(colima list --json 2>/dev/null || true)"
   # nessun output = nessun profilo; altrimenti ogni riga deve essere un profilo con name e status
   profiles='[]'
@@ -18,20 +25,16 @@ check_colima() {
   fi
   running="$(jq '[.[] | select(.status == "Running")] | length' <<<"$profiles")"
   containers='[]'
-  if [ "$running" -gt 0 ]; then
-    if command -v docker >/dev/null 2>&1 &&
-      stats="$(docker stats --no-stream --format json 2>/dev/null)"; then
-      containers="$(printf '%s\n' "$stats" | jq -c -s '
-        map(select(type == "object")
-          | {id: (.ID // .Container // ""), name: (.Name // ""), cpu: (.CPUPerc // ""),
-             mem: ((.MemUsage // "") | split(" / ")[0])})' 2>/dev/null)" || containers='[]'
-      [ -n "$containers" ] || containers='[]'
+  while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    if list="$(docker_containers "$(colima_socket "$name")")"; then
+      containers="$(jq -c --arg p "$name" --argjson l "$list" '. + ($l | map(. + {profile: $p}))' <<<"$containers")"
     else
-      echo "devbar: docker non raggiungibile (container non elencati)" >&2
+      echo "devbar: docker non raggiungibile (container del profilo $name non elencati)" >&2
     fi
-  fi
+  done <<<"$(jq -r '.[] | select(.status == "Running") | .name' <<<"$profiles")"
   local n summary extra
-  n="$(jq 'length' <<<"$containers")"
+  n="$(jq '[.[] | select(.state == "running")] | length' <<<"$containers")"
   if [ "$running" -gt 0 ]; then
     summary="$running profili colima attivi, $n container"
     [ "$running" -eq 1 ] && summary="1 profilo colima attivo, $n container"

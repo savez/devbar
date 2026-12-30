@@ -20,7 +20,7 @@ struct ColimaRow: View {
             })
         case .shown:
             ReadoutRow(title: "colima", subtitle: r.subtitle, note: r.note, readout: r.value, tone: r.tone, busy: busy,
-                       onDetails: { open(.colima) }, content: { EmptyView() }, accessory: {
+                       onDetails: { open(.containers) }, content: { EmptyView() }, accessory: {
                 Button(p.toggleTitle) {
                     Task { await feature.toggle() }
                 }.controlSize(.small).disabled(busy)

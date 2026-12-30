@@ -100,8 +100,8 @@ struct ContractTests {
         #expect(!p.name.isEmpty && p.status == "Running" && p.cpus > 0 && p.memoryBytes > 0 && p.diskBytes > 0)
         expectKeys(["name", "status", "cpus", "memoryBytes", "diskBytes"], in: try nested("colima", "profiles"), "colima profile")
         let k = try #require(c.containers.first)
-        #expect(!k.id.isEmpty && !k.name.isEmpty && !k.cpu.isEmpty && !k.mem.isEmpty)
-        expectKeys(["id", "name", "cpu", "mem"], in: try nested("colima", "containers"), "colima container")
+        #expect(!k.id.isEmpty && !k.name.isEmpty && k.running && k.service == "web" && k.cpuPercent > 0 && k.memoryBytes > 0 && k.ports.first?.host == 8080)
+        expectKeys(["id", "name", "state", "health", "project", "service", "image", "ports", "cpuPercent", "memoryBytes"], in: try nested("colima", "containers"), "colima container")
     }
 
     @Test func kiri() throws {
@@ -111,8 +111,8 @@ struct ContractTests {
         let e = try #require(c.engine)
         #expect(e.state == "awake" && !e.version.isEmpty && e.cpus > 0 && e.memoryBytes > 0 && e.containersRunning == 2)
         let k = try #require(c.containers.first)
-        #expect(!k.id.isEmpty && !k.name.isEmpty && !k.cpu.isEmpty && !k.mem.isEmpty)
-        expectKeys(["id", "name", "cpu", "mem"], in: try nested("kiri", "containers"), "kiri container")
+        #expect(!k.id.isEmpty && !k.name.isEmpty && k.running && k.service == "web" && k.cpuPercent > 0 && k.memoryBytes > 0 && k.ports.first?.host == 8080)
+        expectKeys(["id", "name", "state", "health", "project", "service", "image", "ports", "cpuPercent", "memoryBytes"], in: try nested("kiri", "containers"), "kiri container")
     }
 
     @Test func rtk() throws {

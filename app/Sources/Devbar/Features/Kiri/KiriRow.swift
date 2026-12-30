@@ -13,8 +13,8 @@ struct KiriRow: View {
         switch p.kind {
         case .hidden, .initOnly: EmptyView()
         case .shown:
-            ReadoutRow(title: "kiri", subtitle: r.subtitle, note: r.note, readout: r.value, tone: r.tone, busy: busy,
-                       onDetails: { open(.kiri) }, content: { EmptyView() }, accessory: {
+            ReadoutRow(title: "Kiri", subtitle: r.subtitle, note: r.note, readout: r.value, tone: r.tone, busy: busy,
+                       onDetails: { open(.containers) }, content: { EmptyView() }, accessory: {
                 HStack(spacing: 6) {
                     Button("Apri") { Task { await feature.openApp() } }.controlSize(.small).disabled(busy)
                     Button(p.toggleTitle) { Task { await feature.toggle() } }.controlSize(.small).disabled(busy)

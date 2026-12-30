@@ -16,15 +16,52 @@
   "containers": [
     {
       "id": "abc123def456",
-      "name": "web",
-      "cpu": "0.15%",
-      "mem": "50.2MiB"
+      "name": "shop-web-1",
+      "state": "running",
+      "health": "healthy",
+      "project": "shop",
+      "service": "web",
+      "image": "shop-web",
+      "ports": [
+        {
+          "host": 8080,
+          "container": 80
+        }
+      ],
+      "cpuPercent": 0.15,
+      "memoryBytes": 52638515,
+      "profile": "default"
     },
     {
       "id": "fff000aaa111",
       "name": "db_1",
-      "cpu": "1.20%",
-      "mem": "160MiB"
+      "state": "running",
+      "health": "",
+      "project": "",
+      "service": "",
+      "image": "postgres:17",
+      "ports": [
+        {
+          "host": 5432,
+          "container": 5432
+        }
+      ],
+      "cpuPercent": 1.20,
+      "memoryBytes": 167772160,
+      "profile": "default"
+    },
+    {
+      "id": "0123456789ab",
+      "name": "shop-job-1",
+      "state": "exited",
+      "health": "",
+      "project": "shop",
+      "service": "job",
+      "image": "shop-job",
+      "ports": [],
+      "cpuPercent": 0,
+      "memoryBytes": 0,
+      "profile": "default"
     }
   ]
 }

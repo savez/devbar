@@ -48,13 +48,13 @@ struct ColimaFeatureTests {
 
     @Test func realOutput() throws {
         let f = try feature()
-        #expect(f.areas == [.colima])
+        #expect(f.areas == [.containers])
         #expect(f.panel.kind == .shown)
         #expect(f.panel.toggleTitle == "Ferma")
         #expect(f.panel.summary == "attivo, 4 CPU, 8 GB")
-        #expect(f.tone(of: .colima) == .info)
+        #expect(f.tone(of: .containers) == .info)
         // Riga e barra laterale dei Dettagli hanno lo stesso tono.
-        #expect(f.readout?.tone == f.tone(of: .colima))
+        #expect(f.readout?.tone == f.tone(of: .containers))
     }
 
     @Test func stoppedShowsAvvia() throws {
@@ -83,18 +83,18 @@ struct ColimaFeatureTests {
     @Test func readout() throws {
         let plain = try #require(try feature().readout)
         #expect(plain.value == nil)
-        #expect(plain.subtitle == "attivo, 4 CPU, 8 GB")
+        #expect(plain.subtitle == "attivo, nessun container acceso")
         let rich = try #require(try feature(try Fixture.all("all-rich")).readout)
         #expect(rich.value == "2")
-        #expect(rich.note == "container attivi")
+        #expect(rich.subtitle == "container accesi")
+        #expect(rich.note == "RAM 47 MB di 8 GB")
     }
 
     @Test func detailRows() throws {
         let p = try feature(try Fixture.all("all-rich")).panel
-        #expect(p.profileRows.map(\.name) == ["default", "lab"])
-        #expect(p.profileRows.map(\.status) == ["attivo", "spento"])
-        #expect(p.profileRows.first?.memory == "8 GB")
-        #expect(p.containerRows.map(\.name) == ["postgres", "redis"])
+        #expect(p.engines.map(\.title) == ["colima", "colima lab"])
+        #expect(p.engines.map(\.state) == [.running, .stopped])
+        #expect(p.engines.map(\.containers.count) == [2, 0])
     }
 
     // MARK: Azioni
@@ -110,18 +110,23 @@ struct ColimaFeatureTests {
     @Test func profileRowAppendsNameUnlessDefault() async throws {
         let r = FakeActions()
         let f = try feature(try Fixture.all("all-rich"), runner: r)
-        for row in f.panel.profileRows { await f.toggle(row) }
+        for e in f.engines { await f.toggle(e) }
         #expect(r.calls == [["run", "colima-stop"], ["run", "colima-start", "lab"]])
     }
 
     @Test func logsDoNotRefreshContainerStopDoes() async throws {
         let r = FakeActions()
-        let f = try feature(runner: r)
-        await f.openLogs("abc")
+        let f = try feature(try Fixture.all("all-rich"), runner: r)
+        var c = try #require(f.engines.first?.containers.first)
+        await f.openLogs(c)
         #expect(host.appliedCount == 0)
-        await f.stopContainer("abc")
+        await f.toggle(c)
         #expect(host.appliedCount == 1)
-        #expect(r.calls == [["run", "colima-logs", "abc"], ["run", "container-stop", "abc"]])
+        c = c.stopped()
+        c.profile = "lab"
+        await f.toggle(c)
+        #expect(r.calls == [["run", "colima-logs", "a1b2c3"], ["run", "container-stop", "a1b2c3"],
+                            ["run", "container-start", "a1b2c3", "lab"]])
     }
 
     @Test func errorGoesToSinkAndClearsOnSuccess() async throws {

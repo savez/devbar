@@ -9,7 +9,7 @@ setup() {
 }
 
 @test "colima: profilo Running + 2 container" {
-  export STUB_COLIMA_FIXTURE=list-running.json STUB_DOCKER_FIXTURE=stats-two.json
+  export STUB_COLIMA_FIXTURE=list-running.json STUB_DOCKER_PS_FIXTURE=ps-three.json STUB_DOCKER_STATS_FIXTURE=stats-two.json
   run --separate-stderr "$DEVBAR" check colima
   [ "$status" -eq 1 ]
   [ "$(jq -r .status <<<"$output")" = ok ]
@@ -18,16 +18,20 @@ setup() {
   [ "$(jq -r '.profiles[0].name' <<<"$output")" = default ]
   [ "$(jq -r '.profiles[0].memoryBytes' <<<"$output")" = 8589934592 ]
   [ "$(jq -r '.profiles[0].diskBytes' <<<"$output")" = 64424509440 ]
-  [ "$(jq -r '.containers|length' <<<"$output")" = 2 ]
+  [ "$(jq -r '.containers|length' <<<"$output")" = 3 ]
   [ "$(jq -r '.containers[0].id' <<<"$output")" = abc123def456 ]
-  [ "$(jq -r '.containers[0].name' <<<"$output")" = web ]
-  [ "$(jq -r '.containers[0].cpu' <<<"$output")" = "0.15%" ]
-  [ "$(jq -r '.containers[0].mem' <<<"$output")" = "50.2MiB" ]
+  [ "$(jq -c '.containers[0] | [.name, .state, .health, .project, .service, .cpuPercent, .memoryBytes, .profile]' <<<"$output")" = '["shop-web-1","running","healthy","shop","web",0.15,52638515,"default"]' ]
+  [ "$(jq -c '.containers[0].ports' <<<"$output")" = '[{"host":8080,"container":80}]' ]
+  [ "$(jq -c '.containers[2] | [.state, .service, .cpuPercent, .memoryBytes, .ports]' <<<"$output")" = '["exited","job",0,0,[]]' ]
+  [ "$(jq -r .summary <<<"$output")" = "1 profilo colima attivo, 2 container" ]
+  # il docker di colima, non quello del contesto attivo (può essere Kiri)
+  grep -q -- "-H unix://$HOME/.colima/default/docker.sock ps -a" "$BATS_TEST_TMPDIR/docker.calls"
+  schema_ok colima "$output"
   grep -q "list --json" "$BATS_TEST_TMPDIR/colima.calls"
 }
 
 @test "colima: profilo Stopped -> docker mai chiamato" {
-  export STUB_COLIMA_FIXTURE=list-stopped.json STUB_DOCKER_FIXTURE=stats-two.json
+  export STUB_COLIMA_FIXTURE=list-stopped.json STUB_DOCKER_PS_FIXTURE=ps-three.json STUB_DOCKER_STATS_FIXTURE=stats-two.json
   run --separate-stderr "$DEVBAR" check colima
   [ "$status" -eq 1 ]
   [ "$(jq -r .count <<<"$output")" = 0 ]
@@ -77,16 +81,21 @@ setup() {
   [ ! -e "$BATS_TEST_TMPDIR/colima.calls" ]
 }
 
-@test "container-stop <id> -> docker stop" {
+@test "container-stop/start <id> [profilo] -> docker del profilo" {
   run "$DEVBAR" run container-stop abc123
   [ "$status" -eq 0 ]
-  grep -qx "stop abc123" "$BATS_TEST_TMPDIR/docker.calls"
+  run "$DEVBAR" run container-start abc123 lab
+  [ "$status" -eq 0 ]
+  grep -qx -- "-H unix://$HOME/.colima/default/docker.sock stop abc123" "$BATS_TEST_TMPDIR/docker.calls"
+  grep -qx -- "-H unix://$HOME/.colima/lab/docker.sock start abc123" "$BATS_TEST_TMPDIR/docker.calls"
 }
 
 @test "container-stop id non valido o mancante -> rc 2" {
   run --separate-stderr "$DEVBAR" run container-stop '$(x)'
   [ "$status" -eq 2 ]
   run --separate-stderr "$DEVBAR" run container-stop
+  [ "$status" -eq 2 ]
+  run --separate-stderr "$DEVBAR" run container-stop abc '../x'
   [ "$status" -eq 2 ]
   [ ! -e "$BATS_TEST_TMPDIR/docker.calls" ]
 }
@@ -108,7 +117,7 @@ setup() {
 @test "colima-logs apre docker logs -f nel terminale" {
   run "$DEVBAR" run colima-logs abc123
   [ "$status" -eq 0 ]
-  grep -q "docker logs -f abc123" "$BATS_TEST_TMPDIR/osascript.calls"
+  grep -q "docker -H unix://.*/default/docker.sock logs -f abc123" "$BATS_TEST_TMPDIR/osascript.calls"
 }
 
 @test "colima-logs id non valido -> rc 2" {

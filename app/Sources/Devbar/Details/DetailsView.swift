@@ -26,14 +26,13 @@ struct DetailsView: View {
                 case .vulns: VulnDetails(model: model, actions: actions)
                 case .advisories: AdvisoriesDetails(model: model, actions: actions)
                 case .audit: AuditDetails(model: model, actions: actions)
-                case .colima: ColimaDetails(feature: actions.colima)
-                case .kiri: KiriDetails(feature: actions.kiri)
+                case .containers: ContainersDetails(actions: actions)
                 case .tokens, .aiSetup: TokenDetails(model: model, actions: actions)
                 }
             }
             .navigationTitle((actions.detailsArea ?? .homebrew).title)
         }
-        .frame(minWidth: 640, minHeight: 400)
+        .frame(minWidth: 700, minHeight: 400)
         .modifier(ConfirmationHost(actions: actions, origin: .details))
     }
 

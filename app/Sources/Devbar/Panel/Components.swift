@@ -59,7 +59,12 @@ struct ReadoutRow<Content: View, Accessory: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            header
+            // Tutta la riga apre i Dettagli; i pulsanti restano a sé.
+            if let onDetails {
+                header.contentShape(Rectangle()).onTapGesture(perform: onDetails)
+            } else {
+                header
+            }
             if Content.self != EmptyView.self {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)

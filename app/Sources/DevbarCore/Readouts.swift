@@ -44,7 +44,7 @@ public enum Tone: String, Equatable, Sendable, CaseIterable {
 
 /// Aree del pannello e della finestra Dettagli.
 public enum Area: String, Equatable, Hashable, Sendable, CaseIterable, Identifiable {
-    case homebrew, vulns, advisories, audit, colima, kiri, tokens, aiSetup
+    case homebrew, vulns, advisories, audit, containers, tokens, aiSetup
     public var id: String { rawValue }
 
     public var title: String {
@@ -53,15 +53,14 @@ public enum Area: String, Equatable, Hashable, Sendable, CaseIterable, Identifia
         case .vulns: "Vulnerabilità"
         case .advisories: "Advisory"
         case .audit: "Audit repo"
-        case .colima: "colima"
-        case .kiri: "kiri"
+        case .containers: "Container"
         case .tokens: "Token"
         case .aiSetup: "AI setup"
         }
     }
 
     /// Aree della barra laterale dei Dettagli, nell'ordine.
-    public static let detailsAreas: [Area] = [.homebrew, .vulns, .advisories, .audit, .colima, .kiri, .tokens]
+    public static let detailsAreas: [Area] = [.homebrew, .vulns, .advisories, .audit, .containers, .tokens]
 }
 
 // MARK: - Formattazione extra

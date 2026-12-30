@@ -25,6 +25,8 @@ final class PanelActions {
     var advisorySort: [KeyPathComparator<AdvisoryDetailRow>] = []
     var auditSort: [KeyPathComparator<AuditDetailRow>] = []
     var auditSelection: AuditDetailRow.ID?
+    /// Progetti dell'area Container aperti o chiusi a mano (di partenza è aperto chi ha container accesi).
+    var toggledGroups: Set<String> = []
     private(set) var lastError: String?
     /// Finestre AI setup, Init progetto e impostazioni: ognuna con la sua conferma
     /// (stesso schema request/confirm del pannello, in `PlanConfirmation`).
@@ -106,6 +108,20 @@ final class PanelActions {
         for f in features { f.update(from: input) }
     }
 
+    /// Solo colima e Kiri: meno di un secondo, a differenza di `check all`.
+    func refreshContainers() async {
+        for name in StatusStore.containerChecks { await store.refresh(check: name) }
+        updateFeatures(AllChecks(rows: store.results, raw: store.raw))
+    }
+
+    /// Consumi aggiornati finché l'area Container è aperta (il task viene annullato alla chiusura).
+    func pollContainers() async {
+        while !Task.isCancelled {
+            await refreshContainers()
+            try? await Task.sleep(for: .seconds(3))
+        }
+    }
+
     func isRunning(_ section: String) -> Bool { locks.isRunning(section) }
 
     /// Azione non distruttiva (avvia/ferma, apri): lancia e poi aggiorna.
@@ -146,6 +162,6 @@ final class PanelActions {
 
 /// Servizi per i moduli: conferma comune, refresh dopo un'azione, errore nel piede.
 extension PanelActions: FeatureHost {
-    func applied() async { await store.refresh(force: false) }
+    func applied() async { await refreshContainers() }
     func report(error: String?) { lastError = error }
 }

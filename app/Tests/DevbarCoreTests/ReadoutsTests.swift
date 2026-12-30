@@ -201,7 +201,7 @@ struct DetailsTests {
         #expect(m.tone(of: .vulns) == .risk)
         #expect(m.tone(of: .audit) == .info)
         #expect(m.tone(of: .tokens) == .info)
-        #expect(Area.detailsAreas == [.homebrew, .vulns, .advisories, .audit, .colima, .kiri, .tokens])
+        #expect(Area.detailsAreas == [.homebrew, .vulns, .advisories, .audit, .containers, .tokens])
     }
 
     @Test func rtkAllDaily() throws {
