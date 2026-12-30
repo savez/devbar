@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/savez/devbar/compare/v0.23.0...v0.24.0) (2026-12-30)
+
+
+### Features
+
+* **app:** area Container unica per colima e Kiri, con consumi, porte e progetti ([#74](https://github.com/savez/devbar/issues/74)) ([e11a232](https://github.com/savez/devbar/commit/e11a2326205ce4c865954ca21339f205d1cdad9f))
+
 ## [0.23.0](https://github.com/savez/devbar/compare/v0.22.0...v0.23.0) (2026-12-27)
 
 
